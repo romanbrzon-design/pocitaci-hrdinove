@@ -273,3 +273,24 @@ h3 .muted{color:#fff8e6;opacity:.9;text-shadow:0 1px 0 #5a3415}
 /* v31: rodičovská sekce se na telefonu nevejde do šířky (dlouhé volby v <select>) */
 .grid2>*{min-width:0}
 .card select,.card input[type=text],.card input[type=email]{max-width:100%}
+/* 🐷 prasátko – cíl spoření */
+.goalcard{margin:14px 0;background:#fff3f6;border-color:#f3b6c8}
+.goalcard.ready{background:#f0fff2;border-color:#8fd6a0}
+.goalrow{display:flex;gap:12px;align-items:center}
+.goalpig{font-size:42px;line-height:1}
+.goalbar{position:relative;height:22px;background:#f6dde5;border-radius:11px;margin:6px 0;overflow:hidden}
+.goalbar span{display:block;height:100%;background:linear-gradient(90deg,#f58fb0,#f0b429);border-radius:11px;transition:width .4s}
+.goalcard.ready .goalbar span{background:linear-gradient(90deg,#5cc77b,#3aa864)}
+.goalbar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:14px;color:#3b2412}
+.slot .buy .goalbtn{margin-right:6px;white-space:nowrap}
+/* 🛒 Na trhu */
+.shpq{font-size:19px;text-align:center;margin:6px 0 12px;line-height:1.6}
+.shpe{font-size:34px;line-height:1}.shpc{display:block;font-weight:800;color:#8a4b12;font-size:17px}
+.shpi{display:inline-block;background:#fff6e0;border:2px solid #e3cf9f;border-radius:12px;padding:2px 8px;margin:3px;font-size:17px}.shpi .shpc{display:inline;font-size:16px}
+.shpn{font-size:22px}.shpnote{background:#d8f0d2;border:2px solid #6fb46a;border-radius:6px;padding:0 6px}
+.shpopts.two{grid-template-columns:repeat(2,1fr)}
+.shplist{display:flex;flex-direction:column;gap:10px;max-width:480px;margin:0 auto}
+.shprow{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center}
+.shpv{padding:8px 4px}.shpv small{font-size:13px;opacity:.8}.shpv.on{background:#c8f2c9;border-color:#2f9e49}
+.shpsum{text-align:center;font-size:18px;margin:12px 0 8px}
+.shpbox>.btn.gold{display:block;margin:0 auto}
