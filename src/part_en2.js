@@ -25,7 +25,7 @@ for(const [k,t] of Object.entries(EN_TOPICS)){
   CATS[k]={grade:1, subj:'en', label:t.label, gen(){
     const pool=enTopicPool(k), tw=pick(pool), n=CUR_GRADE===0?3:4;
     const others=pickN(pool.filter(x=>x!==tw && x[1]!==tw[1] && !enClash(x[0],tw[0])), n-1), opts=shuffle([tw,...others]);
-    if(CUR_GRADE>=2 && R()<.4) return Object.assign(choice(`Co je <b>${tw[0]}</b>?`, tw[0], opts.map(o=>enPic(o[1],52)), opts.indexOf(tw), '', k+'r|'+tw[0]+'|'+opts.map(o=>o[0]).join()), {lang:'en-GB', sayOnly:true});
+    if(CUR_GRADE>=2 && R()<.4) return Object.assign(choice(`Co znamená <b>${tw[0]}</b>?`, tw[0], opts.map(o=>enPic(o[1],52)), opts.indexOf(tw), '', k+'r|'+tw[0]+'|'+opts.map(o=>o[0]).join()), {lang:'en-GB', sayOnly:true});
     return Object.assign(choice('🎧 Poslouchej a najdi obrázek', tw[0], opts.map(o=>enPic(o[1],52)), opts.indexOf(tw), '', k+'|'+tw[0]+'|'+opts.map(o=>o[0]).join()), {lang:'en-GB'});
   }};
 }

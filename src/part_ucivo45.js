@@ -188,10 +188,10 @@ const PR_TOPICS45 = {
     [5,5,'Co se stalo 21. srpna 1968?','do Československa vtrhla vojska Varšavské smlouvy',['vzniklo Československo','začala sametová revoluce','vstoupili jsme do EU'],'🪖'],
   ]},
 };
-const PR_CAPITALS = [['Německo','Berlín','🇩🇪'],['Polsko','Varšava','🇵🇱'],['Slovensko','Bratislava','🇸🇰'],['Rakousko','Vídeň','🇦🇹'],['Maďarsko','Budapešť','🇭🇺'],
-  ['Francie','Paříž','🇫🇷'],['Itálie','Řím','🇮🇹'],['Španělsko','Madrid','🇪🇸'],['Velká Británie','Londýn','🇬🇧'],['Chorvatsko','Záhřeb','🇭🇷'],['Řecko','Atény','🇬🇷'],
-  ['Nizozemsko','Amsterdam','🇳🇱'],['Belgie','Brusel','🇧🇪'],['Švýcarsko','Bern','🇨🇭'],['Portugalsko','Lisabon','🇵🇹'],['Švédsko','Stockholm','🇸🇪'],['Norsko','Oslo','🇳🇴'],
-  ['Dánsko','Kodaň','🇩🇰'],['Finsko','Helsinky','🇫🇮'],['Ukrajina','Kyjev','🇺🇦'],['Irsko','Dublin','🇮🇪'],['Slovinsko','Lublaň','🇸🇮']];
+const PR_CAPITALS = [['Německo','Berlín','🇩🇪','Německa'],['Polsko','Varšava','🇵🇱','Polska'],['Slovensko','Bratislava','🇸🇰','Slovenska'],['Rakousko','Vídeň','🇦🇹','Rakouska'],['Maďarsko','Budapešť','🇭🇺','Maďarska'],
+  ['Francie','Paříž','🇫🇷','Francie'],['Itálie','Řím','🇮🇹','Itálie'],['Španělsko','Madrid','🇪🇸','Španělska'],['Velká Británie','Londýn','🇬🇧','Velké Británie'],['Chorvatsko','Záhřeb','🇭🇷','Chorvatska'],['Řecko','Atény','🇬🇷','Řecka'],
+  ['Nizozemsko','Amsterdam','🇳🇱','Nizozemska'],['Belgie','Brusel','🇧🇪','Belgie'],['Švýcarsko','Bern','🇨🇭','Švýcarska'],['Portugalsko','Lisabon','🇵🇹','Portugalska'],['Švédsko','Stockholm','🇸🇪','Švédska'],['Norsko','Oslo','🇳🇴','Norska'],
+  ['Dánsko','Kodaň','🇩🇰','Dánska'],['Finsko','Helsinky','🇫🇮','Finska'],['Ukrajina','Kyjev','🇺🇦','Ukrajiny'],['Irsko','Dublin','🇮🇪','Irska'],['Slovinsko','Lublaň','🇸🇮','Slovinska']];
 PR_TOPICS45.pr_evropa = {label:'Evropa – státy, hlavní města a EU', grade:5, icon:'🇪🇺', bank:[
   [5,5,'Která řeka protéká Vídní, Bratislavou i Budapeští?','Dunaj',['Vltava','Rýn','Labe'],'🌊'],[5,5,'Ve kterém městě sídlí většina úřadů Evropské unie?','v Bruselu',['v Praze','v Paříži','v Římě'],'🇪🇺'],
   [5,5,'Jakou měnou se platí na Slovensku?','eurem',['korunou','zlotým','forintem'],'💶'],[5,5,'Jakou měnou se platí v Česku?','českou korunou',['eurem','zlotým','dolarem'],'🪙'],
@@ -209,7 +209,7 @@ PR_TOPICS45.pr_evropa = {label:'Evropa – státy, hlavní města a EU', grade:5
   };
   for(const [k,t] of Object.entries(PR_TOPICS45)) reg(k,t, k==='pr_evropa' ? {p:.7, gen(){
     const c=pick(PR_CAPITALS), dir=R()<.6, others=pickN(PR_CAPITALS.filter(x=>x!==c),3), opts=shuffle([c,...others]);
-    if(dir) return choice(`Jaké je hlavní město státu <b>${c[0]}</b>?`, `Jaké je hlavní město státu ${c[0]}?`, opts.map(o=>txt(o[1])), opts.indexOf(c), em(c[2],60), 'cap|'+c[0]);
+    if(dir) return choice(`Jaké je hlavní město <b>${c[3]}</b>?`, `Jaké je hlavní město ${c[3]}?`, opts.map(o=>txt(o[1])), opts.indexOf(c), em(c[2],60), 'cap|'+c[0]);
     return choice(`Ve kterém státě je hlavní město <b>${c[1]}</b>?`, `Ve kterém státě je hlavní město ${c[1]}?`, opts.map(o=>txt(o[0])), opts.indexOf(c), em('🗺️',60), 'cap2|'+c[1]); }} : null);
   // mix „pr_quiz“ dostane nové otázky taky
   const seen=new Set(PR_BANK.map(r=>r[2]+'|'+r[3])); for(const t of Object.values(PR_TOPICS45)) for(const r of t.bank){ const kk=r[2]+'|'+r[3]; if(!seen.has(kk)){ seen.add(kk); PR_BANK.push(r); } }

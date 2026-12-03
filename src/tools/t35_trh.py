@@ -60,7 +60,7 @@ async def main():
       await pg.wait_for_timeout(300)
       print('ročník',g,'konec:', await pg.evaluate("(document.querySelector('.mgwin')||{}).innerText"))
     # hromadná kontrola generátorů
-    bad=await pg.evaluate("""()=>{ const out=[]; for(let L=0;L<4;L++) for(const t of Object.keys(SHOP_ROUNDS)){ for(let i=0;i<400;i++){ let r; try{ r=SHOP_ROUNDS[t](L); }catch(e){ out.push(t+L+' '+e); break; }
+    bad=await pg.evaluate("""()=>{ const out=[]; for(let L=0;L<6;L++) for(const t of Object.keys(SHOP_ROUNDS)){ for(let i=0;i<400;i++){ let r; try{ r=SHOP_ROUNDS[t](SHOP_CFG[L]); if(!r) continue; }catch(e){ out.push(t+L+' '+e); break; }
         const ok=r.opts.filter(o=>o.ok).length, hs=r.opts.map(o=>o.h); if(ok!==1 || new Set(hs).size!==hs.length || r.opts.length<2 || /NaN|undefined|-\\d/.test(r.q+hs.join()+r.ex)) { out.push(t+L+': '+r.q.replace(/<[^>]+>/g,'')+' | '+hs.map(h=>h.replace(/<[^>]+>/g,'')).join(' / ')+' ok='+ok); break; } } } return out; }""")
     print('generátory:', bad or 'OK')
     print('chyby:',errs); await b.close()

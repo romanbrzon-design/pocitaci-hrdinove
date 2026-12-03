@@ -1,3 +1,5 @@
+// verze sestavení (doplní build.sh podle názvu cache v sw.js)
+const BUILD='__BUILD__';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : g+'. třída';

@@ -115,12 +115,14 @@ const MINI_GAMES = {
       start(ok); };
     const pic=b=>b.img?`<img class="brdimg" src="${A_}bird/${b.id}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brdemo',textContent:'${b.emo}'}))">`:`<span class="brdemo">${b.emo}</span>`;
     const start=ok=>{
-      let round=0, score=0, last=null; info.textContent='Poslechni si zvuk a klepni, kdo to je.';
+      let round=0, score=0, last=null, deck=[]; info.textContent='Poslechni si zvuk a klepni, kdo to je.';
       const head=mk('div','mglvl center',''); const btn=mk('button','btn ok brdplay','🔊 Pustit znovu'); const opts=mk('div','brdopts'); const fact=mk('div','brdfact','');
       el.append(head, btn, opts, fact, cr);
       const next=()=>{ if(round>=ROUNDS){ stop(); btn.remove(); opts.remove(); return miniWin(el,p,'bird',score, score>=ROUNDS-1?'🎉 Výborné ucho!':score>=ROUNDS/2?'👏 Pěkně jsi poslouchal'+(p.gender==='f'?'a':'')+'!':'🙂 Příště to půjde ještě líp!'); }
         round++; let first=true; fact.textContent=''; head.textContent=`Kolo ${round} z ${ROUNDS} · ⭐ ${score}`;
-        const cand=ok.filter(b=>b!==last); const ans=pick(cand); last=ans;
+        // balíček bez opakování: každé zvíře/pták jednou, teprve po vyčerpání znovu (a ne hned po sobě)
+        if(!deck.length){ deck=shuffle(ok.slice()); if(deck.length>1 && deck[deck.length-1]===last) deck.unshift(deck.pop()); }
+        const ans=deck.pop(); last=ans;
         const others=shuffle(ok.filter(b=>b!==ans)).slice(0,nOpt-1), list=shuffle([ans,...others]);
         opts.innerHTML=''; btn.onclick=()=>play(ans); play(ans);
         list.forEach(b=>{ const o=mk('button','brdopt',`${pic(b)}<b>${b.name}</b>`); o.onclick=()=>{ if(o.disabled) return;
@@ -311,76 +313,88 @@ const OMAL = [
     <circle class="rg" cx="100" cy="64" r="12"/><polygon class="rg" points="84,112 116,112 108,140 100,128 92,140"/><polygon class="rg" points="30,30 34,40 44,40 36,46 40,56 30,50 20,56 24,46 16,40 26,40"/><circle class="rg" cx="160" cy="38" r="16"/><circle class="rg" cx="170" cy="120" r="6"/>`)},
 ];
 
-/* ==== 🛒 NA TRHU – finanční gramotnost (v35): stačí mi peníze?, kolik zaplatím, kolik mi vrátí,
-   co se víc vyplatí, za kolik dní si našetřím, nákup podle seznamu s rozpočtem. 6 kol, bod za odpověď napoprvé. ==== */
+/* ==== 🛒 NA TRHU – finanční gramotnost (v35, obtížnost podle ročníku v37): stačí mi peníze?, kolik zaplatím, kolik mi vrátí,
+   co se víc vyplatí, kolik stojí víc kusů, za kolik dní si našetřím, nákup podle seznamu s rozpočtem. 6 kol, bod za odpověď napoprvé.
+   Žádné číslo ve hře (cena, součet, rozpočet, platba, cíl) nepřekročí strop ročníku: předškolák 5 Kč, 1. tř. 10 Kč, 2. tř. 100 Kč, 3.–5. tř. 1000 Kč. ==== */
 const SHOP_ITEMS=[ // [emoji, název, běžná cena v Kč]
-  ['🥐','rohlík',3],['🍎','jablko',6],['🍌','banán',8],['✏️','tužka',10],['🎈','balónek',15],['🥨','preclík',12],['🥛','mléko',20],
-  ['🍪','sušenky',25],['📒','sešit',25],['🍫','čokoláda',30],['🧃','džus',35],['🧁','dortík',35],['🍦','zmrzlina',40],['🧀','sýr',45],
-  ['🖍️','pastelky',60],['🪀','jojo',80],['🚗','autíčko',150],['⚽','míč',250],['🧸','medvídek',300]];
+  ['🍬','bonbon',2],['🥐','rohlík',3],['🍬','žvýkačka',3,'žvýkačku'],['🥕','mrkev',4],['🍭','lízátko',5],['🍎','jablko',6],['🍐','hruška',7,'hrušku'],['🍌','banán',8],['✏️','tužka',10,'tužku'],
+  ['🥨','preclík',12],['🎈','balónek',15],['🥛','mléko',20],['🍪','sušenky',25],['📒','sešit',25],['🍫','čokoláda',30,'čokoládu'],['🧃','džus',35],['🧁','dortík',35],['🍦','zmrzlina',40,'zmrzlinu'],
+  ['🧀','sýr',45],['🖍️','pastelky',60],['🪀','jojo',80],['🚗','autíčko',150],['📚','kniha',250,'knihu'],['⚽','míč',300],['🧸','medvídek',350,'medvídka'],['🎒','batoh',600],['🛼','brusle',900]];
+const acc4 = it => it[3]||it[1]; // 4. pád (kupuji koho/co)
 const SHOP_NAMES=[['Kuba','m'],['Ema','f'],['Tonda','m'],['Anička','f'],['Matěj','m'],['Klárka','f']];
-function shopPrice(it, L){
-  const hi=[6,12,90,400][L], lo=[1,2,3,5][L];
-  let v=Math.round(it[2]*(0.75+R()*0.5)); if(L>=2 && it[2]>=40) v=Math.round(v/5)*5; if(L===3 && v>=100) v=Math.round(v/10)*10;
-  return Math.max(lo, Math.min(hi, v));
-}
-function shopPool(L){ const hi=[6,12,90,400][L]; return SHOP_ITEMS.filter(it=>it[2]<=hi*1.6); }
+// nastavení podle ročníku: mx = strop všech částek, lo/hi = rozsah ceny jedné věci, n = věcí v košíku, notes = čím se platí, types = druhy kol
+const SHOP_CFG = [
+  {mx:5,    lo:1, hi:4,   n:2, notes:[],               types:['afford','sum','basket','afford','sum','basket'], nOpt:3, dD:[1]},
+  {mx:10,   lo:1, hi:8,   n:2, notes:[10],             types:['afford','sum','change','basket','save','pick:afford,sum,change'], nOpt:3, dD:[1,2]},
+  {mx:100,  lo:3, hi:60,  n:2, notes:[20,50,100],      types:['sum','change','better','basket','save','pick:multi,afford,change'], nOpt:4, dD:[5,10]},
+  {mx:1000, lo:5, hi:400, n:3, notes:[100,200,500,1000], types:['sum','change','better','basket','save','multi'], nOpt:4, dD:[10,20,50]},
+  {mx:1000, lo:5, hi:600, n:3, notes:[200,500,1000],   types:['sum','change','better','basket','save','multi'], nOpt:4, dD:[20,50,100], hard:1},
+  {mx:1000, lo:5, hi:900, n:3, notes:[500,1000],       types:['sum','change','better','basket','save','multi'], nOpt:4, dD:[20,50,100], hard:1},
+];
+function shopCfg(p){ return SHOP_CFG[Math.max(0, Math.min(5, +((p&&p.grade)||0)))]; }
+function shopPrice(it, C){ let v=Math.round(it[2]*(0.8+R()*0.4)); if(C.mx>=100 && v>=40) v=Math.round(v/5)*5; if(C.mx>=1000 && v>=100) v=Math.round(v/10)*10; return Math.max(C.lo, Math.min(C.hi, v)); }
+function shopPool(C){ return SHOP_ITEMS.filter(it=>it[2]<=C.hi*1.5 && it[2]>=Math.min(C.lo*2, C.hi/3)); }
 function kc(n){ return n+' Kč'; }
-function shopOpts(ans,L){
-  const n=L===0?3:4, set=new Set([ans]), d=ans>=100?[10,5,20,1]:ans>=20?[1,2,10,5]:[1,2,3];
-  let g=0; while(set.size<n && g++<200){ const v=ans+pick([-1,1])*pick(d); if(v>=0) set.add(v); }
+const kcS = n => n+' '+plural(n,'korunu','koruny','korun'); // pro předčítání (4. pád)
+function shopOpts(ans, C, lo=0){
+  const set=new Set([ans]), d=ans>=100?[10,20,50,5]:ans>=20?[1,2,10,5]:[1,2,3];
+  let g=0; while(set.size<C.nOpt && g++<300){ const v=ans+pick([-1,1])*pick(d); if(v>=lo && v<=C.mx) set.add(v); }
   return shuffle([...set]);
 }
+const dniW = n => plural(n,'den','dny','dní');
+const kusyW = n => plural(n,'kus','kusy','kusů');
+// každý generátor zkouší, dokud všechny částky nesedí do stropu ročníku
+function shopTry(f){ for(let i=0;i<80;i++){ const r=f(); if(r) return r; } return null; }
 const SHOP_ROUNDS={
-  afford(L){ const pool=shopPool(L), its=pickN(pool, L===0?3:4).map(it=>({it, c:shopPrice(it,L)}));
-    its.sort((a,b)=>a.c-b.c); if(its[0].c===its[1].c) its[1].c++;
-    const M=ri(its[0].c, its[1].c-1); const ok=its[0];
-    return {q:`👛 Máš <b>${kc(M)}</b>. Na co ti peníze stačí?`, say:`Máš ${M} korun. Na co ti peníze stačí?`,
+  afford(C){ return shopTry(()=>{ const its=pickN(shopPool(C), C.nOpt===3?3:4).map(it=>({it, c:shopPrice(it,C)})).sort((a,b)=>a.c-b.c);
+    if(its[0].c>=its[1].c) return null; const M=ri(its[0].c, its[1].c-1); if(M>C.mx) return null; const ok=its[0];
+    return {q:`👛 Máš <b>${kc(M)}</b>. Na co ti peníze stačí?`, say:`Máš ${kcS(M)}. Na co ti peníze stačí?`,
       opts:shuffle(its).map(x=>({h:`<span class="shpe">${x.it[0]}</span><b>${x.it[1]}</b><span class="shpc">${kc(x.c)}</span>`, ok:x===ok})),
-      ex:`${ok.it[1]} stojí ${kc(ok.c)} – to je méně než ${kc(M)}. Na ostatní věci by ti peníze nestačily.`}; },
-  sum(L){ const n=L<2?2:3, its=pickN(shopPool(L), n).map(it=>({it, c:shopPrice(it,L)})); let tot=its.reduce((a,x)=>a+x.c,0);
-    if(L<2 && tot>[10,20][L]){ its.forEach(x=>x.c=Math.max(1,Math.floor(x.c*[10,20][L]/tot))); tot=its.reduce((a,x)=>a+x.c,0); }
+      ex:`${ok.it[1]} stojí ${kc(ok.c)} – na to ti ${kc(M)} stačí. Ostatní věci jsou dražší než ${kc(M)}.`}; }); },
+  sum(C){ return shopTry(()=>{ const its=pickN(shopPool(C), C.n).map(it=>({it, c:shopPrice(it,C)})), tot=its.reduce((a,x)=>a+x.c,0); if(tot>C.mx) return null;
     return {q:`🧺 V košíku máš: ${its.map(x=>`<span class="shpi">${x.it[0]} ${x.it[1]} <span class="shpc">${kc(x.c)}</span></span>`).join(' ')}<br>Kolik zaplatíš celkem?`,
-      say:`V košíku máš ${its.map(x=>x.it[1]+' za '+x.c+' korun').join(', ')}. Kolik zaplatíš celkem?`,
-      opts:shopOpts(tot,L).map(v=>({h:`<b class="shpn">${kc(v)}</b>`, ok:v===tot})), ex:`${its.map(x=>x.c).join(' + ')} = ${kc(tot)}`}; },
-  change(L){ const it=pick(shopPool(L)); const notes=[[5,10],[10,20],[50,100],[100,200,500,1000]][L];
-    let c=shopPrice(it,L); const N=notes.find(n=>n>c) || notes[notes.length-1]; if(c>=N) c=N-ri(1,Math.min(9,N-1)); const back=N-c;
-    return {q:`<span class="shpe">${it[0]}</span> Kupuješ <b>${it[1]}</b> za <b>${kc(c)}</b> a platíš <b class="shpnote">${kc(N)}</b>.<br>Kolik ti prodavač vrátí?`,
-      say:`Kupuješ ${it[1]} za ${c} korun a platíš ${N} korunami. Kolik ti prodavač vrátí?`,
-      opts:shopOpts(back,L).map(v=>({h:`<b class="shpn">${kc(v)}</b>`, ok:v===back})), ex:`${N} − ${c} = ${kc(back)}`}; },
-  better(L){ const it=pick(SHOP_ITEMS.filter(x=>x[2]<=40));
-    if(L===3 && R()<0.45){ const a=ri(3,9)*5; let c=ri(a/5+1, 2*a/5+3)*5; if(c===2*a) c+=5; const cheap=c<2*a;
+      say:`V košíku máš ${its.map(x=>x.it[1]+' za '+kcS(x.c)).join(', ')}. Kolik zaplatíš celkem?`,
+      opts:shopOpts(tot,C,1).map(v=>({h:`<b class="shpn">${kc(v)}</b>`, ok:v===tot})), ex:`${its.map(x=>x.c).join(' + ')} = ${kc(tot)}`}; }); },
+  change(C){ return shopTry(()=>{ const it=pick(shopPool(C)), c=shopPrice(it,C), N=C.notes.find(n=>n>c); if(!N) return null; const back=N-c;
+    return {q:`<span class="shpe">${it[0]}</span> Kupuješ <b>${acc4(it)}</b> za <b>${kc(c)}</b> a platíš <b class="shpnote">${kc(N)}</b>.<br>Kolik ti prodavač vrátí?`,
+      say:`Kupuješ ${acc4(it)} za ${kcS(c)} a dáš prodavači ${kcS(N)}. Kolik ti prodavač vrátí?`,
+      opts:shopOpts(back,C,1).map(v=>({h:`<b class="shpn">${kc(v)}</b>`, ok:v===back})), ex:`${N} − ${c} = ${kc(back)}`}; }); },
+  multi(C){ return shopTry(()=>{ const it=pick(SHOP_ITEMS.filter(x=>x[2]<=(C.mx>=1000?80:20))), k=ri(2, C.mx>=1000?9:5), c=shopPrice(it,{...C,hi:C.mx>=1000?90:20}), tot=k*c; if(tot>C.mx) return null;
+    return {q:`<span class="shpe">${it[0]}</span> Jeden kus (${it[1]}) stojí <b>${kc(c)}</b>.<br>Kolik zaplatíš za <b>${k} ${kusyW(k)}</b>?`, say:`Jeden kus stojí ${kcS(c)}. Kolik zaplatíš za ${k} ${kusyW(k)}?`,
+      opts:shopOpts(tot,C,1).map(v=>({h:`<b class="shpn">${kc(v)}</b>`, ok:v===tot})), ex:`${k} × ${c} = ${kc(tot)}`}; }); },
+  better(C){ return shopTry(()=>{ const it=pick(SHOP_ITEMS.filter(x=>x[2]<=40));
+    if(C.mx>=1000 && R()<.45){ const a=ri(3,9)*5; let c=ri(a/5+1, 2*a/5+3)*5; if(c===2*a) c+=5; const cheap=c<2*a;
       return {q:`<span class="shpe">${it[0]}</span> Potřebuješ <b>2 kusy</b> – ${it[1]}. Kde nakoupíš levněji?`, say:`Potřebuješ 2 kusy, ${it[1]}. Kde nakoupíš levněji?`,
         opts:[{h:`<b>Obchod U Pepy</b><span class="shpc">kus za ${kc(a)}</span>`, ok:!cheap},{h:`<b>Obchod Na rohu</b><small>akce 1 + 1 zdarma</small><span class="shpc">kus za ${kc(c)}</span>`, ok:cheap}],
         ex:`U Pepy zaplatíš 2 × ${a} = ${kc(2*a)}. Na rohu zaplatíš jen 1 kus (druhý je zdarma) = ${kc(c)}. ${cheap?'Akce se vyplatí.':'Tady se akce nevyplatí!'}`}; }
-    const k=pick([2,3,4,5]), u=ri(L===2?3:5, L===2?12:30), d=ri(1,3)*pick([-1,1]), pack=k*(u+d), packCheap=d<0;
-    return {q:`<span class="shpe">${it[0]}</span> Potřebuješ <b>${k} kusy</b> – ${it[1]}. Co se víc vyplatí?`.replace('5 kusy','5 kusů'), say:`Potřebuješ ${k} kusy. Co se víc vyplatí?`.replace('5 kusy','5 kusů'),
-      opts:[{h:`<b>1 kus</b><span class="shpc">za ${kc(u)}</span>`, ok:!packCheap},{h:`<b>Balení ${k} kusů</b><span class="shpc">za ${kc(pack)}</span>`, ok:packCheap}],
-      ex:`${k} kusů po jednom: ${k} × ${u} = ${kc(k*u)}. Balení stojí ${kc(pack)}. ${packCheap?'Balení se vyplatí.':'Balení je dražší!'}`}; },
-  save(L){ const [nm,g]=pick(SHOP_NAMES), it=pick(SHOP_ITEMS.filter(x=>x[2]>=[0,10,40,80][L] && x[2]<=[6,20,150,400][L]));
-    const D=pick([[1,2],[1,2,5],[5,10,20],[10,20,50]][L]); let days=ri(2,L===0?4:L===1?5:8), H=ri(0, D-1)+(L>=2?ri(0,2)*D:0);
-    const T=H+days*D-ri(0,D-1); days=Math.ceil((T-H)/D);
-    if(L===3 && R()<0.5){ const z=pick([20,30,40,50]), d2=Math.ceil((T-H+z)/D)-days;
-      return {q:`🐷 ${nm} šetří na <b>${it[0]} ${it[1]}</b> za ${kc(T)}. Každý den si dá do prasátka ${kc(D)}.<br>Když si dnes koupí zmrzlinu za ${kc(z)}, <b>o kolik dní později</b> bude mít na ${it[1]}?`,
-        say:`${nm} šetří na ${it[1]} za ${T} korun. Každý den si dá do prasátka ${D} korun. Když si dnes koupí zmrzlinu za ${z} korun, o kolik dní později bude mít na ${it[1]}?`,
-        opts:shopOpts(d2,1).map(v=>({h:`<b class="shpn">${v} ${plural(v,'den','dny','dní')}</b>`, ok:v===d2})), ex:`Bez zmrzliny chybí ${kc(T-H)} → ${dniTxt(days)}. Se zmrzlinou chybí ${kc(T-H+z)} → ${dniTxt(days+d2)}. To je o ${dniTxt(d2)} později.`}; }
-    return {q:`🐷 ${nm} chce <b>${it[0]} ${it[1]}</b> za ${kc(T)}. V prasátku má ${kc(H)} a každý den si přidá ${kc(D)}.<br>Za kolik dní si ${it[1]} může koupit?`,
-      say:`${nm} chce ${it[1]} za ${T} korun. V prasátku má ${H} korun a každý den si přidá ${D} korun. Za kolik dní si ${it[1]} může koupit?`,
-      opts:shopOpts(days,1).filter(v=>v>0).map(v=>({h:`<b class="shpn">${v} ${plural(v,'den','dny','dní')}</b>`, ok:v===days})),
-      ex:`Chybí ${T} − ${H} = ${kc(T-H)}. Po ${D} Kč denně to je ${dniTxt(days)}.`}; },
+    const k=C.mx>=1000?pick([2,3,4,5]):pick([2,3]), u=ri(C.mx>=1000?5:3, C.mx>=1000?30:12), d=ri(1,Math.max(1,Math.min(3,Math.floor(u/4))))*pick([-1,1]), pack=k*(u+d), packCheap=d<0; if(k*u>C.mx||pack>C.mx) return null;
+    return {q:`<span class="shpe">${it[0]}</span> Potřebuješ <b>${k} ${kusyW(k)}</b> – ${it[1]}. Co se víc vyplatí?`, say:`Potřebuješ ${k} ${kusyW(k)}. Co se víc vyplatí?`,
+      opts:[{h:`<b>Po jednom kusu</b><span class="shpc">kus za ${kc(u)}</span>`, ok:!packCheap},{h:`<b>Balení po ${k} kusech</b><span class="shpc">za ${kc(pack)}</span>`, ok:packCheap}],
+      ex:`Po jednom: ${k} × ${u} = ${kc(k*u)}. Balení stojí ${kc(pack)}. ${packCheap?'Balení se vyplatí.':'Balení je dražší!'}`}; }); },
+  save(C){ return shopTry(()=>{ const [nm,g]=pick(SHOP_NAMES), it=pick(SHOP_ITEMS.filter(x=>x[2]<=C.mx && x[2]>=C.mx/12)), D=pick(C.dD);
+    const T=shopPrice(it,{...C,hi:C.mx}); if(T>C.mx || T<3*D) return null; const H=ri(0, Math.max(0,Math.floor(T/2/D)))*D; const days=Math.ceil((T-H)/D); if(days<2 || days>(C.mx<=10?6:10)) return null;
+    if(C.hard && R()<.5){ const z=pick([20,30,40,50]), d2=Math.ceil((T-H+z)/D)-days; if(d2<1 || T-H+z>C.mx) return null;
+      return {q:`🐷 ${nm} šetří na <b>${it[0]} ${acc4(it)}</b> za ${kc(T)}. ${H?`Má už ${kc(H)}`:'Zatím nemá nic'} a každý den si přidá ${kc(D)}.<br>Když si dnes koupí zmrzlinu za ${kc(z)}, <b>o kolik dní později</b> bude mít dost?`,
+        say:`${nm} šetří na ${acc4(it)} za ${kcS(T)}. ${H?`Má už ${kcS(H)}`:'Zatím nemá nic'} a každý den si přidá ${kcS(D)}. Když si dnes koupí zmrzlinu za ${kcS(z)}, o kolik dní později bude mít dost?`,
+        opts:shopOpts(d2,{...C,mx:99}).filter(v=>v>0).map(v=>({h:`<b class="shpn">${v} ${dniW(v)}</b>`, ok:v===d2})),
+        ex:`Bez zmrzliny chybí ${kc(T-H)} → ${days} ${dniW(days)}. Se zmrzlinou chybí ${kc(T-H+z)} → ${days+d2} ${dniW(days+d2)}. To je o ${d2} ${dniW(d2)} později.`}; }
+    return {q:`🐷 ${nm} chce <b>${it[0]} ${acc4(it)}</b> za ${kc(T)}. ${H?`V prasátku má ${kc(H)}`:'Prasátko je zatím prázdné'} a každý den si přidá ${kc(D)}.<br>Za kolik dní bude mít dost peněz?`,
+      say:`${nm} chce ${acc4(it)} za ${kcS(T)}. ${H?`V prasátku má ${kcS(H)}`:'Prasátko je zatím prázdné'} a každý den si přidá ${kcS(D)}. Za kolik dní bude mít dost peněz?`,
+      opts:shopOpts(days,{...C,mx:99}).filter(v=>v>0).map(v=>({h:`<b class="shpn">${v} ${dniW(v)}</b>`, ok:v===days})),
+      ex:`Chybí ${T} − ${H} = ${kc(T-H)}. Po ${D} Kč denně to je ${days} ${dniW(days)}.`}; }); },
 };
 MINI_GAMES.shop=function(el, p){
-  const L=miniLevel(p), ROUNDS=6;
-  const base=[['afford','sum','basket','afford','sum','basket'],['afford','sum','change','basket','save'],['sum','change','better','basket','save'],['sum','change','better','basket','save']][L];
-  const extra=[[],['change','sum'],['better','save','change'],['better','save']][L];
-  const types=shuffle(base.concat(extra.length?[pick(extra)]:[]).slice(0,ROUNDS));
+  const C=shopCfg(p), ROUNDS=6;
+  const types=shuffle(C.types.map(t=>t.startsWith('pick:')?pick(t.slice(5).split(',')):t));
   let round=0, score=0;
   const head=mk('div','mglvl center',''), box=mk('div','shpbox','');
   el.append(head, box);
   const nextBtn=(cb)=>{ const b=mk('button','btn ok',round>=ROUNDS?'🏁 Hotovo':'➡️ Další'); b.onclick=()=>{ if(b._x) return; b._x=1; cb(); }; return b; };
+  const used=new Set();
   const next=()=>{ if(round>=ROUNDS){ box.innerHTML=''; return miniWin(el,p,'shop',score, score>=ROUNDS-1?'🎉 Výborný nakupující!':score>=ROUNDS/2?'👏 Dobře hospodaříš!':'🙂 Příště to půjde ještě líp!'); }
     round++; head.textContent=`Kolo ${round} z ${ROUNDS} · ⭐ ${score}`; box.innerHTML='';
     const t=types[round-1]; if(t==='basket') return basket();
-    const r=SHOP_ROUNDS[t](L); let first=true;
+    let r=null; for(let i=0;i<20;i++){ r=SHOP_ROUNDS[t](C)||SHOP_ROUNDS.sum(C); if(!used.has(r.q)) break; } used.add(r.q); let first=true;
     const q=mk('div','shpq',r.q), opts=mk('div','brdopts shpopts'), fact=mk('div','brdfact','');
     if(r.opts.length===2) opts.classList.add('two');
     r.opts.forEach(o=>{ const b=mk('button','brdopt',o.h); b.onclick=()=>{ if(b.disabled) return;
@@ -391,13 +405,15 @@ MINI_GAMES.shop=function(el, p){
       opts.append(b); });
     box.append(q, opts, fact); if(readOn()) speak(r.say);
   };
-  // 🧺 nákup podle seznamu – u každé věci levnější a dražší varianta, nesmí se přetáhnout rozpočet
+  // 🧺 nákup podle seznamu – u každé věci obyčejná a značková varianta, rozpočet nesmí přetéct
   const basket=()=>{
-    const n=L<2?2:3, needs=pickN(shopPool(L).filter(it=>it[2]>=2), n).map(it=>{ let a=shopPrice(it,L); const hiP=[6,12,90,400][L];
-      let b=Math.min(hiP+[3,6,30,100][L], a+ri(1,Math.max(2,Math.min([2,4,15,60][L],Math.round(a*0.6))))); if(L>=2 && b>=40) b=Math.round(b/5)*5; if(b<=a) b=a+1; return {it, v:shuffle([{c:a,lab:'obyčejný'},{c:b,lab:'značkový ⭐'}]), sel:-1}; });
-    const cheap=needs.reduce((s,x)=>s+Math.min(x.v[0].c,x.v[1].c),0), diffs=needs.map(x=>Math.abs(x.v[0].c-x.v[1].c));
-    const B=L<2 ? cheap+ri(0,Math.min(...diffs)-1) : cheap+pick(diffs)+ri(0,1);
-    let first=true;
+    const n=C.n, mk2=()=>{ const needs=pickN(shopPool(C), n).map(it=>{ const a=shopPrice(it,C); let b=a+ri(1,Math.max(1,Math.min(Math.round(C.mx/10),Math.round(a*0.6)))); if(C.mx>=100 && b>=40) b=Math.round(b/5)*5; if(b<=a) b=a+1;
+        return {it, v:shuffle([{c:a,lab:'obyčejný'},{c:b,lab:'značkový ⭐'}]), sel:-1}; });
+      const cheap=needs.reduce((s,x)=>s+Math.min(x.v[0].c,x.v[1].c),0), diffs=needs.map(x=>Math.abs(x.v[0].c-x.v[1].c));
+      const B=C.mx<=10 ? cheap+ri(0,Math.min(...diffs)-1) : cheap+pick(diffs)+ri(0,1);
+      return B<=C.mx ? {needs,B} : null; };
+    const g=shopTry(mk2) || {needs:[], B:0}; if(!g.needs.length){ types[round-1]='sum'; round--; return next(); }
+    const {needs,B}=g; let first=true;
     const q=mk('div','shpq',`📝 Máš <b>${kc(B)}</b>. Kup všechno ze seznamu: <b>${needs.map(x=>x.it[1]).join(', ')}</b>.<br><span class="muted" style="font-size:15px">U každé věci vyber jednu možnost. Pozor, ať ti peníze vystačí!</span>`);
     const list=mk('div','shplist'), sumL=mk('div','shpsum',''), pay=mk('button','btn gold','💳 Zaplatit'), fact=mk('div','brdfact','');
     const upd=()=>{ const tot=needs.reduce((s,x)=>s+(x.sel>=0?x.v[x.sel].c:0),0), left=B-tot;
@@ -413,7 +429,7 @@ MINI_GAMES.shop=function(el, p){
       sfx('ok'); if(first) score++; pay.disabled=true; head.textContent=`Kolo ${round} z ${ROUNDS} · ⭐ ${score}`;
       fact.textContent=`✅ Zaplaceno ${kc(tot)}, zbylo ti ${kc(left)}.${left>0?' 🐷 Ty můžeš dát do prasátka!':''}`; if(readOn()) speak(cleanSpeech(fact.textContent));
       fact.append(document.createElement('br'), nextBtn(next)); };
-    box.append(q, list, sumL, pay, fact); upd(); if(readOn()) speak(`Máš ${B} korun. Kup všechno ze seznamu: ${needs.map(x=>x.it[1]).join(', ')}.`);
+    box.append(q, list, sumL, pay, fact); upd(); if(readOn()) speak(`Máš ${kcS(B)}. Kup všechno ze seznamu: ${needs.map(x=>x.it[1]).join(', ')}.`);
   };
   next();
 };

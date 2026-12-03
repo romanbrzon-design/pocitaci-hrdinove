@@ -189,9 +189,9 @@ function genDaily(profile, dateKey, count=20, onlySubj){
     const c=decks[sj].pop(), cat=CATS[c];
     if(cat.word && wordCount>=3) continue;
     const p=genOne(c); p.cat=c; p.type=p.type||'num'; if(cat.word) p.word=true;
-    if(seen.has(p.key||p.q)) continue;
+    const dk=dispKey(p); if(seen.has(p.key||p.q) || seen.has(dk)) continue;
     if(blocked.has(qKey(p)) && guard<600) continue;
-    seen.add(p.key||p.q);
+    seen.add(p.key||p.q); seen.add(dk);
     if(cat.word) wordCount++;
     out.push(p); turn++;
   }

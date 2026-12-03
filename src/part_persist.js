@@ -85,3 +85,17 @@ function flushOnHide(){ if(!HAS_GAS || !pulledOnce || (typeof FAMILY!=='undefine
   gas('saveItems', items, true).then(()=>Object.assign(lastSent, items)).catch(()=>{}); }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flushOnHide(); });
 addEventListener('pagehide', flushOnHide);
+
+// ---- automatická aktualizace: okno hry otevřené několik dní by jinak běželo se starou verzí (a starými otázkami) ----
+let _updChecked=0;
+function checkUpdate(){
+  if(BUILD.startsWith('__') || Date.now()-_updChecked<10*60*1000) return; _updChecked=Date.now();
+  fetch('sw.js?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/C='([^']+)'/);
+    if(!m || m[1]===BUILD) return;
+    const safe=()=>['home','hero','family','parent','map','summary',''].includes(view&&view.name||'') && !document.querySelector('.modal');
+    const go=()=>{ try{ if(typeof flushOnHide==='function') flushOnHide(); }catch(e){} setTimeout(()=>location.reload(), 300); };
+    if(safe()) go(); else { const iv=setInterval(()=>{ if(safe()){ clearInterval(iv); go(); } }, 5000); }
+  }).catch(()=>{});
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') checkUpdate(); });
+setInterval(checkUpdate, 30*60*1000); setTimeout(checkUpdate, 60*1000);

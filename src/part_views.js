@@ -1,8 +1,10 @@
 /* ============ Day logic ============ */
 function ensureToday(p){
   const k=todayKey();
-  if(!p.today || p.today.date!==k){
-    p.today = {date:k, idx:0, tries:0, res:[], problems:genDaily(p,k,S.settings.perDay||20), done:false, pts:0, wrong:[]};
+  // sadu vytvořenou starší verzí hry (třeba v zapomenutém otevřeném okně) vytvoříme znovu, pokud se ještě nezačala
+  const stale = p.today && p.today.date===k && p.today.v!==BUILD && !p.today.idx && !(p.today.res||[]).length && !p.today.done;
+  if(!p.today || p.today.date!==k || stale){
+    p.today = {date:k, v:BUILD, idx:0, tries:0, res:[], problems:genDaily(p,k,S.settings.perDay||20), done:false, pts:0, wrong:[]};
     save();
   }
   return p.today;
