@@ -3,7 +3,7 @@ const LS_KEY='pocitani-hrdinove-v1';
 function newId(){ return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function newProfile(o={}){
   const grade=(o.grade!==undefined&&o.grade!==null&&o.grade!=='')?+o.grade:2;
-  return Object.assign({id:newId(), name:'Hrdina', grade, gender:'m', mode:'quest', color:'#4f7cff', cats:defaultCats(grade, ['m']), catsV:4, pin:'', reward:'',
+  return Object.assign({id:newId(), name:'Hrdina', grade, gender:'m', mode:'quest', color:'#4f7cff', cats:defaultCats(grade, ['m']), catsV:5, pin:'', reward:'',
     points:0, xp:0, owned:{}, eq:{}, beaten:0, chests:[], rewardClaimed:false, season:1, streak:0, lastDone:null, history:{}, today:null, totalCorrect:0, created:Date.now(), fx:{gearV:2}}, o);
 }
 function defaultState(){
@@ -30,6 +30,10 @@ function migrate(p){
   if((p.catsV||1)<4){ if(p.cats && p.cats.length){ let c=p.cats.slice();
       for(const [sj,re] of [['m',/^(?!en_|pr_|cj_)/],['en',/^en_/]]) if(c.some(x=>re.test(x)&&CATS[x]&&subjOf(x)===sj)){ const d=defaultCats(+p.grade||0,[sj],halfOf(p)).filter(x=>/^(m_|en_[zjstrd]$|en_sent)/.test(x)); c=c.concat(d.filter(x=>!c.includes(x))); }
       p.cats=c; } p.catsV=4; }
+  // v5: učivo 4.–5. třídy, angličtina a prvouka navíc (part_ucivo45.js) – přidá se jen k předmětům, které má hrdina zapnuté
+  if((p.catsV||1)<5){ if(p.cats && p.cats.length && typeof NEW_CATS_V5!=='undefined'){ const c=p.cats.slice(), has=new Set(c.filter(x=>CATS[x]).map(subjOf)), sk=halfOf(p)===1?(HALF1_SKIP[+p.grade]||[]):[];
+      for(const x of (NEW_CATS_V5[+p.grade]||[])) if(CATS[x] && has.has(subjOf(x)) && !sk.includes(x) && !c.includes(x)) c.push(x);
+      p.cats=c; } p.catsV=5; }
   // výbava v2: boty a plášť po 7 sadách (part_more.js)
   if(typeof migrateGear==='function') migrateGear(p);
   return p;
