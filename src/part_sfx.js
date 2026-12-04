@@ -104,7 +104,7 @@ const MUSIC = { mode:null, timer:null, step:0, next:0,
         if(s%4===0) SND.tone(70,t,.12,{vol:.7,f2:40,dest:SND.musG});
         if(s%16===0||s%16===6||s%16===12) SND.tone(N(root+12+[0,3,7][s%3]),t,.25,{type:'square',vol:.12,dest:SND.musG}); } } },
 };
-function musicForView(){ const n=view&&view.name; return !SND.musicOn()?null : n==='battle'?'battle' : (n==='play'||n==='timed'||n==='parent')?null : 'menu'; }
+function musicForView(){ const n=view&&view.name; return !SND.musicOn()?null : n==='battle'?'battle' : (n==='play'||n==='timed'||n==='parent'||n==='sleep')?null : 'menu'; }
 // při předčítání hudbu ztlumit
 const _speakS=speak; speak=function(t,l){ SND.duck=.25; if(SND.musG&&SND.ctx&&MUSIC.mode) SND.musG.gain.setTargetAtTime(.09*.25,SND.ctx.currentTime,.1); return _speakS(t,l); };
 setInterval(()=>{ try{ if(SND.duck<1 && !speechSynthesis.speaking){ SND.duck=1; if(SND.musG&&SND.ctx&&MUSIC.mode) SND.musG.gain.setTargetAtTime(.09,SND.ctx.currentTime,.4); } }catch(e){} },400);

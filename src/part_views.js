@@ -32,11 +32,13 @@ let _hoverT=null;
 function addReaders(){
   let tg=document.getElementById('readtg');
   if(!tg){ tg=document.createElement('button'); tg.id='readtg'; document.body.appendChild(tg);
-    tg.onclick=()=>{ const on=!readOn(); lsSet('ph-read',on); render(); if(on) speak(TOUCH?'Předčítání je zapnuté. Klepni na odpověď a já ti ji přečtu, klepni znovu a vybereš ji. Když podržíš prst na tlačítku, taky ti ho přečtu.':'Předčítání je zapnuté. Klikni na reproduktor nebo najeď myší na tlačítko a já ti to přečtu.'); else speechSynthesis.cancel(); }; }
+    tg.onclick=()=>{ const on=!readOn(); lsSet('ph-read',on);
+      // rozehraná minihra se nesmí překreslit (spustila by se znovu od začátku) – jen přepnout tlačítko; minihry se na readOn() ptají až při klepnutí
+      if(view.name==='mini' && view.g){ tg.className=on?'on':''; tg.innerHTML=on?'🔊':'🔇'; } else render(); if(on) speak(TOUCH?'Předčítání je zapnuté. Klepni na odpověď a já ti ji přečtu, klepni znovu a vybereš ji. Když podržíš prst na tlačítku, taky ti ho přečtu.':'Předčítání je zapnuté. Klikni na reproduktor nebo najeď myší na tlačítko a já ti to přečtu.'); else speechSynthesis.cancel(); }; }
   const on=readOn(); tg.className=on?'on':''; tg.innerHTML=on?'🔊':'🔇'; tg.title='Zapnout nebo vypnout předčítání';
   if(!on) return;
   document.querySelectorAll('#app .card').forEach(c=>{
-    if(c.classList.contains('profile') || c.querySelector('[data-say]') || c.querySelector(':scope > .rd')) return;
+    if(c.classList.contains('profile') || c.classList.contains('noread') || c.querySelector('[data-say]') || c.querySelector(':scope > .rd')) return;
     const b=document.createElement('button'); b.className='rd'; b.type='button'; b.textContent='🔊'; b.title='Přečíst nahlas';
     b.onclick=ev=>{ ev.stopPropagation(); ev.preventDefault(); speak(cleanSpeech(c.innerText)); };
     c.classList.add('hasrd'); c.prepend(b);
@@ -340,6 +342,11 @@ function parentView(){
       <div class="field"><label>👨‍👩‍👧‍👦 Rodinný cíl na měsíc – kolik správných odpovědí mají děti nasbírat dohromady (0 = vypnuto)</label><input type="number" id="s-fgoal" min="0" max="10000" value="${familyCfg().goal}"></div>
       <div class="field"><label>Odměna za rodinný cíl</label><input type="text" id="s-freward" value="${esc(familyCfg().reward||'')}"></div>
       <label class="chk" style="font-size:16px;margin-bottom:12px"><input type="checkbox" id="s-miniafter" ${S.settings.miniAfter===false?'':'checked'}> 🧩 Minihry až po splnění dnešního úkolu</label>
+      <div class="field limbox"><label>⏰ Čas na hraní – každé dítě zvlášť, na všech zařízeních dohromady</label>
+        <div class="row"><select id="s-limmin" style="flex:1;min-width:150px">${[0,15,20,30,45,60,90,120].map(v=>`<option value="${v}" ${limCfg().min===v?'selected':''}>${v?`${v} min denně`:'bez limitu'}</option>`).join('')}</select>
+        <select id="s-limbed" style="flex:1;min-width:150px"><option value="">bez večerky</option>${['18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30'].map(v=>`<option value="${v}" ${limCfg().bed===v?'selected':''}>večerka ${v}</option>`).join('')}</select></div>
+        <label class="chk" style="font-size:15px;margin-top:4px"><input type="checkbox" id="s-limtask" ${limCfg().task?'checked':''}> 📚 Dnešní úkol (učení) jde dokončit i po vypršení času</label>
+        <div class="muted" style="font-size:14px;margin-top:4px">Počítá se jen opravdové hraní. Rozehraný souboj, úkol nebo minihru dítě dohraje, potom hrdina „jde spát“ a další hru už nespustí. Na obrazovce spánku můžete PINem přidat 15 minut. Večerka platí do 5 hodin ráno.</div></div>
       <div class="field"><label>🔔 Zvuky na tomto zařízení</label>
         <label class="chk"><input type="checkbox" data-sndset="ph-sfx" ${SND.on()?'checked':''}> Zvukové efekty (správně/chyba, souboj, oslavy, zvířátka)</label>
         <label class="chk"><input type="checkbox" data-sndset="ph-music" ${lsGet('ph-music',false)?'checked':''}> Hudba na pozadí (v menu a při souboji, ne při úkolech)</label>
@@ -664,6 +671,7 @@ function act(a){
     S.settings.perDay=Math.max(5,Math.min(40,parseInt($('#s-per').value)||20));
     { const np=$('#s-pin').value.trim(); if(np) S.settings.pin=np; }
     { const ma=$('#s-miniafter'); if(ma) S.settings.miniAfter=ma.checked; }
+    { const lm=$('#s-limmin'); if(lm) S.settings.lim={min:+lm.value||0, bed:($('#s-limbed')||{}).value||'', task:!!($('#s-limtask')||{}).checked}; }
     { const em=($('#s-repemail')||{}).value||'', on=!!($('#s-repon')||{}).checked;
       if(on && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.trim())){ toast('Zadejte platný e-mail'); break; }
       S.settings.rep={on, email:em.trim(), day:+(($('#s-repday')||{}).value||6)}; }

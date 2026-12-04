@@ -294,3 +294,18 @@ h3 .muted{color:#fff8e6;opacity:.9;text-shadow:0 1px 0 #5a3415}
 .shpv{padding:8px 4px}.shpv small{font-size:13px;opacity:.8}.shpv.on{background:#c8f2c9;border-color:#2f9e49}
 .shpsum{text-align:center;font-size:18px;margin:12px 0 8px}
 .shpbox>.btn.gold{display:block;margin:0 auto}
+
+.brdopt.armed{outline:4px solid #f6b81d;outline-offset:2px;animation:armp 1s ease-in-out infinite}
+.shpsay{font-size:18px;padding:2px 8px;margin-left:4px;vertical-align:middle;cursor:pointer}
+.sleepcard{background:linear-gradient(#1d2459,#3b3f8f 70%,#5b4f9c);color:#fff;position:relative;overflow:hidden;border-color:#151a45}
+.sleepcard h2{color:#ffe9a8;margin:8px 0}.sleepcard p{color:#e9ecff}
+.slmoon{position:absolute;right:18px;top:10px;font-size:54px;filter:drop-shadow(0 0 12px #ffe9a8)}
+.slstars{position:absolute;left:70px;top:18px;color:#fff6c8;letter-spacing:10px;font-size:18px;animation:sltw 2.4s ease-in-out infinite}@keyframes sltw{50%{opacity:.35}}
+.slav{position:relative;width:220px;max-width:70%;margin:30px auto 0}.slav .av,.slav svg,.slav>img{filter:brightness(.72) saturate(.75)}
+.slblanket{position:absolute;left:-8%;right:-8%;bottom:-6px;height:40%;border-radius:40px 40px 14px 14px;border:4px solid #2c2f6e;
+  background:repeating-linear-gradient(45deg,#7c8ef0 0 14px,#6a7be0 14px 28px);box-shadow:0 -4px 0 #a9b6ff inset}
+.slzzz{position:absolute;right:12%;top:0;font-weight:900;color:#ffe9a8}.slzzz span{position:absolute;opacity:0;animation:slz 3s linear infinite}
+.slzzz span:nth-child(1){font-size:22px}.slzzz span:nth-child(2){font-size:30px;animation-delay:1s}.slzzz span:nth-child(3){font-size:38px;animation-delay:2s}
+@keyframes slz{0%{opacity:0;transform:translate(0,30px)}20%{opacity:1}100%{opacity:0;transform:translate(30px,-50px)}}
+.limpill{background:#fff3cd;border-color:#f6b81d}
+.slsay{position:absolute;left:10px;top:10px;z-index:2;margin:0}
