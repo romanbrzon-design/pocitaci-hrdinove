@@ -18,7 +18,7 @@ const PR_TOPICS45 = {
     [3,5,'Která rostlina roste na louce?','pampeliška',['leknín','rákos','smrk'],'🌼'],[4,5,'Kdo opyluje květy na louce?','včely a čmeláci',['krtci','žížaly','slimáci'],'🐝'],
     [4,5,'Které zvíře žije na poli a dělá si v noře zásoby obilí?','křeček polní',['ježek','datel','vydra'],'🐹'],
     [4,5,'Ze kterého obilí se vyrábí slad na pivo?','z ječmene',['z ovsa','z kukuřice','z rýže'],'🌾'],
-    [4,5,'Ze kterých obilnin se peče chléb?','z žita a pšenice',['z rýže a kukuřice','z ječmene a ovsa','z máku a lnu'],'🍞'],
+    [4,5,'Ze kterých obilnin se peče chléb?','ze žita a pšenice',['z rýže a kukuřice','z ječmene a ovsa','z máku a lnu'],'🍞'],
     [4,5,'Která plodina se pěstuje na poli kvůli cukru?','cukrová řepa',['brambory','řepka olejka','oves'],'🍬'],
     [4,5,'Ze které rostliny se lisuje olej? Na jaře kvete na polích žlutě.','řepka olejka',['pšenice','vojtěška','mák'],'🌼'],
     [4,5,'Který potravní řetězec je správně?','tráva → zajíc → liška',['liška → tráva → zajíc','zajíc → liška → tráva','tráva → liška → zajíc'],'🦊'],
