@@ -900,7 +900,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v39';
+const BUILD='chytrolinci-v40';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : g+'. třída';
@@ -4378,9 +4378,9 @@ function quizOpen(setId){
     m.innerHTML=`<div class="card center" style="max-width:480px"><button class="say" id="qsay" style="float:right">🔊</button><div class="muted">${set.icon} Kvíz: ${set.name} · otázka ${i+1}/3</div><h2>${q[0]}</h2>
       <div class="choices">${opts.map(o=>`<button class="choice" data-o="${esc(o)}"><span class="ctext">${o}</span></button>`).join('')}</div><p id="qfb" style="min-height:26px;font-weight:800"></p></div>`;
     const sayIt=()=>speak(cleanSpeech(q[0]+' '+opts.join(', '))); m.querySelector('#qsay').onclick=sayIt; if(readOn()) setTimeout(sayIt,200);
-    m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ const good=b.dataset.o===q[1]; if(good) ok++; m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);
+    m.querySelectorAll('[data-o]').forEach(b=>readTap(b, null, ()=>{ const good=b.dataset.o===q[1]; if(good) ok++; m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);
       b.classList.add(good?'right':'wrong'); m.querySelector('#qfb').innerHTML=good?'✅ Správně!':`❌ Správně je: ${q[1]}`;
-      setTimeout(()=>{ i++; if(i<3) draw(); else finishQ(); }, good?900:1800); });
+      setTimeout(()=>{ i++; if(i<3) draw(); else finishQ(); }, good?900:1800); }));
   };
   const finishQ=()=>{ fx(p).quiz[setId]=ok; p.points+=ok*5; save(); if(ok===3) confetti(50);
     m.innerHTML=`<div class="card center"><div style="font-size:60px">${ok===3?'🏆':'🧠'}</div><h2>${ok} ze 3 správně</h2><p style="font-size:18px">+${ok*10} ⭐</p><button class="btn gold" id="qok">Hotovo</button></div>`;
