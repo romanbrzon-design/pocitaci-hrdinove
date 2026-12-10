@@ -96,10 +96,10 @@ function createView(){
     <div class="field"><label>Jak se jmenuješ?</label><input type="text" id="c-name" maxlength="20" value="${esc(draft.name)}" placeholder="Tvoje jméno"></div>
     <div class="field"><label>Kdo bude tvoje postava?</label><div class="row">
       <button class="btn small ${draft.gender==='m'?'':'sec'}" data-gender="m">🧒 Hrdina</button><button class="btn small ${draft.gender==='f'?'':'sec'}" data-gender="f">👧 Hrdinka</button></div></div>
-    <div class="field"><label>Do které třídy chodíš? (podle toho budou příklady)</label><select id="c-grade">${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${draft.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
+    <div class="field"><label>Do které třídy chodíš? (podle toho budou příklady)</label><select id="c-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${draft.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
     <div class="field"><label>Barva oblečení</label><div class="row colors">${TUNICS.map(c=>`<button data-ccolor="${c}" style="background:${c};border:${draft.color===c?'4px solid #2b2340':'2px solid #fff'}"></button>`).join('')}</div></div>
     <div class="field"><label>Tajný kód (4 číslice) – aby za tebe nikdo jiný nehrál. Nepovinné.</label><input type="password" id="c-pin" inputmode="numeric" maxlength="4" value="${esc(draft.pin)}"></div>
-    <div class="field"><label>Co budeš procvičovat? (můžeš víc)</label><div class="row">${Object.entries(SUBJECTS).map(([k,s])=>`<button class="btn small ${(draft.subjects||['m']).includes(k)?'':'sec'}" data-subj="${k}">${s.icon} ${s.name}</button>`).join('')}</div></div>
+    <div class="field"><label>Co budeš procvičovat? (můžeš víc)</label><div class="row">${subjFor(draft.grade).map(([k,s])=>`<button class="btn small ${(draft.subjects||['m']).includes(k)?'':'sec'}" data-subj="${k}">${s.icon} ${s.name}</button>`).join('')}</div></div>
     <div class="field"><label>Vyber si dobrodružství</label><div class="modes">${Object.values(MODES).map(M=>`<button class="modebtn ${draft.mode===M.key?'on':''}" data-mode="${M.key}"><span style="font-size:30px">${M.icon}</span><b>${M.title}</b><small>${M.desc}</small></button>`).join('')}</div></div>
     ${draft.mode==='pet'?`<div class="field"><label>Vyber si mládě</label><div class="species">${SPECIES.map(sp=>`<button class="spbtn ${draft.species===sp.id?'on':''}" data-species="${sp.id}">${petSVG({species:sp.id,eq:{}},{stage:1})}<span>${sp.name}</span></button>`).join('')}</div></div>
       <div class="field"><label>Jak se bude zvířátko jmenovat?</label><input type="text" id="c-petname" maxlength="16" value="${esc(draft.petName||'')}" placeholder="např. Ťapka"></div>`:''}
@@ -164,9 +164,10 @@ function probHTML(pr){
 }
 function inputHTML(pr){
   let input='';
-  if(pr.type==='num') input=`<div class="ansrow">${pr.word||pr.small?'<span style="font-size:22px">Výsledek:</span>':''}<input class="ans active" id="a1" inputmode="numeric" autocomplete="off" maxlength="6"></div>`;
+  if(pr.type==='num') input=`<div class="ansrow${pr.unit?' hasunit':''}">${pr.word||pr.small?`<span style="font-size:22px">${pr.vs?'Odpověď':'Výsledek'}:</span>`:''}<input class="ans active" id="a1" inputmode="numeric" autocomplete="off" maxlength="6">${pr.unit?`<span class="ansunit">${pr.unit}</span>`:''}</div>`;
+  if(pr.type==='multi') return multiHTML(pr);
   if(pr.type==='rem') input=`<div class="ansrow"><input class="ans sm active" id="a1" inputmode="numeric" autocomplete="off" maxlength="4"><span style="font-size:26px">zbytek</span><input class="ans sm" id="a2" inputmode="numeric" autocomplete="off" maxlength="3"></div>`;
-  if(pr.type==='choice') return `<div class="choices n${pr.options.length}">${pr.options.map((o,i)=>`<button class="choice" data-choice="${i}">${o}</button>`).join('')}</div>`;
+  if(pr.type==='choice') return `<div class="choices n${pr.options.length}${pr.wide?' wide':''}">${pr.options.map((o,i)=>`<button class="choice" data-choice="${i}">${o}</button>`).join('')}</div>`;
   const pad = pr.type==='cmp' ? `<div class="cmpbtns"><button data-cmp="<">&lt;</button><button data-cmp="=">=</button><button data-cmp=">">&gt;</button></div>` :
     `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="go">✓</button></div>`;
   return input+pad;
@@ -286,20 +287,20 @@ function heroEditHTML(p){
   const mySubs=subjectsOf(p), half=halfOf(p), mix=p.mix||{}, weak=weakCats(p,1);
   const rateTag=k=>{ const r=(p.cst||{})[k]; if(!r||r[1]<3) return ''; const pc=Math.round(r[0]/r[1]*100);
     return ` <span class="cstat ${weak.includes(k)?'weak':pc>=90?'good':''}" title="úspěšnost napoprvé">${weak.includes(k)?'⚠️ ':pc>=90?'✅ ':''}${pc} %</span>`; };
-  const cats=Object.entries(SUBJECTS).map(([sk,S_])=>{
+  const cats=subjFor(p.grade).map(([sk,S_])=>{
     const rec=defaultCats(+p.grade||0,[sk],half);
     const list=Object.entries(CATS).filter(([k,c])=>(c.subj||'m')===sk).sort((a,b)=>(a[1].grade||0)-(b[1].grade||0));
     const grp={}; for(const [k,c] of list){ const g=Math.min(4,c.grade||0); (grp[g]=grp[g]||[]).push([k,c]); }
     let rows='';
     for(const g of Object.keys(grp).map(Number).sort((a,b)=>a-b)){ const items=grp[g], open=items.some(([k])=>(p.cats||[]).includes(k)||rec.includes(k)) || g===Math.min(4,+p.grade||0);
-      rows+=`<details class="cgrpd" ${open?'open':''}><summary class="cgrp">${g===0?'Předškoláci a všichni':g>=4?'Od 4. třídy':g+'. třída'} <span class="muted">(${items.length})</span></summary>`+
+      rows+=`<details class="cgrpd" ${open?'open':''}><summary class="cgrp">${g===0?'Předškoláci a všichni':sk==='vs'?'Vysoká škola':g>=4?'Od 4. třídy':g+'. třída'} <span class="muted">(${items.length})</span></summary>`+
         items.map(([k,c])=>`<label class="chk"><input type="checkbox" data-cat="${k}" ${(p.cats||[]).includes(k)?'checked':''}> ${c.label}${rec.includes(k)?' <span class="crec" title="doporučeno pro ročník a pololetí">⭐</span>':''}${rateTag(k)}</label>`).join('')+`</details>`; }
     return `<div class="subjbox"><div class="row" style="align-items:center;justify-content:space-between;gap:6px"><label class="chk" style="font-size:17px"><input type="checkbox" data-subjon="${sk}" ${mySubs.includes(sk)?'checked':''}> <b>${S_.icon} ${S_.name}</b></label>
       <select data-mix="${sk}" title="kolik otázek z tohoto předmětu" style="font-size:14px">${[[1,'méně otázek'],[2,'normálně'],[3,'víc otázek']].map(([v,l])=>`<option value="${v}" ${(+mix[sk]||2)===v?'selected':''}>${l}</option>`).join('')}</select></div>
       <div style="padding-left:26px">${rows}</div></div>`; }).join('');
   return `<div class="grid2"><div>
     <div class="field"><label>Jméno</label><input type="text" id="p-name" value="${esc(p.name)}"></div>
-    <div class="row"><div class="field" style="flex:1"><label>Ročník</label><select id="p-grade">${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${p.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
+    <div class="row"><div class="field" style="flex:1"><label>Ročník</label><select id="p-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${p.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
       <div class="field" style="flex:1"><label>Postava</label><select id="p-gender"><option value="m" ${p.gender!=='f'?'selected':''}>Hrdina</option><option value="f" ${p.gender==='f'?'selected':''}>Hrdinka</option></select></div></div>
     <div class="field"><label>Pololetí (určuje obtížnost a doporučená témata ⭐)</label><select id="p-diff">
       <option value="auto" ${p.diff!=='easy'&&p.diff!=='normal'?'selected':''}>Automaticky podle data (teď ${halfOf({})}. pololetí)</option>
@@ -373,7 +374,7 @@ function parentView(){
       return `<h3>${esc(p.name)} <span class="muted" style="font-size:15px">· ${gl(p.grade)} · správně celkem ${p.totalCorrect} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</span></h3>${rows?`<table class="hist"><tr><th>Den</th><th>Správně</th><th>Body</th><th>Kde chyboval</th></tr>${rows}</table>`:'<p class="muted">Zatím žádné dokončené dny.</p>'}`;}).join('');
   } else if(parentTab==='test'){
     body=`<p>Vyzkoušejte si hru sami. Testovací hrdina se ukládá jen v tomto prohlížeči, nezobrazuje se dětem a nic neposílá do výsledků. V testu máte tlačítka na přidání bodů, úrovní a odemčení všech výzev.</p>
-      <div class="row"><div class="field"><label>Ročník příkladů</label><select id="t-grade">${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${(TEST?TEST.grade:2)==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
+      <div class="row"><div class="field"><label>Ročník příkladů</label><select id="t-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${(TEST?TEST.grade:2)==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
       <div class="field"><label>Postava</label><select id="t-gender"><option value="m">Hrdina</option><option value="f" ${TEST&&TEST.gender==='f'?'selected':''}>Hrdinka</option></select></div>
       <div class="field"><label>Dobrodružství</label><select id="t-mode">${Object.values(MODES).map(M=>`<option value="${M.key}" ${TEST&&TEST.mode===M.key?'selected':''}>${M.icon} ${M.title}</option>`).join('')}</select></div>
       <div class="field"><label>Zvířátko (pro 🐾)</label><select id="t-species">${SPECIES.map(s=>`<option value="${s.id}" ${TEST&&TEST.species===s.id?'selected':''}>${s.name}</option>`).join('')}</select></div></div>
@@ -442,7 +443,7 @@ function openHero(id){
     pinBox(`🔒 Zadej tajný kód pro ${esc(p.name)}`, v=>{ if(v===String(p.pin)){ unlock(p.id); go({name:'hero',pid:p.id}); } else toast('Špatný kód. Zeptej se rodičů, pokud ho nevíš.'); });
   } else go({name:'hero',pid:p.id});
 }
-function readDraft(){ if(!draft) return; const pn=$('#c-petname'); if(pn) draft.petName=pn.value; const n=$('#c-name'), g=$('#c-grade'), pin=$('#c-pin'), r=$('#c-reward'); if(n) draft.name=n.value; if(g) draft.grade=+g.value; if(pin) draft.pin=pin.value.replace(/\D/g,''); if(r) draft.reward=r.value; }
+function readDraft(){ if(!draft) return; const pn=$('#c-petname'); if(pn) draft.petName=pn.value; const n=$('#c-name'), g=$('#c-grade'), pin=$('#c-pin'), r=$('#c-reward'); if(n) draft.name=n.value; if(g){ const ng=+g.value; if(ng!==+draft.grade) draft.subjects=subjsForGrade(ng, draft.grade, draft.subjects||['m']); draft.grade=ng; } if(pin) draft.pin=pin.value.replace(/\D/g,''); if(r) draft.reward=r.value; }
 
 function bind(){
   document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openHero(el.dataset.open));
@@ -463,6 +464,7 @@ function bind(){
   document.querySelectorAll('[data-subj]').forEach(el=>el.onclick=()=>{ readDraft(); const s=el.dataset.subj; draft.subjects=draft.subjects||['m']; if(draft.subjects.includes(s)){ if(draft.subjects.length>1) draft.subjects=draft.subjects.filter(x=>x!==s); } else draft.subjects.push(s); render(); });
   { const ev=$('#s-envoice'); if(ev) ev.onchange=()=>{ lsSet('ph-envoice',ev.value); pickVoice(); speak('book. rabbit. apple. Hello!','en'); }; }
   document.querySelectorAll('[data-sndset]').forEach(el=>el.onchange=()=>{ lsSet(el.dataset.sndset, el.checked); SND.init(); MUSIC.set(musicForView()); if(el.checked && el.dataset.sndset==='ph-vib') vib(60); if(el.checked && el.dataset.sndset!=='ph-vib') sfx('ok',3); addSndToggle(); });
+  { const cg=$('#c-grade'); if(cg) cg.onchange=()=>{ const was=+draft.grade; readDraft(); if((was===6)!==(+draft.grade===6)) render(); }; }
   document.querySelectorAll('[data-feed]').forEach(el=>el.onclick=()=>feed(el.dataset.feed));
   document.querySelectorAll('[data-ccolor]').forEach(el=>el.onclick=()=>{ readDraft(); draft.color=el.dataset.ccolor; render(); });
   const psel=$('#p-sel'); if(psel) psel.onchange=()=>{ parentHero=psel.value; render(); };
@@ -502,8 +504,8 @@ function key(k){
   else if(inp.value.length < (+inp.maxLength||6)) inp.value+=k;
 }
 let lastChoice=null, lastSpoken=null;
-function isCorrect(pr,val){ if(pr.type==='choice') return val===pr.a; return pr.type==='rem' ? (val[0]===pr.a[0] && val[1]===pr.a[1]) : val===pr.a; }
-function shownAnswer(pr){ if(pr.type==='choice') return `<span class="inlinechoice">${pr.options[pr.a]}</span>`; return pr.type==='rem' ? `${pr.a[0]} zbytek ${pr.a[1]}` : pr.type==='cmp' ? pr.a : fmt(pr.a); }
+function isCorrect(pr,val){ if(pr.type==='choice') return val===pr.a; if(pr.type==='multi') return multiOK(pr,val); if(pr.acc) return val>=pr.acc[0] && val<=pr.acc[1]; return pr.type==='rem' ? (val[0]===pr.a[0] && val[1]===pr.a[1]) : val===pr.a; }
+function shownAnswer(pr){ if(pr.type==='choice') return `<span class="inlinechoice">${pr.options[pr.a]}</span>`; if(pr.type==='multi') return pr.a.map(i=>pr.options[i]).join(pr.any?' nebo ':', ')+(pr.any?' (stačí jedna)':''); if(pr.unit) return fmt(pr.a)+' '+pr.unit; return pr.type==='rem' ? `${pr.a[0]} zbytek ${pr.a[1]}` : pr.type==='cmp' ? pr.a : fmt(pr.a); }
 function submit(val){ if(view.name==='battle') battleAnswer(val); else answer(val); }
 function setFb(cls, html){ const fb=$('#fb'); if(fb){ fb.className='fb '+cls; fb.innerHTML=html; } }
 
@@ -601,7 +603,7 @@ function battleAnswer(val){
   if(busy) return; busy=true;
   const b=view.b, p=prof(view.pid), st=stats(p), m=foesOf(p)[b.mi], pr=b.pr, M=modeOf(p);
   const ok=isCorrect(pr,val);
-  document.querySelectorAll('.pad button,.cmpbtns button').forEach(x=>x.disabled=true);
+  document.querySelectorAll('.pad button,.cmpbtns button,[data-multiok]').forEach(x=>x.disabled=true);
   if(ok){
     p.xp=(p.xp||0)+1;
     const d=Math.max(1, st.atk-m.def); b.mhp=Math.max(0,b.mhp-d); b.hits++;
@@ -689,7 +691,7 @@ function act(a){
     const pin=$('#p-pin').value.trim(); if(pin && !/^\d{4}$/.test(pin)){ toast('Kód musí mít 4 číslice'); return; } h.pin=pin;
     h.reward=$('#p-reward').value.trim();
     const g=+$('#p-grade').value;
-    const subsOn=[...new Set([...document.querySelectorAll('[data-subjon]')].filter(x=>x.checked).map(x=>x.dataset.subjon).concat([...document.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>subjOf(x.dataset.cat))))]; if(!subsOn.length) subsOn.push('m');
+    const subsOn=[...new Set([...document.querySelectorAll('[data-subjon]')].filter(x=>x.checked).map(x=>x.dataset.subjon).concat([...document.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>subjOf(x.dataset.cat))))]; { const ns=subjsForGrade(g, h.grade, subsOn.slice()); subsOn.splice(0,subsOn.length,...ns); } if(!subsOn.length) subsOn.push(g===6?'vs':'m');
     if(a==='defcats' || g!==+h.grade){ h.grade=g; h.cats=defaultCats(g, subsOn, halfOf(h)); }
     else {
       let c=[...document.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>x.dataset.cat);

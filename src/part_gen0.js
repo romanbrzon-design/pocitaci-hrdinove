@@ -2,8 +2,8 @@
 const BUILD='__BUILD__';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
-const gl = g => +g===0 ? 'Předškolák' : g+'. třída';
-const gs = g => +g===0 ? 'předšk.' : g+'. tř.';
+const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
+const gs = g => +g===0 ? 'předšk.' : +g===6 ? 'VŠ' : g+'. tř.';
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function pickN(arr,n){ return shuffle(arr.slice()).slice(0,n); }
 const em = (e, size=46) => `<span class="emo" style="font-size:${size}px">${e}</span>`;

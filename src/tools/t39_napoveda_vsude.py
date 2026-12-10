@@ -8,7 +8,7 @@ async def main():
     await pg.route('**/fonts.g*/**', lambda r: r.abort())
     await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(600)
     r=await pg.evaluate("""()=>{ const out={};
-      for(const c of Object.keys(CATS)){ let n=0,ok=0; const miss=new Set(); for(let g=0;g<=5;g++) for(const ez of [true,false]){ CUR_GRADE=g; EASY=ez; for(let i=0;i<120;i++){ let q; try{q=genOne(c);}catch(e){break;} if(!q) continue; q.cat=q.cat||c; n++; if(_explainProbV39(q)) ok++; else if(miss.size<4) miss.add(XP.plain(q.q).slice(0,70)); } }
+      for(const c of Object.keys(CATS)){ let n=0,ok=0; const miss=new Set(); for(let g=0;g<=6;g++) for(const ez of [true,false]){ CUR_GRADE=g; EASY=ez; for(let i=0;i<120;i++){ let q; try{q=genOne(c);}catch(e){break;} if(!q) continue; q.cat=q.cat||c; n++; if(_explainProbV39(q)) ok++; else if(miss.size<4) miss.add(XP.plain(q.q).slice(0,70)); } }
         out[c]={n,ok,subj:CATS[c].subj||'m',label:CATS[c].label,miss:[...miss]}; } return out; }""")
     json.dump(r,open('/tmp/xaudit.json','w'),ensure_ascii=False,indent=0)
     bad={k:v for k,v in r.items() if v['n'] and v['ok']<v['n']}

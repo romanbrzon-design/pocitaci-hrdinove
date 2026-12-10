@@ -3,7 +3,7 @@ const LS_KEY='pocitani-hrdinove-v1';
 function newId(){ return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function newProfile(o={}){
   const grade=(o.grade!==undefined&&o.grade!==null&&o.grade!=='')?+o.grade:2;
-  return Object.assign({id:newId(), name:'Hrdina', grade, gender:'m', mode:'quest', color:'#4f7cff', cats:defaultCats(grade, ['m']), catsV:5, pin:'', reward:'',
+  return Object.assign({id:newId(), name:'Hrdina', grade, gender:'m', mode:'quest', color:'#4f7cff', cats:defaultCats(grade, [grade===6?'vs':'m']), catsV:5, pin:'', reward:'',
     points:0, xp:0, owned:{}, eq:{}, beaten:0, chests:[], rewardClaimed:false, season:1, streak:0, lastDone:null, history:{}, today:null, totalCorrect:0, created:Date.now(), fx:{gearV:2}}, o);
 }
 function defaultState(){

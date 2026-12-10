@@ -512,6 +512,21 @@ h3 .muted{color:#fff8e6;opacity:.9;text-shadow:0 1px 0 #5a3415}
 .limpill{background:#fff3cd;border-color:#f6b81d}
 .slsay{position:absolute;left:10px;top:10px;z-index:2;margin:0}
 
+/* 🎓 vysoká škola: dlouhé odpovědi pod sebou, více správných odpovědí, jednotka u čísla */
+.vsq{display:inline-block;font-size:clamp(20px,5vw,28px);line-height:1.3;letter-spacing:0}
+.choices.wide{grid-template-columns:1fr;max-width:600px;gap:10px}
+.choices.wide .choice{min-height:54px;padding:10px 14px;justify-content:flex-start;text-align:left;border-radius:16px}
+.choices.wide .ctext,.inlinechoice .ctext{font-size:17px;line-height:1.3;font-weight:800}
+.fb .ctext{font-size:inherit;color:inherit}
+.choices.multi .choice{gap:12px}
+.choices.multi .mck{flex:none;width:26px;height:26px;border:3px solid #8a5a2b;border-radius:8px;background:#fffaf0;display:flex;align-items:center;justify-content:center;font:900 18px/1 Nunito,sans-serif;color:#fff}
+.choices.multi .choice.on{background:#dff3ff;border-color:#2f6fe0}
+.choices.multi .choice.on .mck{background:#2f6fe0;border-color:#2f6fe0}.choices.multi .choice.on .mck::after{content:"✓"}
+.choices.multi+.center{margin-top:14px}
+.vsmulti{display:block;font:800 16px/1.3 Nunito,sans-serif;color:#7a6448;margin-top:4px;letter-spacing:0}
+.ansunit{font:900 24px Nunito,sans-serif;color:#3b2412}
+.ansrow.hasunit{flex-wrap:nowrap}.ansrow.hasunit .ans{min-width:0;flex:0 1 150px}.ansrow.hasunit .ansunit{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -717,7 +732,7 @@ function genDaily(profile, dateKey, count=20, onlySubj){
   if(onlySubj){ const f=cats.filter(c=>subjOf(c)===onlySubj); if(f.length) cats=f; }
   // subjects take turns so every chosen subject gets its share; inside a subject categories take turns too
   const bySubj={}; for(const c of cats){ (bySubj[subjOf(c)]=bySubj[subjOf(c)]||[]).push(c); }
-  const subjOrder=subjSeq(profile, ['m','en','pr','cj'].filter(x=>bySubj[x])), weak=weakCats(profile);
+  const subjOrder=subjSeq(profile, SUBJ_ORDER.filter(x=>bySubj[x])), weak=weakCats(profile);
   const decks={};
   const out=[], seen=new Set(), blocked=new Set(profile.seen||[]); let guard=0, wordCount=0, turn=0;
   while(out.length<count && guard++<900){
@@ -900,11 +915,11 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v40';
+const BUILD='chytrolinci-v41';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
-const gl = g => +g===0 ? 'Předškolák' : g+'. třída';
-const gs = g => +g===0 ? 'předšk.' : g+'. tř.';
+const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
+const gs = g => +g===0 ? 'předšk.' : +g===6 ? 'VŠ' : g+'. tř.';
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function pickN(arr,n){ return shuffle(arr.slice()).slice(0,n); }
 const em = (e, size=46) => `<span class="emo" style="font-size:${size}px">${e}</span>`;
@@ -1223,7 +1238,7 @@ const SUBJ_DEFAULTS = {
 const HALF1_SKIP = {1:['add20nb','money1','double1','cj_opp'], 2:['mul2','halfdouble2','cj_end'], 3:['divext','cj_gen']};
 function defaultCats(grade, subjects, half){ let c=[]; for(const s of subjects){ if(s==='m') c=c.concat(DEFAULT_CATS[grade]||DEFAULT_CATS[2]); else c=c.concat((SUBJ_DEFAULTS[s]||{})[grade]||[]); }
   c=[...new Set(c)]; if(half===1){ const sk=HALF1_SKIP[grade]||[], f=c.filter(x=>!sk.includes(x)); if(f.length) c=f; } return c; }
-function subjectsOf(p){ const s=new Set(catsOf(p).map(subjOf)); return ['m','en','pr','cj'].filter(x=>s.has(x)); }
+function subjectsOf(p){ const s=new Set(catsOf(p).map(subjOf)); return SUBJ_ORDER.filter(x=>s.has(x)); }
 
 /* ---- Prvouka po tématech (1.–3. třída podle tematických plánů učebnic) ----
    Řádek: [od ročníku, do ročníku, otázka, správná odpověď, [špatné odpovědi], obrázek]
@@ -1999,6 +2014,97 @@ HALF1_SKIP[5] = (HALF1_SKIP[5]||[]).concat(['pr_dej5']);
 const NEW_CATS_V5 = {3:['pr_spol','en_time','en_num100','en_prep','en_gram','en_weather'], 2:['en_weather'],
   4:['pr_spol','pr_zivoc','pr_rostl4','pr_cr','pr_dej4','cj_stavba','cj_predl','cj_vzor','cj_shoda','cj_zpusob','cj_spis','cj_zaklad','en_time','en_num100','en_prep','en_gram','en_qw'],
   5:['pr_telo5','pr_vesmir','pr_latky','pr_evropa','pr_dej5','pr_cr','cj_stavba','cj_vzor','cj_shoda','cj_pridj','cj_zpusob','cj_zaklad','en_time','en_num100','en_prep','en_gram','en_qw']};
+/* ============ 🎓 6. úroveň: Vysoká škola (stavební) – Pozemní stavitelství I ============
+   45 otázek vyučujícího (klíč „Klic_opraveny.xlsx“, 9. 12. 2026; otázky 1–47 bez dvou obrázkových: 30 a 31).
+   Otázky s více částmi jsou rozdělené na samostatné úlohy. Pole: k = číslo otázky v klíči (stálé – ukládá se do rozehraných úloh),
+   t = téma, q = otázka, x = vysvětlení (Nevím – vysvětli mi to) a odpověď:
+   c:[správně, špatně…] výběr · n:číslo, u:jednotka, r:[od,do] uznávaný rozsah · m:[správné], w:[špatné] více správných (any = stačí jedna). */
+SUBJECTS.vs = {name:'Pozemní stavitelství', icon:'🏗️'};
+const VS_Q = [
+  // ---- schodiště a zábradlí ----
+  {k:'1', t:'schody', q:'Jaká je minimální šířka stupně u zakřiveného schodiště?', n:130, u:'mm', x:'V zakřivené části se stupně ke středu zužují. I nejužší místo stupně musí mít podle ČSN 73 4130 aspoň <b>130 mm</b>, aby se na něj dalo bezpečně došlápnout.'},
+  {k:'2', t:'schody', q:'Jaká je maximální výška stupně u bezbariérově užívaných staveb?', n:160, u:'mm', x:'Bezbariérové schodiště musí být pohodlnější než běžné: výška stupně nejvýše <b>160 mm</b> a šířka aspoň 300 mm.'},
+  {k:'9', t:'schody', q:'Jaká je minimální výška zábradlí?', n:900, r:[900,1000], u:'mm', x:'V rodinném domě je to <b>900 mm</b>. Uznává se i 1 000 mm.'},
+  {k:'12a', t:'schody', q:'Konstrukční výška podlaží RD je 2 975 mm. Kolik stupňů navrhneš, aby výška stupně byla co nejblíže 175 mm?', n:17, u:'stupňů', x:'Vyděl konstrukční výšku požadovanou výškou stupně: 2 975 : 175 = <b>17</b> stupňů.'},
+  {k:'12b', t:'schody', q:'Konstrukční výška podlaží RD je 2 975 mm a schodiště má 17 stupňů. Jaká je výška stupně h?', n:175, r:[174,176], u:'mm', x:'Vyděl konstrukční výšku počtem stupňů: 2 975 : 17 = <b>175 mm</b>.'},
+  {k:'12c', t:'schody', q:'Výška stupně je 175 mm. Jaká je jeho šířka b podle krokového vzorce 2h + b = 630 mm?', n:280, r:[275,285], u:'mm', x:'Dosaď do vzorce: b = 630 − 2 · 175 = 630 − 350 = <b>280 mm</b>.'},
+  {k:'13a', t:'schody', q:'Jaká je minimální šířka schodišťového ramene v rodinném domě?', n:900, u:'mm', x:'Hlavní schodiště v rodinném domě musí mít podle ČSN 73 4130 rameno široké aspoň <b>900 mm</b>.'},
+  {k:'13b', t:'schody', q:'Jaká je minimální šířka schodišťového ramene v bytovém domě?', n:1100, u:'mm', x:'V bytovém domě je provoz větší než v rodinném (900 mm), proto musí být rameno široké aspoň <b>1 100 mm</b>.'},
+  {k:'14', t:'schody', q:'Jaká je minimální šířka mezipodesty a podesty a co ji ovlivňuje?', c:['nejméně šířka schodišťového ramene (dále ji ovlivňuje např. otevírání dveří)','polovina šířky ramene','vždy přesně 2 000 mm','1,5násobek výšky stupně'], x:'Na podestě se člověk musí otočit stejně pohodlně, jako jde po rameni. Proto je široká <b>aspoň jako rameno</b>. Když do ní zasahují dveře, musí být větší.'},
+  {k:'23', t:'schody', q:'Co je to jalový stupeň?', c:['výstupní stupeň, jehož nášlapná plocha je součástí podesty / podlahy','poškozený stupeň určený k výměně','stupeň bez podstupnice','první (nástupní) stupeň ramene'], x:'Jalový stupeň je ten <b>poslední nahoře</b>: došlápneš na něj a už stojíš na podestě nebo na podlaze.'},
+  {k:'25', t:'schody', q:'Co je to Lehmannův vzorec?', c:['2h + b = 630 mm – vztah výšky a šířky stupně (délka kroku)','h + b = 460 mm – vzorec bezpečnosti','h · b = 0,045 m²','vzorec pro zatížení sněhem'], x:'Vychází z délky lidského kroku: <b>dvě výšky stupně a jedna šířka dají 630 mm</b>.'},
+  {k:'45', t:'schody', q:'Co je zrcadlo (u schodiště)?', c:['volný prostor mezi rameny schodiště','podesta','spodní líc schodišťového ramene','zrcadlový obklad na schodišti'], x:'Podívej se shora doprostřed schodiště – ta <b>mezera mezi rameny</b> je zrcadlo.'},
+  {k:'46', t:'schody', q:'Co je výstupní čára?', c:['čára v půdorysu schodiště ukazující směr výstupu – kroužek u prvního stupně, šipka u posledního','hrana posledního stupně','čára řezu schodištěm','výška zábradlí nad hranou stupňů'], x:'Kreslí se <b>v půdorysu</b> a ukazuje, kudy se jde nahoru: začíná kroužkem dole a končí šipkou nahoře.'},
+  {k:'47', t:'schody', q:'Jaký je maximální sklon schodiště u bezbariérově užívaných staveb?', n:28, r:[27,29], u:'°', x:'Odpovídá to nejvyššímu stupni 160 mm a nejužšímu 300 mm: tangens je 160 : 300, tedy asi <b>28°</b>.'},
+  // ---- základy a výkopy ----
+  {k:'3', t:'zaklady', q:'Jaká je minimální šířka základu pod nosnou stěnou?', m:['dle návrhu statika','tloušťka stěny + rozšíření min. 50 mm na každou stranu'], w:['stejná jako tloušťka stěny','vždy min. 1 000 mm'], any:1, x:'Základ musí být <b>širší než stěna</b>, aspoň o 50 mm na každou stranu. Přesný rozměr určí <b>statik</b>.'},
+  {k:'4', t:'zaklady', q:'Je nutné mít pod příčkou základ?', c:['rozhodne statik','Ano','Ne'], x:'Nedá se to říct obecně, záleží na hmotnosti příčky a na podkladu. <b>Rozhodne statik</b>.'},
+  {k:'5', t:'zaklady', q:'Do jaké hloubky je nutné zakládat stavbu?', m:['dle nezámrzné hloubky','dle typu zeminy'], w:['500 mm','800 mm','1 000 mm'], x:'Jedno číslo pro všechny stavby neexistuje. Rozhoduje, <b>kam až půda promrzá</b> a <b>jaká zemina</b> pod stavbou je.'},
+  {k:'6a', t:'zaklady', q:'Co ovlivňuje výšku základu?', c:['nezámrzná hloubka (a hloubka únosné vrstvy)','zatížení a únosnost základové půdy','tloušťka tepelné izolace','druh střešní krytiny'], x:'Základ musí sahat <b>pod nezámrznou hloubku</b> a až na únosnou vrstvu. Tím je dané, jak bude vysoký.'},
+  {k:'6b', t:'zaklady', q:'Co ovlivňuje šířku základu?', c:['zatížení a únosnost základové půdy','nezámrzná hloubka (a hloubka únosné vrstvy)','tloušťka tepelné izolace','druh střešní krytiny'], x:'Čím <b>větší zatížení</b> a <b>slabší půda</b>, tím větší plochu základ potřebuje, a proto musí být širší.'},
+  {k:'26a', t:'zaklady', q:'Co ovlivňuje sklon svahu výkopové jámy?', m:['druh a soudržnost zeminy','hloubka výkopu','podzemní voda','zatížení u hrany výkopu'], w:['barva zeminy','roční období'], any:1, x:'Přemýšlej, kvůli čemu by se stěna výkopu mohla sesunout: <b>zemina, hloubka, voda a zatížení</b> u hrany.'},
+  {k:'26b', t:'zaklady', q:'Musí mít výkopová jáma vždy svah?', c:['Ne','Ano'], x:'<b>Ne.</b> Místo svahování se dají stěny výkopu zapažit.'},
+  {k:'36', t:'zaklady', q:'Jaká je přibližně tloušťka ornice?', n:200, r:[100,300], u:'mm', x:'Ornice je úrodná vrchní vrstva, která se před stavbou sejme. Má přibližně <b>200 mm</b> (uznává se 100–300 mm).'},
+  {k:'37', t:'zaklady', q:'Co je to lavička (u výkopu)?', c:['vodorovná plošina ve svahu hlubokého výkopu','lavička pro dělníky na staveništi','dřevěný prvek pažení','schodišťový stupeň bez podstupnice'], x:'Ve svahu hlubokého výkopu se dělá <b>vodorovný stupeň</b>, který svah přeruší. Říká se mu lavička.'},
+  {k:'38', t:'zaklady', q:'Do jaké hloubky ještě nemusím pažit výkop?', n:1300, u:'mm', x:'Podle NV č. 591/2006 Sb. se svislé stěny výkopu pod <b>1,3 m</b> (1 300 mm) v zastavěném území musí zajistit.'},
+  {k:'39', t:'zaklady', q:'Co je základová spára?', c:['styčná plocha mezi základem a základovou půdou','spára mezi základem a nosnou stěnou','dilatační spára v základu','hladina podzemní vody pod základem'], x:'Je to místo, kde se <b>základ dotýká půdy</b> a předává jí zatížení.'},
+  {k:'40', t:'zaklady', q:'Jak se vypočítá napětí v základové spáře?', c:['σ = N / A (svislá síla / plocha základu)','σ = N · A (svislá síla · plocha základu)','σ = A / N (plocha základu / svislá síla)','σ = N / h (svislá síla / výška základu)'], say:'Jak se vypočítá napětí v základové spáře?', x:'Napětí je <b>síla rozložená na plochu</b>. Síla N se proto dělí plochou základu A.'},
+  {k:'41', t:'zaklady', q:'Na čem záleží nezámrzná hloubka?', m:['klimatické podmínky / nadmořská výška','druh zeminy','hladina podzemní vody'], w:['počet podlaží','barva fasády','tloušťka zdiva'], any:1, x:'Jde o to, jak hluboko promrzne půda. Záleží tedy na <b>podnebí, zemině a vodě</b> v ní, ne na domě.'},
+  {k:'42', t:'zaklady', q:'Jak rozdělujeme základy?', c:['plošné a hlubinné','nosné a nenosné','vnitřní a obvodové','betonové a zděné'], x:'<b>Plošné</b> (pasy, patky, desky) roznášejí zatížení těsně pod stavbou, <b>hlubinné</b> (třeba piloty) ho přenášejí do hloubky.'},
+  {k:'43', t:'zaklady', q:'Jaký je rozdíl v tvaru základu z prostého betonu a ze železobetonu?', c:['z prostého betonu je vyšší (roznášecí úhel, nesmí příliš přečnívat), ze ŽB může být nižší a širší','z prostého betonu může být nižší a širší, ze ŽB musí být vyšší','tvar se neliší','ŽB základ musí mít vždy kruhový půdorys'], x:'Prostý beton špatně snáší tah, takže nesmí moc přečnívat a musí být <b>vyšší</b>. V železobetonu tah přenese výztuž, proto může být <b>nižší a širší</b>.'},
+  // ---- konstrukce, izolace, tepelná technika ----
+  {k:'8a', t:'konstr', q:'Co je modul zdiva?', c:['základní rozměrová jednotka, ze které vycházejí rozměry zdiva (stěn, pilířů, otvorů)','pevnost zdiva v tlaku','modul pružnosti malty','počet tvárnic na 1 m² stěny'], x:'Modul je <b>rozměr</b>, jehož násobky se navrhují stěny, pilíře a otvory, aby se tvárnice nemusely řezat.'},
+  {k:'8b', t:'konstr', q:'Jaký modul má systém Porotherm?', m:['125 mm','250 mm'], w:['50 mm','100 mm','300 mm'], any:1, x:'Základní délka tvárnice je <b>250 mm</b>, poloviční modul <b>125 mm</b>. Uznává se kterýkoli z nich.'},
+  {k:'15', t:'konstr', q:'Jak se spočítá součinitel prostupu tepla?', c:['U = 1 / R_T, kde R_T = R_si + Σ(d/λ) + R_se','U = d · λ','U = R_si + R_se','U = λ · R_T'], say:'Jak se spočítá součinitel prostupu tepla?', x:'Sečti odpory všech vrstev (d/λ) a odpory při přestupu tepla na obou stranách. Součinitel U je <b>převrácená hodnota</b> tohoto součtu.'},
+  {k:'16', t:'konstr', q:'Co je to tepelná vodivost?', c:['schopnost materiálu vést teplo – λ [W/(m·K)]','teplo naakumulované v materiálu – c [J/(kg·K)]','odpor konstrukce proti průchodu tepla – R [m²·K/W]','teplota rosného bodu – θ [°C]'], say:'Co je to tepelná vodivost?', x:'Značí se λ a říká, jak dobře <b>materiál vede teplo</b>. Čím menší λ, tím lépe materiál izoluje.'},
+  {k:'17', t:'konstr', q:'Jaké je pořadí materiálů od nejhoršího po nejlepší tepelný vodič?', c:['tepelná izolace → zdivo → beton → hliník','hliník → beton → zdivo → tepelná izolace','tepelná izolace → beton → zdivo → hliník','zdivo → tepelná izolace → hliník → beton'], x:'Nejhůř vede teplo <b>izolace</b>, pak zdivo a beton. Nejlepší vodič je kov, tedy <b>hliník</b>.'},
+  {k:'21', t:'konstr', q:'Co je to plovoucí podlaha?', c:['podlaha, jejíž roznášecí a nášlapná vrstva je od nosné konstrukce i od stěn oddělena pružnou izolací','jakákoli podlaha z laminátu','podlaha s podlahovým vytápěním','podlaha uložená na vodní hladině'], x:'„Plave“ na pružné izolaci a <b>nikde se nedotýká stropu ani stěn</b>, takže do nich nepřenáší kroky.'},
+  {k:'27', t:'konstr', q:'Jaká je minimální výška vytažení hydroizolace základů nad terén?', n:300, u:'mm', x:'Chrání zdivo před odstřikující vodou a sněhem, proto se vytahuje aspoň <b>300 mm</b> nad terén.'},
+  {k:'28', t:'konstr', q:'Co je to kročejová neprůzvučnost?', c:['schopnost stropu omezit přenos hluku z chůze a úderů do místnosti pod ním','schopnost okna tlumit hluk z ulice','neprůzvučnost stěny mezi byty vzduchem','hlučnost venkovních schodů'], x:'Kročejová je od slova krok: jde o to, jak málo slyšíš <b>sousedy dupat nad sebou</b>.'},
+  {k:'29', t:'konstr', q:'Jaký je rozdíl mezi krokví a vaznicí?', c:['krokev = šikmý prvek ve spádu střechy; vaznice = vodorovný podélný nosník, na který krokve dosedají','krokev = vodorovný podélný nosník; vaznice = šikmý prvek ve spádu střechy','krokev je ocelová, vaznice dřevěná','obojí jsou svislé sloupky krovu'], x:'<b>Krokev</b> jde šikmo po spádu střechy. <b>Vaznice</b> leží vodorovně podél domu a krokve podpírá.'},
+  {k:'32', t:'konstr', q:'Jaké máme typy izolací?', m:['hydroizolace','tepelná izolace','zvuková (akustická) izolace','parotěsná vrstva (parozábrana)'], w:['světelná izolace','magnetická izolace'], x:'Na stavbě izolujeme proti <b>vodě, teplu, hluku a vodní páře</b>. Vyber všechny čtyři.'},
+  {k:'44', t:'konstr', q:'Jaký je rozdíl mezi koutovým a zpětným spojem (hydroizolace)?', c:['zpětný spoj nelze použít proti tlakové vodě, koutový ano – koutový spoj je bezpečnější','koutový spoj nelze použít proti tlakové vodě, zpětný ano – zpětný spoj je bezpečnější','liší se jen materiálem pásů','koutový je na střechách, zpětný u základů'], x:'Proti <b>tlakové vodě</b> se smí použít jen <b>koutový</b> spoj, protože je bezpečnější.'},
+  // ---- předpisy, rozměry a perličky ----
+  {k:'7a', t:'predpisy', q:'Je minimální výška parapetu vždy 800 mm?', c:['Ne','Ano'], x:'<b>Ne.</b> Výška parapetu se určuje podle toho, jak hluboko by se dalo z okna spadnout.'},
+  {k:'7c', t:'predpisy', q:'Co ovlivňuje minimální výšku parapetu?', c:['hloubka volného prostoru (výška možného pádu)','šířka okna','orientace okna ke světovým stranám','materiál okenního rámu'], x:'Parapet chrání před pádem. Čím <b>hlubší volný prostor</b> pod oknem, tím vyšší parapet.'},
+  {k:'10a', t:'predpisy', q:'Jaká je minimální světlá výška v rodinném domě?', n:2500, u:'mm', x:'V rodinném domě je to <b>2 500 mm</b>.'},
+  {k:'10b', t:'predpisy', q:'Jaká je minimální světlá výška v bytovém domě?', n:2500, u:'mm', x:'Nově je to i v bytovém domě <b>2 500 mm</b>, stejně jako v rodinném.'},
+  {k:'11', t:'predpisy', q:'Jaká je minimální lokálně snížená průchozí světlá výška u bytových staveb?', n:2100, u:'mm', x:'I pod místním snížením se musí dát bezpečně projít: aspoň <b>2 100 mm</b>.'},
+  {k:'18', t:'predpisy', q:'Jaké je označení zakreslovací normy?', c:['ČSN 01 3420','ČSN 73 0540','ČSN 73 4301','ČSN 73 4130'], x:'Výkresy pozemních staveb se kreslí podle <b>ČSN 01 3420</b>. Ostatní jsou o teple (73 0540), obytných budovách (73 4301) a schodištích (73 4130).'},
+  {k:'19', t:'predpisy', q:'Jaký je rozdíl mezi konstrukční a světlou výškou?', c:['konstrukční = od horního líce nosné konstrukce po horní líc nosné konstrukce dalšího podlaží; světlá = od podlahy k podhledu','konstrukční = od podlahy k podhledu; světlá = od horního líce nosné konstrukce po horní líc nosné konstrukce dalšího podlaží','konstrukční = výška stěny bez omítek; světlá = výška okna','žádný, jsou to synonyma'], x:'<b>Světlá</b> výška je volný prostor v místnosti od podlahy ke stropu. <b>Konstrukční</b> je celé podlaží i se stropem.'},
+  {k:'20', t:'predpisy', q:'Jaký je název vyhlášky č. 146/2024 Sb.?', c:['o požadavcích na výstavbu','o technických požadavcích na stavby','o obecných požadavcích na využívání území','o dokumentaci staveb'], x:'Jmenuje se <b>o požadavcích na výstavbu</b>. Pozor na chyták: „o technických požadavcích na stavby“ byla stará vyhláška 268/2009 Sb.'},
+  {k:'22', t:'predpisy', q:'Jaká je minimální plocha obytné místnosti?', n:8, u:'m²', x:'Podle ČSN 73 4301 aspoň <b>8 m²</b>. Když má byt jedinou obytnou místnost, tak 16 m².'},
+  {k:'24', t:'predpisy', q:'Kolik milimetrů na metr je 7 %?', n:70, u:'mm/m', x:'Metr má 1 000 mm. 7 % z 1 000 je <b>70 mm</b>.'},
+  {k:'33', t:'predpisy', q:'Kdo je Sheldon Lee Cooper?', c:['fyzik ze seriálu Teorie velkého třesku','architekt Empire State Building','autor ČSN 73 4130','hlavní postava seriálu Dexter'], x:'Bazinga! Je to <b>fyzik ze seriálu Teorie velkého třesku</b>.'},
+  {k:'34', t:'predpisy', q:'Jak se jmenuje hlavní postava seriálu Dexter?', c:['Dexter Morgan','Walter White','Ted Mosby','Sheldon Cooper'], x:'Seriál se jmenuje podle něj: <b>Dexter Morgan</b>.'},
+  {k:'35', t:'predpisy', q:'Jaké označení má předmět Pozemní stavitelství I?', c:['BHA040','BHA014','BHB040','BAH040'], x:'Najdeš ho v rozvrhu jako <b>BHA040</b>.'},
+];
+const VS_TOPICS = {schody:'Schodiště a zábradlí', zaklady:'Zakládání a výkopy', konstr:'Konstrukce a izolace', predpisy:'Předpisy, rozměry a perličky'};
+const vsOf = k => VS_Q.find(x=>x.k===k);
+function vsMake(x){
+  const o={key:'vs|'+x.k, vs:x.k, q:`<span class="vsq">${x.q}</span>`, say:x.say||x.q};
+  if(x.m) o.q+=` <span class="vsmulti">${x.any?'Označ aspoň jednu správnou odpověď':'Označ všechny správné odpovědi'}</span>`;
+  if(x.n!==undefined) return Object.assign(o, {type:'num', a:x.n, unit:x.u, small:true}, x.r?{acc:x.r}:{});
+  const good=x.m||[x.c[0]], opts=shuffle([...good, ...(x.w||x.c.slice(1))]), fmtO=s=>txt(s.replace(/R_(T|si|se)/g,'R<sub>$1</sub>'));
+  const base=Object.assign(o, {options:opts.map(fmtO), wide:opts.some(s=>s.length>16)});
+  return x.m ? Object.assign(base, {type:'multi', small:true, a:good.map(s=>opts.indexOf(s)).sort((a,b)=>a-b), any:!!x.any}) : Object.assign(base, {type:'choice', a:opts.indexOf(x.c[0])});
+}
+for(const t of Object.keys(VS_TOPICS)){ const pool=VS_Q.filter(x=>x.t===t); CATS['vs_'+t]={grade:6, subj:'vs', label:VS_TOPICS[t], gen(){ return vsMake(pick(pool)); }}; }
+const VS_CATS = Object.keys(VS_TOPICS).map(t=>'vs_'+t);
+SUBJ_DEFAULTS.vs = {6:VS_CATS};
+DEFAULT_CATS[6] = DEFAULT_CATS[5];
+for(const s of ['en','pr','cj']) SUBJ_DEFAULTS[s][6] = SUBJ_DEFAULTS[s][5];
+// předměty podle ročníku: vysoká škola začíná jen s pozemním stavitelstvím, u dětí se tento předmět vůbec nenabízí
+const SUBJ_ORDER = ['m','en','pr','cj','vs'];
+const subjFor = g => Object.entries(SUBJECTS).filter(([k])=>k!=='vs' || +g===6);
+function subjsForGrade(g, prev, list){ if(+g===6) return +prev===6 ? list : ['vs']; const l=list.filter(s=>s!=='vs'); return l.length?l:['m']; }
+
+/* ---- otázky s více správnými odpověďmi (type 'multi') ---- */
+function multiHTML(pr){ return `<div class="choices multi wide">${pr.options.map((o,i)=>`<button class="choice" data-multi="${i}" aria-pressed="false"><span class="mck"></span>${o}</button>`).join('')}</div><div class="center"><button class="btn ok" data-multiok="1">✓ Potvrdit</button></div>`; }
+function multiOK(pr,val){ return Array.isArray(val) && val.length>0 && val.every(i=>pr.a.includes(i)) && (pr.any || val.length===pr.a.length); }
+document.addEventListener('click', e=>{ if(!e.target.closest) return;
+  const b=e.target.closest('[data-multi]'); if(b){ if(busy) return; const on=b.classList.toggle('on'); b.setAttribute('aria-pressed', on); return; }
+  if(e.target.closest('[data-multiok]')){ if(busy) return; const v=[...document.querySelectorAll('[data-multi].on')].map(x=>+x.dataset.multi); if(!v.length){ toast('Vyber aspoň jednu odpověď'); return; } submit(v); try{ const fb=document.getElementById('fb'); if(fb && fb.scrollIntoView) fb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} } });
 /* ============ RPG data ============ */
 // item: [name, attack, defense, hp, base price]
 const SLOTS = [
@@ -2955,7 +3061,7 @@ const LS_KEY='pocitani-hrdinove-v1';
 function newId(){ return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function newProfile(o={}){
   const grade=(o.grade!==undefined&&o.grade!==null&&o.grade!=='')?+o.grade:2;
-  return Object.assign({id:newId(), name:'Hrdina', grade, gender:'m', mode:'quest', color:'#4f7cff', cats:defaultCats(grade, ['m']), catsV:5, pin:'', reward:'',
+  return Object.assign({id:newId(), name:'Hrdina', grade, gender:'m', mode:'quest', color:'#4f7cff', cats:defaultCats(grade, [grade===6?'vs':'m']), catsV:5, pin:'', reward:'',
     points:0, xp:0, owned:{}, eq:{}, beaten:0, chests:[], rewardClaimed:false, season:1, streak:0, lastDone:null, history:{}, today:null, totalCorrect:0, created:Date.now(), fx:{gearV:2}}, o);
 }
 function defaultState(){
@@ -3200,10 +3306,10 @@ function createView(){
     <div class="field"><label>Jak se jmenuješ?</label><input type="text" id="c-name" maxlength="20" value="${esc(draft.name)}" placeholder="Tvoje jméno"></div>
     <div class="field"><label>Kdo bude tvoje postava?</label><div class="row">
       <button class="btn small ${draft.gender==='m'?'':'sec'}" data-gender="m">🧒 Hrdina</button><button class="btn small ${draft.gender==='f'?'':'sec'}" data-gender="f">👧 Hrdinka</button></div></div>
-    <div class="field"><label>Do které třídy chodíš? (podle toho budou příklady)</label><select id="c-grade">${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${draft.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
+    <div class="field"><label>Do které třídy chodíš? (podle toho budou příklady)</label><select id="c-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${draft.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
     <div class="field"><label>Barva oblečení</label><div class="row colors">${TUNICS.map(c=>`<button data-ccolor="${c}" style="background:${c};border:${draft.color===c?'4px solid #2b2340':'2px solid #fff'}"></button>`).join('')}</div></div>
     <div class="field"><label>Tajný kód (4 číslice) – aby za tebe nikdo jiný nehrál. Nepovinné.</label><input type="password" id="c-pin" inputmode="numeric" maxlength="4" value="${esc(draft.pin)}"></div>
-    <div class="field"><label>Co budeš procvičovat? (můžeš víc)</label><div class="row">${Object.entries(SUBJECTS).map(([k,s])=>`<button class="btn small ${(draft.subjects||['m']).includes(k)?'':'sec'}" data-subj="${k}">${s.icon} ${s.name}</button>`).join('')}</div></div>
+    <div class="field"><label>Co budeš procvičovat? (můžeš víc)</label><div class="row">${subjFor(draft.grade).map(([k,s])=>`<button class="btn small ${(draft.subjects||['m']).includes(k)?'':'sec'}" data-subj="${k}">${s.icon} ${s.name}</button>`).join('')}</div></div>
     <div class="field"><label>Vyber si dobrodružství</label><div class="modes">${Object.values(MODES).map(M=>`<button class="modebtn ${draft.mode===M.key?'on':''}" data-mode="${M.key}"><span style="font-size:30px">${M.icon}</span><b>${M.title}</b><small>${M.desc}</small></button>`).join('')}</div></div>
     ${draft.mode==='pet'?`<div class="field"><label>Vyber si mládě</label><div class="species">${SPECIES.map(sp=>`<button class="spbtn ${draft.species===sp.id?'on':''}" data-species="${sp.id}">${petSVG({species:sp.id,eq:{}},{stage:1})}<span>${sp.name}</span></button>`).join('')}</div></div>
       <div class="field"><label>Jak se bude zvířátko jmenovat?</label><input type="text" id="c-petname" maxlength="16" value="${esc(draft.petName||'')}" placeholder="např. Ťapka"></div>`:''}
@@ -3268,9 +3374,10 @@ function probHTML(pr){
 }
 function inputHTML(pr){
   let input='';
-  if(pr.type==='num') input=`<div class="ansrow">${pr.word||pr.small?'<span style="font-size:22px">Výsledek:</span>':''}<input class="ans active" id="a1" inputmode="numeric" autocomplete="off" maxlength="6"></div>`;
+  if(pr.type==='num') input=`<div class="ansrow${pr.unit?' hasunit':''}">${pr.word||pr.small?`<span style="font-size:22px">${pr.vs?'Odpověď':'Výsledek'}:</span>`:''}<input class="ans active" id="a1" inputmode="numeric" autocomplete="off" maxlength="6">${pr.unit?`<span class="ansunit">${pr.unit}</span>`:''}</div>`;
+  if(pr.type==='multi') return multiHTML(pr);
   if(pr.type==='rem') input=`<div class="ansrow"><input class="ans sm active" id="a1" inputmode="numeric" autocomplete="off" maxlength="4"><span style="font-size:26px">zbytek</span><input class="ans sm" id="a2" inputmode="numeric" autocomplete="off" maxlength="3"></div>`;
-  if(pr.type==='choice') return `<div class="choices n${pr.options.length}">${pr.options.map((o,i)=>`<button class="choice" data-choice="${i}">${o}</button>`).join('')}</div>`;
+  if(pr.type==='choice') return `<div class="choices n${pr.options.length}${pr.wide?' wide':''}">${pr.options.map((o,i)=>`<button class="choice" data-choice="${i}">${o}</button>`).join('')}</div>`;
   const pad = pr.type==='cmp' ? `<div class="cmpbtns"><button data-cmp="<">&lt;</button><button data-cmp="=">=</button><button data-cmp=">">&gt;</button></div>` :
     `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="go">✓</button></div>`;
   return input+pad;
@@ -3390,20 +3497,20 @@ function heroEditHTML(p){
   const mySubs=subjectsOf(p), half=halfOf(p), mix=p.mix||{}, weak=weakCats(p,1);
   const rateTag=k=>{ const r=(p.cst||{})[k]; if(!r||r[1]<3) return ''; const pc=Math.round(r[0]/r[1]*100);
     return ` <span class="cstat ${weak.includes(k)?'weak':pc>=90?'good':''}" title="úspěšnost napoprvé">${weak.includes(k)?'⚠️ ':pc>=90?'✅ ':''}${pc} %</span>`; };
-  const cats=Object.entries(SUBJECTS).map(([sk,S_])=>{
+  const cats=subjFor(p.grade).map(([sk,S_])=>{
     const rec=defaultCats(+p.grade||0,[sk],half);
     const list=Object.entries(CATS).filter(([k,c])=>(c.subj||'m')===sk).sort((a,b)=>(a[1].grade||0)-(b[1].grade||0));
     const grp={}; for(const [k,c] of list){ const g=Math.min(4,c.grade||0); (grp[g]=grp[g]||[]).push([k,c]); }
     let rows='';
     for(const g of Object.keys(grp).map(Number).sort((a,b)=>a-b)){ const items=grp[g], open=items.some(([k])=>(p.cats||[]).includes(k)||rec.includes(k)) || g===Math.min(4,+p.grade||0);
-      rows+=`<details class="cgrpd" ${open?'open':''}><summary class="cgrp">${g===0?'Předškoláci a všichni':g>=4?'Od 4. třídy':g+'. třída'} <span class="muted">(${items.length})</span></summary>`+
+      rows+=`<details class="cgrpd" ${open?'open':''}><summary class="cgrp">${g===0?'Předškoláci a všichni':sk==='vs'?'Vysoká škola':g>=4?'Od 4. třídy':g+'. třída'} <span class="muted">(${items.length})</span></summary>`+
         items.map(([k,c])=>`<label class="chk"><input type="checkbox" data-cat="${k}" ${(p.cats||[]).includes(k)?'checked':''}> ${c.label}${rec.includes(k)?' <span class="crec" title="doporučeno pro ročník a pololetí">⭐</span>':''}${rateTag(k)}</label>`).join('')+`</details>`; }
     return `<div class="subjbox"><div class="row" style="align-items:center;justify-content:space-between;gap:6px"><label class="chk" style="font-size:17px"><input type="checkbox" data-subjon="${sk}" ${mySubs.includes(sk)?'checked':''}> <b>${S_.icon} ${S_.name}</b></label>
       <select data-mix="${sk}" title="kolik otázek z tohoto předmětu" style="font-size:14px">${[[1,'méně otázek'],[2,'normálně'],[3,'víc otázek']].map(([v,l])=>`<option value="${v}" ${(+mix[sk]||2)===v?'selected':''}>${l}</option>`).join('')}</select></div>
       <div style="padding-left:26px">${rows}</div></div>`; }).join('');
   return `<div class="grid2"><div>
     <div class="field"><label>Jméno</label><input type="text" id="p-name" value="${esc(p.name)}"></div>
-    <div class="row"><div class="field" style="flex:1"><label>Ročník</label><select id="p-grade">${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${p.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
+    <div class="row"><div class="field" style="flex:1"><label>Ročník</label><select id="p-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${p.grade==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
       <div class="field" style="flex:1"><label>Postava</label><select id="p-gender"><option value="m" ${p.gender!=='f'?'selected':''}>Hrdina</option><option value="f" ${p.gender==='f'?'selected':''}>Hrdinka</option></select></div></div>
     <div class="field"><label>Pololetí (určuje obtížnost a doporučená témata ⭐)</label><select id="p-diff">
       <option value="auto" ${p.diff!=='easy'&&p.diff!=='normal'?'selected':''}>Automaticky podle data (teď ${halfOf({})}. pololetí)</option>
@@ -3477,7 +3584,7 @@ function parentView(){
       return `<h3>${esc(p.name)} <span class="muted" style="font-size:15px">· ${gl(p.grade)} · správně celkem ${p.totalCorrect} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</span></h3>${rows?`<table class="hist"><tr><th>Den</th><th>Správně</th><th>Body</th><th>Kde chyboval</th></tr>${rows}</table>`:'<p class="muted">Zatím žádné dokončené dny.</p>'}`;}).join('');
   } else if(parentTab==='test'){
     body=`<p>Vyzkoušejte si hru sami. Testovací hrdina se ukládá jen v tomto prohlížeči, nezobrazuje se dětem a nic neposílá do výsledků. V testu máte tlačítka na přidání bodů, úrovní a odemčení všech výzev.</p>
-      <div class="row"><div class="field"><label>Ročník příkladů</label><select id="t-grade">${[0,1,2,3,4,5].map(g=>`<option value="${g}" ${(TEST?TEST.grade:2)==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
+      <div class="row"><div class="field"><label>Ročník příkladů</label><select id="t-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${(TEST?TEST.grade:2)==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
       <div class="field"><label>Postava</label><select id="t-gender"><option value="m">Hrdina</option><option value="f" ${TEST&&TEST.gender==='f'?'selected':''}>Hrdinka</option></select></div>
       <div class="field"><label>Dobrodružství</label><select id="t-mode">${Object.values(MODES).map(M=>`<option value="${M.key}" ${TEST&&TEST.mode===M.key?'selected':''}>${M.icon} ${M.title}</option>`).join('')}</select></div>
       <div class="field"><label>Zvířátko (pro 🐾)</label><select id="t-species">${SPECIES.map(s=>`<option value="${s.id}" ${TEST&&TEST.species===s.id?'selected':''}>${s.name}</option>`).join('')}</select></div></div>
@@ -3546,7 +3653,7 @@ function openHero(id){
     pinBox(`🔒 Zadej tajný kód pro ${esc(p.name)}`, v=>{ if(v===String(p.pin)){ unlock(p.id); go({name:'hero',pid:p.id}); } else toast('Špatný kód. Zeptej se rodičů, pokud ho nevíš.'); });
   } else go({name:'hero',pid:p.id});
 }
-function readDraft(){ if(!draft) return; const pn=$('#c-petname'); if(pn) draft.petName=pn.value; const n=$('#c-name'), g=$('#c-grade'), pin=$('#c-pin'), r=$('#c-reward'); if(n) draft.name=n.value; if(g) draft.grade=+g.value; if(pin) draft.pin=pin.value.replace(/\D/g,''); if(r) draft.reward=r.value; }
+function readDraft(){ if(!draft) return; const pn=$('#c-petname'); if(pn) draft.petName=pn.value; const n=$('#c-name'), g=$('#c-grade'), pin=$('#c-pin'), r=$('#c-reward'); if(n) draft.name=n.value; if(g){ const ng=+g.value; if(ng!==+draft.grade) draft.subjects=subjsForGrade(ng, draft.grade, draft.subjects||['m']); draft.grade=ng; } if(pin) draft.pin=pin.value.replace(/\D/g,''); if(r) draft.reward=r.value; }
 
 function bind(){
   document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openHero(el.dataset.open));
@@ -3567,6 +3674,7 @@ function bind(){
   document.querySelectorAll('[data-subj]').forEach(el=>el.onclick=()=>{ readDraft(); const s=el.dataset.subj; draft.subjects=draft.subjects||['m']; if(draft.subjects.includes(s)){ if(draft.subjects.length>1) draft.subjects=draft.subjects.filter(x=>x!==s); } else draft.subjects.push(s); render(); });
   { const ev=$('#s-envoice'); if(ev) ev.onchange=()=>{ lsSet('ph-envoice',ev.value); pickVoice(); speak('book. rabbit. apple. Hello!','en'); }; }
   document.querySelectorAll('[data-sndset]').forEach(el=>el.onchange=()=>{ lsSet(el.dataset.sndset, el.checked); SND.init(); MUSIC.set(musicForView()); if(el.checked && el.dataset.sndset==='ph-vib') vib(60); if(el.checked && el.dataset.sndset!=='ph-vib') sfx('ok',3); addSndToggle(); });
+  { const cg=$('#c-grade'); if(cg) cg.onchange=()=>{ const was=+draft.grade; readDraft(); if((was===6)!==(+draft.grade===6)) render(); }; }
   document.querySelectorAll('[data-feed]').forEach(el=>el.onclick=()=>feed(el.dataset.feed));
   document.querySelectorAll('[data-ccolor]').forEach(el=>el.onclick=()=>{ readDraft(); draft.color=el.dataset.ccolor; render(); });
   const psel=$('#p-sel'); if(psel) psel.onchange=()=>{ parentHero=psel.value; render(); };
@@ -3606,8 +3714,8 @@ function key(k){
   else if(inp.value.length < (+inp.maxLength||6)) inp.value+=k;
 }
 let lastChoice=null, lastSpoken=null;
-function isCorrect(pr,val){ if(pr.type==='choice') return val===pr.a; return pr.type==='rem' ? (val[0]===pr.a[0] && val[1]===pr.a[1]) : val===pr.a; }
-function shownAnswer(pr){ if(pr.type==='choice') return `<span class="inlinechoice">${pr.options[pr.a]}</span>`; return pr.type==='rem' ? `${pr.a[0]} zbytek ${pr.a[1]}` : pr.type==='cmp' ? pr.a : fmt(pr.a); }
+function isCorrect(pr,val){ if(pr.type==='choice') return val===pr.a; if(pr.type==='multi') return multiOK(pr,val); if(pr.acc) return val>=pr.acc[0] && val<=pr.acc[1]; return pr.type==='rem' ? (val[0]===pr.a[0] && val[1]===pr.a[1]) : val===pr.a; }
+function shownAnswer(pr){ if(pr.type==='choice') return `<span class="inlinechoice">${pr.options[pr.a]}</span>`; if(pr.type==='multi') return pr.a.map(i=>pr.options[i]).join(pr.any?' nebo ':', ')+(pr.any?' (stačí jedna)':''); if(pr.unit) return fmt(pr.a)+' '+pr.unit; return pr.type==='rem' ? `${pr.a[0]} zbytek ${pr.a[1]}` : pr.type==='cmp' ? pr.a : fmt(pr.a); }
 function submit(val){ if(view.name==='battle') battleAnswer(val); else answer(val); }
 function setFb(cls, html){ const fb=$('#fb'); if(fb){ fb.className='fb '+cls; fb.innerHTML=html; } }
 
@@ -3705,7 +3813,7 @@ function battleAnswer(val){
   if(busy) return; busy=true;
   const b=view.b, p=prof(view.pid), st=stats(p), m=foesOf(p)[b.mi], pr=b.pr, M=modeOf(p);
   const ok=isCorrect(pr,val);
-  document.querySelectorAll('.pad button,.cmpbtns button').forEach(x=>x.disabled=true);
+  document.querySelectorAll('.pad button,.cmpbtns button,[data-multiok]').forEach(x=>x.disabled=true);
   if(ok){
     p.xp=(p.xp||0)+1;
     const d=Math.max(1, st.atk-m.def); b.mhp=Math.max(0,b.mhp-d); b.hits++;
@@ -3793,7 +3901,7 @@ function act(a){
     const pin=$('#p-pin').value.trim(); if(pin && !/^\d{4}$/.test(pin)){ toast('Kód musí mít 4 číslice'); return; } h.pin=pin;
     h.reward=$('#p-reward').value.trim();
     const g=+$('#p-grade').value;
-    const subsOn=[...new Set([...document.querySelectorAll('[data-subjon]')].filter(x=>x.checked).map(x=>x.dataset.subjon).concat([...document.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>subjOf(x.dataset.cat))))]; if(!subsOn.length) subsOn.push('m');
+    const subsOn=[...new Set([...document.querySelectorAll('[data-subjon]')].filter(x=>x.checked).map(x=>x.dataset.subjon).concat([...document.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>subjOf(x.dataset.cat))))]; { const ns=subjsForGrade(g, h.grade, subsOn.slice()); subsOn.splice(0,subsOn.length,...ns); } if(!subsOn.length) subsOn.push(g===6?'vs':'m');
     if(a==='defcats' || g!==+h.grade){ h.grade=g; h.cats=defaultCats(g, subsOn, halfOf(h)); }
     else {
       let c=[...document.querySelectorAll('[data-cat]')].filter(x=>x.checked).map(x=>x.dataset.cat);
@@ -3879,7 +3987,7 @@ function albumView(){
 }
 
 /* ---- 7) chytré opakování chyb ---- */
-var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly'];
+var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide'];
 function revId(pr){ return pr.key||String(pr.q); }
 function reviewTrack(p, pr, ok, firstTry){
   if(!pr || isTest(p)&&false) return;
@@ -5466,6 +5574,8 @@ Object.assign(XP_CAT, {
 });
 const cap = s => String(s).charAt(0).toUpperCase()+String(s).slice(1);
 Object.keys(CATS).forEach(c=>{ if(/^pr_/.test(c) && !XP_MAP[c] && !XP_CAT[c]) XP_MAP[c]='prfact'; });
+XP_CAT.vs = pr => (vsOf(pr.vs)||{}).x || null;
+VS_CATS.forEach(c=>XP_MAP[c]='vs');
 Object.assign(XP_MAP, {en_listen:'enword', en_read:'enword', en_write:'enword', en_z:'enword', en_j:'enword', en_s:'enword', en_t:'enword', en_r:'enword', en_d:'enword',
   en_colors:'encolor', en_numbers:'ennum', en_num100:'ennum', en_phrase:'ensent', en_sent:'ensent', en_prep:'ensent', en_weather:'enwea', en_time:'entime', en_gram:'engram', en_qw:'enqw'});
 // pojistka: kdyby některý druh otázky vysvětlení neměl, ukázat aspoň správnou odpověď
@@ -5895,7 +6005,7 @@ const _renderLim=render; render=function(){
    Odemčení platí pro celou rodinu (rodinný kód) – server si ho pamatuje v listu „_plus“.
    Děti nikdy nepřijdou o postup: XP se sbírá dál, koupená výbava zůstává; po odemčení se vše hned projeví. */
 const PLUS_SKU = 'chytrolinci_plus';
-const PLUS_FREE_LEVEL = 10, PLUS_FREE_GEAR = 5, PLUS_FREE_SUBJ = ['m'];
+const PLUS_FREE_LEVEL = 10, PLUS_FREE_GEAR = 5, PLUS_FREE_SUBJ = ['m','vs'];
 const PLUS_PLAY_URL = 'https://play.google.com/store/apps/details?id=cz.chytrolinci.app';
 var PLUS = Object.assign({on:false, active:false, why:''}, lsGet('ph-plus', {}) || {});
 function savePlus(){ lsSet('ph-plus', {on:!!PLUS.on, active:!!PLUS.active, why:PLUS.why||''}); }

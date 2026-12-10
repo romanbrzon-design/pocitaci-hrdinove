@@ -212,4 +212,4 @@ const SUBJ_DEFAULTS = {
 const HALF1_SKIP = {1:['add20nb','money1','double1','cj_opp'], 2:['mul2','halfdouble2','cj_end'], 3:['divext','cj_gen']};
 function defaultCats(grade, subjects, half){ let c=[]; for(const s of subjects){ if(s==='m') c=c.concat(DEFAULT_CATS[grade]||DEFAULT_CATS[2]); else c=c.concat((SUBJ_DEFAULTS[s]||{})[grade]||[]); }
   c=[...new Set(c)]; if(half===1){ const sk=HALF1_SKIP[grade]||[], f=c.filter(x=>!sk.includes(x)); if(f.length) c=f; } return c; }
-function subjectsOf(p){ const s=new Set(catsOf(p).map(subjOf)); return ['m','en','pr','cj'].filter(x=>s.has(x)); }
+function subjectsOf(p){ const s=new Set(catsOf(p).map(subjOf)); return SUBJ_ORDER.filter(x=>s.has(x)); }

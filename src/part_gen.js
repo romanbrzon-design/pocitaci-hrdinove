@@ -180,7 +180,7 @@ function genDaily(profile, dateKey, count=20, onlySubj){
   if(onlySubj){ const f=cats.filter(c=>subjOf(c)===onlySubj); if(f.length) cats=f; }
   // subjects take turns so every chosen subject gets its share; inside a subject categories take turns too
   const bySubj={}; for(const c of cats){ (bySubj[subjOf(c)]=bySubj[subjOf(c)]||[]).push(c); }
-  const subjOrder=subjSeq(profile, ['m','en','pr','cj'].filter(x=>bySubj[x])), weak=weakCats(profile);
+  const subjOrder=subjSeq(profile, SUBJ_ORDER.filter(x=>bySubj[x])), weak=weakCats(profile);
   const decks={};
   const out=[], seen=new Set(), blocked=new Set(profile.seen||[]); let guard=0, wordCount=0, turn=0;
   while(out.length<count && guard++<900){

@@ -87,6 +87,8 @@ Object.assign(XP_CAT, {
 });
 const cap = s => String(s).charAt(0).toUpperCase()+String(s).slice(1);
 Object.keys(CATS).forEach(c=>{ if(/^pr_/.test(c) && !XP_MAP[c] && !XP_CAT[c]) XP_MAP[c]='prfact'; });
+XP_CAT.vs = pr => (vsOf(pr.vs)||{}).x || null;
+VS_CATS.forEach(c=>XP_MAP[c]='vs');
 Object.assign(XP_MAP, {en_listen:'enword', en_read:'enword', en_write:'enword', en_z:'enword', en_j:'enword', en_s:'enword', en_t:'enword', en_r:'enword', en_d:'enword',
   en_colors:'encolor', en_numbers:'ennum', en_num100:'ennum', en_phrase:'ensent', en_sent:'ensent', en_prep:'ensent', en_weather:'enwea', en_time:'entime', en_gram:'engram', en_qw:'enqw'});
 // pojistka: kdyby některý druh otázky vysvětlení neměl, ukázat aspoň správnou odpověď

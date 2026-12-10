@@ -7,7 +7,7 @@ JS = r"""
  const strip=s=>String(s).replace(/<span class="frac"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1/$2').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
  const ev=e=>{ e=e.replace(/·/g,'*').replace(/:/g,'/').replace(/−/g,'-').replace(/(\d) (\d{3})/g,'$1$2'); if(!/^[\d\s+\-*/()]+$/.test(e)) return null; return Function('return ('+e+')')(); };
  const err=(c,g,ez,pr,msg)=>{ if(out.errors.length<300) out.errors.push(`${c} g${g}${ez?'E':'N'}: ${msg} | ${strip(pr.q)} => ${JSON.stringify(pr.a)}`); };
- for(const c of Object.keys(CATS)) for(let g=0; g<=5; g++) for(const ez of [true,false]){
+ for(const c of Object.keys(CATS)) for(let g=0; g<=6; g++) for(const ez of [true,false]){
    EASY=ez; CUR_GRADE=g; R=Math.random;
    for(let k=0;k<1200;k++){
      let pr; try{ pr=genOne(c); }catch(e){ err(c,g,ez,{q:'EXC'},String(e)); break; }
@@ -26,6 +26,8 @@ JS = r"""
          out.texts[k2]=1; }
        continue;
      }
+     if(t==='multi'){ if(!pr.a.length||pr.a.some(i=>!(i>=0&&i<pr.options.length))||new Set(pr.options).size!==pr.options.length||!multiOK(pr,pr.a)) err(c,g,ez,pr,'multi wrong'); continue; }
+     if(pr.vs){ if(!Number.isInteger(pr.a)||!isCorrect(pr,pr.a)) err(c,g,ez,pr,'vs num wrong'); continue; }
      if(t==='cmp'){ const [l,r]=q.split('◯').map(s=>ev(s.trim())); const exp=l<r?'<':l>r?'>':'='; if(exp!==pr.a) err(c,g,ez,pr,'cmp wrong'); continue; }
      if(t==='rem'){ const [x,d]=q.split(':').map(s=>+s.trim()); if(Math.floor(x/d)!==pr.a[0]||x%d!==pr.a[1]||pr.a[1]===0) err(c,g,ez,pr,'rem wrong'); continue; }
      const a=pr.a;
@@ -61,7 +63,7 @@ JS = r"""
    }
  }
  // daily sets: duplicates
- for(let g=0;g<=5;g++) for(const ez of ['normal','easy']){ const p=newProfile({id:'zz'+g,name:'X',grade:g,cats:defaultCats(g,['m','en','pr','cj'])}); p.diff=ez; for(let d=0;d<30;d++){ const set=genDaily(p,'2026-12-'+(d+1),10); const ks=set.map(x=>x.key||x.q); if(new Set(ks).size!==ks.length) out.errors.push('daily dup g'+g); if(set.length<10) out.errors.push('daily short g'+g+' '+set.length); } }
+ for(let g=0;g<=6;g++) for(const ez of ['normal','easy']){ const p=newProfile({id:'zz'+g,name:'X',grade:g,cats:defaultCats(g,g===6?['vs','m']:['m','en','pr','cj'])}); p.diff=ez; for(let d=0;d<30;d++){ const set=genDaily(p,'2026-12-'+(d+1),10); const ks=set.map(x=>x.key||x.q); if(new Set(ks).size!==ks.length) out.errors.push('daily dup g'+g); if(set.length<10) out.errors.push('daily short g'+g+' '+set.length); } }
  return out;
 }"""
 async def main():

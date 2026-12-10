@@ -5,7 +5,7 @@
    Odemčení platí pro celou rodinu (rodinný kód) – server si ho pamatuje v listu „_plus“.
    Děti nikdy nepřijdou o postup: XP se sbírá dál, koupená výbava zůstává; po odemčení se vše hned projeví. */
 const PLUS_SKU = 'chytrolinci_plus';
-const PLUS_FREE_LEVEL = 10, PLUS_FREE_GEAR = 5, PLUS_FREE_SUBJ = ['m'];
+const PLUS_FREE_LEVEL = 10, PLUS_FREE_GEAR = 5, PLUS_FREE_SUBJ = ['m','vs'];
 const PLUS_PLAY_URL = 'https://play.google.com/store/apps/details?id=cz.chytrolinci.app';
 var PLUS = Object.assign({on:false, active:false, why:''}, lsGet('ph-plus', {}) || {});
 function savePlus(){ lsSet('ph-plus', {on:!!PLUS.on, active:!!PLUS.active, why:PLUS.why||''}); }
