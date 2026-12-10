@@ -740,6 +740,7 @@ function genDaily(profile, dateKey, count=20, onlySubj){
     if(!decks[sj]||!decks[sj].length){ decks[sj]=bySubj[sj].concat(bySubj[sj].filter(c=>weak.includes(c))); for(let i=decks[sj].length-1;i>0;i--){const j=Math.floor(R()*(i+1)); [decks[sj][i],decks[sj][j]]=[decks[sj][j],decks[sj][i]];} }
     const c=decks[sj].pop(), cat=CATS[c];
     if(cat.word && wordCount>=3) continue;
+    if(cat.cap && cats.length>1 && out.filter(x=>x.cat===c).length>=Math.ceil(count*cat.cap)) continue;
     const p=genOne(c); p.cat=c; p.type=p.type||'num'; if(cat.word) p.word=true;
     const dk=dispKey(p); if(seen.has(p.key||p.q) || seen.has(dk)) continue;
     if(blocked.has(qKey(p)) && guard<600) continue;
@@ -915,7 +916,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v41';
+const BUILD='chytrolinci-v42';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
@@ -2105,6 +2106,38 @@ function multiOK(pr,val){ return Array.isArray(val) && val.length>0 && val.every
 document.addEventListener('click', e=>{ if(!e.target.closest) return;
   const b=e.target.closest('[data-multi]'); if(b){ if(busy) return; const on=b.classList.toggle('on'); b.setAttribute('aria-pressed', on); return; }
   if(e.target.closest('[data-multiok]')){ if(busy) return; const v=[...document.querySelectorAll('[data-multi].on')].map(x=>+x.dataset.multi); if(!v.length){ toast('Vyber aspoň jednu odpověď'); return; } submit(v); try{ const fb=document.getElementById('fb'); if(fb && fb.scrollIntoView) fb.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} } });
+/* ============ 🎓 Vysoká škola – generované výpočty (téma vs_vypocty) ============
+   Pokaždé jiná čísla; odpověď je vždy celé číslo, postup výpočtu se ukazuje v „Nevím – vysvětli mi to“ (pole ex). */
+const vsN = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');            // 2975 → 2 975
+const vsD = (n,d) => (Math.round(n*1000)/1000).toFixed(d===undefined?Math.min(3,(String(Math.round(n*1000)/1000).split('.')[1]||'').length):d).replace('.',','); // 0.5 → 0,5
+const VS_CALC = {
+  vyska(){ const n=ri(15,20), h=ri(155,180); return [`Konstrukční výška podlaží je ${vsN(n*h)} mm a schodiště má ${n} stupňů. Jak vysoký je jeden stupeň?`, h, 'mm', `Konstrukční výšku vyděl počtem stupňů: ${vsN(n*h)} : ${n} = <b>${h} mm</b>.`]; },
+  pocet(){ const n=ri(15,20), h=ri(155,180); return [`Konstrukční výška podlaží je ${vsN(n*h)} mm a jeden stupeň má výšku ${h} mm. Kolik stupňů schodiště má?`, n, 'stupňů', `Konstrukční výšku vyděl výškou stupně: ${vsN(n*h)} : ${h} = <b>${n}</b> stupňů.`]; },
+  sirka(){ const h=ri(150,182); return [`Stupeň je vysoký ${h} mm. Jak má být široký podle vzorce 2h + b = 630 mm?`, 630-2*h, 'mm', `b = 630 − 2 · ${h} = 630 − ${2*h} = <b>${630-2*h} mm</b>.`]; },
+  rameno(){ const n=ri(7,11), b=ri(26,32)*10; return [`Schodišťové rameno má ${n} stupňů, poslední je jalový. Stupně jsou široké ${b} mm. Jak dlouhé je rameno v půdorysu?`, (n-1)*b, 'mm', `Jalový stupeň už patří k podestě, proto do délky počítej jen ${n-1} šířek: ${n-1} · ${b} = <b>${vsN((n-1)*b)} mm</b>.`]; },
+  kv(){ const s=2500+ri(0,6)*50, p=ri(6,20)*10, t=pick([200,210,230,250]), o=pick([10,15]); return [`Světlá výška místnosti je ${vsN(s)} mm, podlaha nad stropem má ${p} mm, nosná část stropu ${t} mm a omítka pod stropem ${o} mm. Skladby podlah jsou ve všech podlažích stejné. Jaká je konstrukční výška?`, s+p+t+o, 'mm', `Sečti světlou výšku, omítku, strop a podlahu: ${vsN(s)} + ${o} + ${t} + ${p} = <b>${vsN(s+p+t+o)} mm</b>.`]; },
+  spad(){ const p=pick([1,2,3,4,5,6,7,8]), L=ri(2,12); return [`Plocha má spád ${p} %. O kolik klesne na délce ${L} m?`, p*L*10, 'mm', `${p} % znamená ${p*10} mm na každý metr: ${p*10} · ${L} = <b>${p*L*10} mm</b>.`]; },
+  procenta(){ const p=ri(1,8), L=ri(2,12); return [`Plocha klesne o ${p*L*10} mm na délce ${L} m. Jaký má spád?`, p, '%', `Na 1 metr klesne ${p*L*10} : ${L} = ${p*10} mm. 10 mm na metr je 1 %, takže spád je <b>${p} %</b>.`]; },
+  meritko(){ const m=pick([5,10,20,50,100,200]), v=ri(8,60); return [`Na výkresu v měřítku 1 : ${m} má prvek délku ${v} mm. Jak dlouhý je ve skutečnosti?`, m*v, 'mm', `Skutečnost je ${m}krát větší než výkres: ${v} · ${m} = <b>${vsN(m*v)} mm</b>.`]; },
+  vykres(){ const m=pick([10,20,50,100,200]), v=ri(8,60); return [`Prvek je ve skutečnosti dlouhý ${vsN(m*v)} mm. Jak dlouhý bude na výkresu v měřítku 1 : ${m}?`, v, 'mm', `Skutečný rozměr vyděl měřítkem: ${vsN(m*v)} : ${m} = <b>${v} mm</b>.`]; },
+  napeti(){ const b=pick([0.4,0.5,0.6,0.8,1]), s=ri(10,25)*10, N=Math.round(b*s); return [`Základový pas je široký ${vsD(b)} m a na 1 m jeho délky působí svislá síla ${N} kN. Jaké je napětí v základové spáře?`, s, 'kPa', `σ = N / A. Plocha 1 m pasu je ${vsD(b)} · 1 = ${vsD(b)} m², takže σ = ${N} : ${vsD(b)} = <b>${s} kPa</b>.`]; },
+  patka(){ const a=pick([1,1.5,2]), A=a*a, s=ri(3,6)*40, N=Math.round(A*s); return [`Čtvercová patka má stranu ${vsD(a)} m a působí na ni svislá síla ${N} kN. Jaké je napětí v základové spáře?`, s, 'kPa', `σ = N / A. Plocha patky je ${vsD(a)} · ${vsD(a)} = ${vsD(A)} m², takže σ = ${N} : ${vsD(A)} = <b>${s} kPa</b>.`]; },
+  pas(){ const R=pick([100,150,200,250]), b=ri(4,10)*100, N=R*b/1000; return [`Na 1 m základového pasu působí svislá síla ${N} kN. Únosnost základové půdy je ${R} kPa. Jak široký musí být pas nejméně?`, b, 'mm', `Potřebná plocha A = N / únosnost = ${N} : ${R} = ${vsD(b/1000)} m². Na 1 m délky je to šířka ${vsD(b/1000)} m, tedy <b>${vsN(b)} mm</b>.`]; },
+  odpor(){ const [l,ds]=pick([[0.04,[80,120,160,200,240]],[0.035,[70,105,140,175,210]],[0.02,[60,80,100,120]]]), d=pick(ds), R=Math.round(d/1000/l); return [`Tepelná izolace má tloušťku ${d} mm a λ = ${vsD(l)} W/(m·K). Jaký má tepelný odpor R?`, R, 'm²·K/W', `R = d / λ, tloušťku dosaď v metrech: ${vsD(d/1000)} : ${vsD(l)} = <b>${R} m²·K/W</b>.`]; },
+  izolace(){ const l=pick([0.03,0.035,0.04]), R=ri(2,6); return [`Jak tlustá musí být izolace s λ = ${vsD(l)} W/(m·K), aby měla tepelný odpor R = ${R} m²·K/W?`, Math.round(R*l*1000), 'mm', `d = R · λ = ${R} · ${vsD(l)} = ${vsD(R*l)} m = <b>${Math.round(R*l*1000)} mm</b>.`]; },
+  deska(){ const d=ri(4,8)*40; return [`Železobetonová deska má tloušťku ${d} mm a objemovou tíhu 25 kN/m³. Jakou tíhu má 1 m² desky?`, d/40, 'kN/m²', `Tíhu vynásob tloušťkou v metrech: 25 · ${vsD(d/1000)} = <b>${d/40} kN/m²</b>.`]; },
+  ryha(){ let L,s,h,V; do{ L=ri(5,40); s=pick([0.5,0.6,0.8]); h=pick([0.8,1,1.2,1.5]); V=L*s*h; }while(Math.abs(V-Math.round(V))>1e-9); V=Math.round(V); return [`Rýha pro základ je dlouhá ${L} m, široká ${vsD(s)} m a hluboká ${vsD(h)} m. Kolik zeminy se vykope?`, V, 'm³', `Objem = délka · šířka · hloubka: ${L} · ${vsD(s)} · ${vsD(h)} = <b>${V} m³</b>.`]; },
+  tvarnice(){ const L=ri(4,12), h=pick([2.5,2.75,3]), k=16, o=ri(1,4); let P=L*h-o; return P===Math.round(P) ? [`Stěna je dlouhá ${L} m a vysoká ${vsD(h)} m, otvory v ní mají ${o} m². Na 1 m² je potřeba ${k} tvárnic. Kolik tvárnic koupíš?`, P*k, 'ks', `Plocha stěny bez otvorů: ${L} · ${vsD(h)} − ${o} = ${vsD(P)} m². Tvárnic je ${vsD(P)} · ${k} = <b>${P*k} ks</b>.`] : this.ryha(); },
+  u(){ const l=0.04, d=pick([80,100,120,150,160,200]), rz=pick([0.5,0.8,1.2,1.9,2.4]), RT=Math.round((0.17+rz+d/1000/l)*100)/100, U=1/RT;
+    const good=vsD(U,2); const set=[good]; for(const x of shuffle([U*1.6,U*0.6,U*2.3,U*1.3,RT])){ const t=vsD(x,2); if(set.length<4 && !set.includes(t)) set.push(t); }
+    return {q:`Stěna má odpor zdiva ${vsD(rz)} m²·K/W, izolaci tl. ${d} mm s λ = 0,04 W/(m·K) a odpory při přestupu R<sub>si</sub> + R<sub>se</sub> = 0,17 m²·K/W. Jaký má součinitel prostupu tepla U ve W/(m²·K)?`, set, good, ex:`Odpor izolace: ${vsD(d/1000)} : 0,04 = ${vsD(d/1000/l)}. Celkem R<sub>T</sub> = 0,17 + ${vsD(rz)} + ${vsD(d/1000/l)} = ${vsD(RT)}. U = 1 : ${vsD(RT)} = <b>${good}</b> W/(m²·K).`}; },
+};
+CATS.vs_vypocty = {grade:6, subj:'vs', cap:.4, label:'Výpočty (schody, základy, teplo, měřítka)', gen(){
+  const id=pick(Object.keys(VS_CALC)), r=VS_CALC[id]();
+  if(Array.isArray(r)){ const [q,a,unit,ex]=r; return {key:'vsc|'+q, vs:'calc', type:'num', q:`<span class="vsq">${q}</span>`, say:q, a, unit, ex, small:true}; }
+  const opts=shuffle(r.set.slice());
+  return {key:'vsc|'+r.q, vs:'calc', type:'choice', q:`<span class="vsq">${r.q}</span>`, say:r.q.replace(/<[^>]+>/g,''), options:opts.map(txt), a:opts.indexOf(r.good), ex:r.ex}; }};
+VS_CATS.push('vs_vypocty');
 /* ============ RPG data ============ */
 // item: [name, attack, defense, hp, base price]
 const SLOTS = [
@@ -3092,6 +3125,8 @@ function migrate(p){
   if((p.catsV||1)<5){ if(p.cats && p.cats.length && typeof NEW_CATS_V5!=='undefined'){ const c=p.cats.slice(), has=new Set(c.filter(x=>CATS[x]).map(subjOf)), sk=halfOf(p)===1?(HALF1_SKIP[+p.grade]||[]):[];
       for(const x of (NEW_CATS_V5[+p.grade]||[])) if(CATS[x] && has.has(subjOf(x)) && !sk.includes(x) && !c.includes(x)) c.push(x);
       p.cats=c; } p.catsV=5; }
+  // vysoká škola v2: přibyly výpočty
+  if(+p.grade===6 && (p.vsV||1)<2){ if(p.cats && p.cats.some(x=>/^vs_/.test(x)) && !p.cats.includes('vs_vypocty')) p.cats=p.cats.concat('vs_vypocty'); p.vsV=2; }
   // výbava v2: boty a plášť po 7 sadách (part_more.js)
   if(typeof migrateGear==='function') migrateGear(p);
   return p;
@@ -3987,7 +4022,7 @@ function albumView(){
 }
 
 /* ---- 7) chytré opakování chyb ---- */
-var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide'];
+var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex'];
 function revId(pr){ return pr.key||String(pr.q); }
 function reviewTrack(p, pr, ok, firstTry){
   if(!pr || isTest(p)&&false) return;
@@ -5574,7 +5609,7 @@ Object.assign(XP_CAT, {
 });
 const cap = s => String(s).charAt(0).toUpperCase()+String(s).slice(1);
 Object.keys(CATS).forEach(c=>{ if(/^pr_/.test(c) && !XP_MAP[c] && !XP_CAT[c]) XP_MAP[c]='prfact'; });
-XP_CAT.vs = pr => (vsOf(pr.vs)||{}).x || null;
+XP_CAT.vs = pr => pr.ex || (vsOf(pr.vs)||{}).x || null;
 VS_CATS.forEach(c=>XP_MAP[c]='vs');
 Object.assign(XP_MAP, {en_listen:'enword', en_read:'enword', en_write:'enword', en_z:'enword', en_j:'enword', en_s:'enword', en_t:'enword', en_r:'enword', en_d:'enword',
   en_colors:'encolor', en_numbers:'ennum', en_num100:'ennum', en_phrase:'ensent', en_sent:'ensent', en_prep:'ensent', en_weather:'enwea', en_time:'entime', en_gram:'engram', en_qw:'enqw'});

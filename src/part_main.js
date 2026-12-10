@@ -34,6 +34,8 @@ function migrate(p){
   if((p.catsV||1)<5){ if(p.cats && p.cats.length && typeof NEW_CATS_V5!=='undefined'){ const c=p.cats.slice(), has=new Set(c.filter(x=>CATS[x]).map(subjOf)), sk=halfOf(p)===1?(HALF1_SKIP[+p.grade]||[]):[];
       for(const x of (NEW_CATS_V5[+p.grade]||[])) if(CATS[x] && has.has(subjOf(x)) && !sk.includes(x) && !c.includes(x)) c.push(x);
       p.cats=c; } p.catsV=5; }
+  // vysoká škola v2: přibyly výpočty
+  if(+p.grade===6 && (p.vsV||1)<2){ if(p.cats && p.cats.some(x=>/^vs_/.test(x)) && !p.cats.includes('vs_vypocty')) p.cats=p.cats.concat('vs_vypocty'); p.vsV=2; }
   // výbava v2: boty a plášť po 7 sadách (part_more.js)
   if(typeof migrateGear==='function') migrateGear(p);
   return p;

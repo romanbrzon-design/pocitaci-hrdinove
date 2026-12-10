@@ -188,6 +188,7 @@ function genDaily(profile, dateKey, count=20, onlySubj){
     if(!decks[sj]||!decks[sj].length){ decks[sj]=bySubj[sj].concat(bySubj[sj].filter(c=>weak.includes(c))); for(let i=decks[sj].length-1;i>0;i--){const j=Math.floor(R()*(i+1)); [decks[sj][i],decks[sj][j]]=[decks[sj][j],decks[sj][i]];} }
     const c=decks[sj].pop(), cat=CATS[c];
     if(cat.word && wordCount>=3) continue;
+    if(cat.cap && cats.length>1 && out.filter(x=>x.cat===c).length>=Math.ceil(count*cat.cap)) continue;
     const p=genOne(c); p.cat=c; p.type=p.type||'num'; if(cat.word) p.word=true;
     const dk=dispKey(p); if(seen.has(p.key||p.q) || seen.has(dk)) continue;
     if(blocked.has(qKey(p)) && guard<600) continue;
