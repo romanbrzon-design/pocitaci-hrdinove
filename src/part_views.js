@@ -159,8 +159,8 @@ function probHTML(pr){
   const plain=String(pr.q).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ');
   const hasEq=/=/.test(plain), long=!pr.word && plain.length>16;
   const sayB = ((pr.type==='choice'&&pr.say!=='')||pr.word||(readOn()&&!pr.noAuto)) ? ` <button class="say" data-say title="Přečíst nahlas">🔊</button>` : '';
-  if(pr.type==='choice') return `<div class="prob mid">${pr.q}${sayB}</div>${pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
-  return `<div class="prob ${pr.word?'word':''} ${long?'mid':''}">${pr.q}${pr.word||pr.small||pr.type==='cmp'||hasEq?'':' = '}${sayB}</div>${pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
+  if(pr.type==='choice') return `<div class="prob mid">${pr.q}${sayB}</div>${pr.vp?vsPic(pr.vp):pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
+  return `<div class="prob ${pr.word?'word':''} ${long?'mid':''}">${pr.q}${pr.word||pr.small||pr.type==='cmp'||hasEq?'':' = '}${sayB}</div>${pr.vp?vsPic(pr.vp):pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
 }
 function inputHTML(pr){
   let input='';

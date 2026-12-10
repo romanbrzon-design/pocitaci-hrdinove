@@ -66,11 +66,11 @@ const VS_Q = [
 const VS_TOPICS = {schody:'Schodiště a zábradlí', zaklady:'Zakládání a výkopy', konstr:'Konstrukce a izolace', predpisy:'Předpisy, rozměry a perličky'};
 const vsOf = k => VS_Q.find(x=>x.k===k);
 function vsMake(x){
-  const o={key:'vs|'+x.k, vs:x.k, q:`<span class="vsq">${x.q}</span>`, say:x.say||x.q};
+  const o={key:'vs|'+x.k, vs:x.k, q:`<span class="vsq">${x.q}</span>`, say:x.say||x.q}; if(x.vp) o.vp=x.vp;
   if(x.m) o.q+=` <span class="vsmulti">${x.any?'Označ aspoň jednu správnou odpověď':'Označ všechny správné odpovědi'}</span>`;
   if(x.n!==undefined) return Object.assign(o, {type:'num', a:x.n, unit:x.u, small:true}, x.r?{acc:x.r}:{});
   const good=x.m||[x.c[0]], opts=shuffle([...good, ...(x.w||x.c.slice(1))]), fmtO=s=>txt(s.replace(/R_(T|si|se)/g,'R<sub>$1</sub>'));
-  const base=Object.assign(o, {options:opts.map(fmtO), wide:opts.some(s=>s.length>16)});
+  const base=Object.assign(o, {options:opts.map(fmtO), wide:x.vp?opts.some(s=>s.length>24||s.split(' ').some(v=>v.length>13)):opts.some(s=>s.length>16)});
   return x.m ? Object.assign(base, {type:'multi', small:true, a:good.map(s=>opts.indexOf(s)).sort((a,b)=>a-b), any:!!x.any}) : Object.assign(base, {type:'choice', a:opts.indexOf(x.c[0])});
 }
 for(const t of Object.keys(VS_TOPICS)){ const pool=VS_Q.filter(x=>x.t===t); CATS['vs_'+t]={grade:6, subj:'vs', label:VS_TOPICS[t], gen(){ return vsMake(pick(pool)); }}; }

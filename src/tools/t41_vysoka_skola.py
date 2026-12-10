@@ -19,7 +19,7 @@ async def main():
       from collections import Counter
       rows=[r for r in ws.iter_rows(min_row=2,values_only=True) if isinstance(r[0],int)]; cnt=Counter(r[0] for r in rows)
       for r in rows: key[f"{r[0]}{r[1] if cnt[r[0]]>1 else ''}"]=r
-      Q={x['k']:x for x in await pg.evaluate("VS_Q")}
+      Q={x['k']:x for x in await pg.evaluate("VS_Q") if x['k'][0].isdigit()}
       print('chybi v hre:',sorted(set(key)-set(Q)),'navic:',set(Q)-set(key))
       import re
       n=lambda s: re.sub(r'\s+',' ',s).strip()
@@ -43,13 +43,13 @@ async def main():
     print(await pg.evaluate("(()=>{const p=S.profiles[0];return [p.grade,p.cats,view.name]})()"))
     await pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove()); go({name:'hero',pid:S.profiles[0].id})"); await pg.wait_for_timeout(200); await pg.screenshot(path=SH+'hero.png')
     # pokrytí: kolik dní, než uvidí vše
-    print('pokryti', await pg.evaluate("""()=>{ const p=newProfile({id:'cov',grade:6}); const s=new Set(); const o=[]; for(let d=0;d<9;d++){ genDaily(p,'2027-01-0'+(d+1),10).forEach(x=>s.add(x.vs)); o.push(s.size);} return o; }"""))
+    print('pokryti', await pg.evaluate("""()=>{ const p=newProfile({id:'cov',grade:6}); const s=new Set(); const o=[]; for(let d=0;d<20;d++){ genDaily(p,'2027-01-'+(d+10),10).forEach(x=>s.add(x.vs)); o.push(s.size);} return o; }"""))
     # každá úloha: zobrazení na mobilu, špatná + správná odpověď skutečným klikáním
     res=await pg.evaluate("VS_Q.map(x=>x.k)"); bad=[]; over=[]
     for w in (390,320):
      await pg.set_viewport_size({'width':w,'height':844})
      for k in res:
-      await pg.evaluate("""k=>{ document.querySelectorAll('.modal').forEach(m=>m.remove()); busy=false; const p=S.profiles[0]; const x=vsOf(k), pr=Object.assign(vsMake(x),{cat:'vs_'+x.t}); go({name:'play',pid:p.id,practice:{date:todayKey(),problems:[pr,pr,pr],idx:0,tries:0,res:[],pts:0}}); window.__pr=pr; }""",k)
+      await pg.evaluate("""k=>{ document.querySelectorAll('.modal').forEach(m=>m.remove()); busy=false; const p=S.profiles[0]; const x=vsOf(k), pr=Object.assign(vsMake(x.pool?Object.assign({},x,{c:[x.c[0],...pickN(x.pool,3)]}):x),{cat:'vs_'+x.t}); go({name:'play',pid:p.id,practice:{date:todayKey(),problems:[pr,pr,pr],idx:0,tries:0,res:[],pts:0}}); window.__pr=pr; }""",k)
       m=await pg.evaluate("({sw:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight})")
       if m['sw']>w: over.append((w,k,m))
       if w==320: continue
@@ -61,7 +61,7 @@ async def main():
       else:
         wi=await pg.evaluate("__pr.options.findIndex((_,i)=>!__pr.a.includes(i))"); await pg.click(f"[data-multi='{wi}']"); await pg.click('[data-multiok]')
       tr=await pg.evaluate("view.practice.tries"); hid=await pg.evaluate("(()=>{const r=document.getElementById('fb').getBoundingClientRect();return r.top<0||r.bottom>innerHeight})()")
-      if k in('5','14','19','12b','17'): await pg.screenshot(path=SH+f'q{k}.png')
+      if k in('A4','B3','C2','F6','G2','H2','J7','J11','D4','5','14','19','12b','17'): await pg.screenshot(path=SH+f'q{k}.png')
       hidx=await pg.evaluate("!!document.querySelector('[data-explain]')")
       if t=='num':
         await pg.fill('#a1',str(await pg.evaluate("__pr.a"))); await pg.click('[data-k=ok]')

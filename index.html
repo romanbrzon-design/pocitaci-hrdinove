@@ -526,6 +526,8 @@ h3 .muted{color:#fff8e6;opacity:.9;text-shadow:0 1px 0 #5a3415}
 .vsmulti{display:block;font:800 16px/1.3 Nunito,sans-serif;color:#7a6448;margin-top:4px;letter-spacing:0}
 .ansunit{font:900 24px Nunito,sans-serif;color:#3b2412}
 .ansrow.hasunit{flex-wrap:nowrap}.ansrow.hasunit .ans{min-width:0;flex:0 1 150px}.ansrow.hasunit .ansunit{white-space:nowrap}
+.vspic{background:#fffdf6;border:2px solid #e3cf9f;border-radius:14px;max-width:420px;height:clamp(150px,25vh,220px);margin:8px auto;padding:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.vspic>svg{width:100%;height:100%}.vspic.detail{height:auto;max-width:520px}.vspic.foto{padding:0;background:#e9edf1}.vspic img{width:100%;height:100%;object-fit:contain}.vspic small{position:absolute;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font:600 10px/1.3 Nunito,Arial,sans-serif;padding:2px 6px;border-top-left-radius:8px}
+@media(max-width:350px){.choices:not(.wide) .choice{min-width:0;padding:6px}.choices:not(.wide) .ctext{font-size:15px}}
 
 </style>
 </head>
@@ -916,7 +918,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v42';
+const BUILD='chytrolinci-v43';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
@@ -2083,11 +2085,11 @@ const VS_Q = [
 const VS_TOPICS = {schody:'Schodiště a zábradlí', zaklady:'Zakládání a výkopy', konstr:'Konstrukce a izolace', predpisy:'Předpisy, rozměry a perličky'};
 const vsOf = k => VS_Q.find(x=>x.k===k);
 function vsMake(x){
-  const o={key:'vs|'+x.k, vs:x.k, q:`<span class="vsq">${x.q}</span>`, say:x.say||x.q};
+  const o={key:'vs|'+x.k, vs:x.k, q:`<span class="vsq">${x.q}</span>`, say:x.say||x.q}; if(x.vp) o.vp=x.vp;
   if(x.m) o.q+=` <span class="vsmulti">${x.any?'Označ aspoň jednu správnou odpověď':'Označ všechny správné odpovědi'}</span>`;
   if(x.n!==undefined) return Object.assign(o, {type:'num', a:x.n, unit:x.u, small:true}, x.r?{acc:x.r}:{});
   const good=x.m||[x.c[0]], opts=shuffle([...good, ...(x.w||x.c.slice(1))]), fmtO=s=>txt(s.replace(/R_(T|si|se)/g,'R<sub>$1</sub>'));
-  const base=Object.assign(o, {options:opts.map(fmtO), wide:opts.some(s=>s.length>16)});
+  const base=Object.assign(o, {options:opts.map(fmtO), wide:x.vp?opts.some(s=>s.length>24||s.split(' ').some(v=>v.length>13)):opts.some(s=>s.length>16)});
   return x.m ? Object.assign(base, {type:'multi', small:true, a:good.map(s=>opts.indexOf(s)).sort((a,b)=>a-b), any:!!x.any}) : Object.assign(base, {type:'choice', a:opts.indexOf(x.c[0])});
 }
 for(const t of Object.keys(VS_TOPICS)){ const pool=VS_Q.filter(x=>x.t===t); CATS['vs_'+t]={grade:6, subj:'vs', label:VS_TOPICS[t], gen(){ return vsMake(pick(pool)); }}; }
@@ -2138,6 +2140,204 @@ CATS.vs_vypocty = {grade:6, subj:'vs', cap:.4, label:'Výpočty (schody, základ
   const opts=shuffle(r.set.slice());
   return {key:'vsc|'+r.q, vs:'calc', type:'choice', q:`<span class="vsq">${r.q}</span>`, say:r.q.replace(/<[^>]+>/g,''), options:opts.map(txt), a:opts.indexOf(r.good), ex:r.ex}; }};
 VS_CATS.push('vs_vypocty');
+/* Obrázky pro vysokou školu (SVG) – sdílené pro náhled i hru */
+const VI=(()=>{
+const K='#3b2412', H='#d8432b', P='#fffdf6';
+const svg=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img">${b}</svg>`;
+const ln=(x1,y1,x2,y2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${K}" stroke-width="1.6" ${o}/>`;
+const rc=(x,y,w,h,f='none',s=K,sw=1.8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`;
+const pl=(pts,f='none',s=K,sw=1.8)=>`<polygon points="${pts.map(p=>p.map(v=>+v.toFixed(1)).join()).join(' ')}" fill="${f}" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="13" fill="${K}" ${o}>${t}</text>`;
+// výplň plochy: vnořené svg ořízne čáry bez clipPath
+const area=(x,y,w,h,b,bg=P,frame=1)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden"><rect width="${w}" height="${h}" fill="${bg}"/>${b(w,h)}</svg>${frame?rc(x,y,w,h):''}`;
+const diag=(step,styles,lw=1.4)=>(w,h)=>{let s='',i=0;for(let x=-h;x<w;x+=step,i++){const st=styles[i%styles.length]; if(st===null) continue; s+=`<line x1="${x}" y1="${h}" x2="${x+h}" y2="0" stroke="${K}" stroke-width="${lw}" ${st?`stroke-dasharray="${st}"`:''}/>`;}return s;};
+const CER='13 3.5 2 3.5';
+const rnd=seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const FILL={
+  zdivo:diag(12,['']),
+  zb:diag(9,['','',null,CER,null]),
+  beton:diag(13,['',CER]),
+  // tepelná izolace: smyčky s rovnými kříženými rameny (podle podkladů ČVUT KP1)
+  vata:(w,h)=>{const p=Math.max(9,h*.36),a=p*1.05;let d=`M${-p} 3`;for(let x=-p;x<w+p;x+=p)d+=` C${(x+a).toFixed(1)} 3 ${(x+p/2-a).toFixed(1)} ${h-3} ${(x+p/2).toFixed(1)} ${h-3} C${(x+p/2+a).toFixed(1)} ${h-3} ${(x+p-a).toFixed(1)} 3 ${(x+p).toFixed(1)} 3`;
+    return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.4"/>`;},
+  // původní (rostlá) zemina: trojice plných šikmých čar s mezerou
+  zemina:diag(7,['','','',null,null]),
+  sterk:(w,h)=>{const R=rnd(7);let s='';const c=17;for(let y=c/2;y<h+c;y+=c*.82)for(let x=(Math.round(y/(c*.82))%2)*c/2;x<w+c;x+=c)s+=`<ellipse cx="${(x+R()*3).toFixed(1)}" cy="${(y+R()*3).toFixed(1)}" rx="${(6+R()*2).toFixed(1)}" ry="${(4.2+R()*1.6).toFixed(1)}" transform="rotate(${Math.round(R()*70-35)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fff" stroke="${K}" stroke-width="1.3"/>`;return s;},
+  drevo:(w,h)=>{let s='';for(let r=12;r<w*1.3;r+=10)s+=`<ellipse cx="${w*.3}" cy="${h*1.15}" rx="${r*1.15}" ry="${r}" fill="none" stroke="${K}" stroke-width="1.3"/>`;return s;},
+  hydro:(w,h)=>{let s='';for(let x=0;x<w;x+=26)s+=`<rect x="${x}" y="0" width="14" height="${h}" fill="${K}"/>`;return s;},
+  desky:(w,h)=>{let s='';for(let x=40;x<w;x+=52)s+=ln(x,0,x,h);return s;},
+  nic:()=>''
+};
+const srafa=k=>k==='hydro'?svg(220,130,area(10,52,200,18,FILL.hydro)):svg(220,130,area(10,10,200,110,k==='vata'?(w,h)=>FILL.vata(w,h/1):FILL[k]));
+/* ---- 3D ---- */
+const V=[1,1,.95], pr=([x,y,z])=>[(x-y)*.87,(x+y)*.42-z*.98];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]), cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const ctr=ps=>[0,1,2].map(i=>ps.reduce((s,p)=>s+p[i],0)/ps.length);
+const mix=(hex,t)=>'#'+[1,3,5].map(i=>Math.round(Math.max(0,Math.min(255,parseInt(hex.slice(i,i+2),16)*t))).toString(16).padStart(2,'0')).join('');
+// těleso = konvexní mnohostěn: [[body],barva]; kreslí se jen přivrácené stěny
+function solid(faces){const all=[].concat(...faces.map(f=>f[0])),c=ctr(all);return faces.map(([ps,col,o])=>{let n=cr(sub(ps[1],ps[0]),sub(ps[2],ps[0]));if(dt(n,sub(ctr(ps),c))<0)n=n.map(v=>-v);const l=Math.hypot(...n);n=n.map(v=>v/l);if(dt(n,V)<=.01)return null;const sh=n[2]>.9?1.04:.72+.16*n[2]+.2*n[1];return{ps,fill:o?col:mix(col,sh)};}).filter(Boolean);}
+const box=(x,y,z,a,b,c,col)=>{const q=(i,j,k)=>[x+i*a,y+j*b,z+k*c];return solid([[[q(0,0,1),q(1,0,1),q(1,1,1),q(0,1,1)],col],[[q(1,0,0),q(1,1,0),q(1,1,1),q(1,0,1)],col],[[q(0,1,0),q(1,1,0),q(1,1,1),q(0,1,1)],col]].concat([[[q(0,0,0),q(1,0,0),q(1,1,0)],col]]));};
+const prism=(cx,cy,z,r,h,col,n=12)=>{const p=[...Array(n)].map((_,i)=>[cx+r*Math.cos(2*Math.PI*i/n),cy+r*Math.sin(2*Math.PI*i/n)]);return solid([[p.map(a=>[...a,z+h]),col],[p.map(a=>[...a,z]),col],...p.map((a,i)=>{const b=p[(i+1)%n];return[[[...a,z],[...b,z],[...b,z+h],[...a,z+h]],col];})]);};
+function scene(fs,W=240,Hh=165,extra=()=>''){const pts=[].concat(...fs.map(f=>f.ps.map(pr))),x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),s=Math.min((W-24)/(x1-x0),(Hh-20)/(y1-y0)),ox=(W-s*(x1-x0))/2-s*x0,oy=(Hh-s*(y1-y0))/2-s*y0,T=p=>{const q=pr(p);return[q[0]*s+ox,q[1]*s+oy];};
+  return svg(W,Hh,extra(T)+fs.map(f=>pl(f.ps.map(T),f.fill,f.st||K,1.5)).join(''));}
+function strecha(k){const R='#d9694f',Z='#f5e8c8',h=3;let W=10,D=7,r=3;if(k==='stan'){W=D=8;r=3.6;}const m=D/2,t=h+r,F=[];
+  const wall=()=>{F.push([[[W,0,0],[W,D,0],[W,D,h],[W,0,h]],Z],[[[0,D,0],[W,D,0],[W,D,h],[0,D,h]],Z]);};
+  const base=[[[0,0,0],[W,0,0],[W,D,0],[0,D,0]],Z];
+  if(k==='sedl'||k==='valb'||k==='stan'){const e=k==='valb'?3:k==='stan'?W/2:0;wall();F.push(base,[k==='stan'?[[0,D,h],[W,D,h],[e,m,t]]:[[0,D,h],[W,D,h],[W-e,m,t],[e,m,t]],R],[[[W,0,h],[W,D,h],[W-e,m,t]],e?R:Z]);}
+  if(k==='polo'){const q=.55,e=1.7*(1-q)+.3,yb=D-q*m,ya=q*m,zb=h+q*r;wall();F.push(base,[[[0,D,h],[W,D,h],[W,yb,zb],[W-e,m,t],[e,m,t],[0,yb,zb]],R],[[[W,0,h],[W,D,h],[W,yb,zb],[W,ya,zb]],Z],[[[W,ya,zb],[W,yb,zb],[W-e,m,t]],R]);}
+  if(k==='pult'){const t2=h+2.6;F.push(base,[[[0,D,0],[W,D,0],[W,D,h],[0,D,h]],Z],[[[W,0,0],[W,D,0],[W,D,h],[W,0,t2]],Z],[[[0,D,h],[W,D,h],[W,0,t2],[0,0,t2]],R]);}
+  if(k==='mans'){const z1=h+2.1,z2=h+3.1,a=.9;wall();F.push(base,[[[0,D,h],[W,D,h],[W,D-a,z1],[0,D-a,z1]],R],[[[0,D-a,z1],[W,D-a,z1],[W,m,z2],[0,m,z2]],R],[[[W,0,h],[W,D,h],[W,D-a,z1],[W,m,z2],[W,a,z1]],Z]);}
+  if(k==='ploch'){const t2=4.2;F.push(base,[[[0,D,0],[W,D,0],[W,D,t2],[0,D,t2]],Z],[[[W,0,0],[W,D,0],[W,D,t2],[W,0,t2]],Z],[[[0,0,t2],[W,0,t2],[W,D,t2],[0,D,t2]],Z]);
+    return scene([...solid(F),{ps:[[.5,.5,t2],[W-.5,.5,t2],[W-.5,D-.5,t2],[.5,D-.5,t2]],fill:R}]);}
+  return scene(solid(F));}
+function zaklad(k){const B='#c9c3b6',W='#e9a27c';
+  if(k==='pas') return scene([...box(0,0,0,9,3,1.6,B),...box(0,1,1.6,9,1,2.6,W)]);
+  if(k==='patka') return scene([...box(0,0,0,4,4,1.3,B),...box(1.5,1.5,1.3,1,1,3.4,W)]);
+  if(k==='deska') return scene([...box(0,0,0,10,7,.8,B),...box(.5,.5,.8,9,.6,2,W),...box(.5,1.1,.8,.6,5.4,2,W),...[[4,3],[7.5,3],[4,5.4],[7.5,5.4]].flatMap(([x,y])=>box(x,y,.8,.7,.7,2,W))]);
+  if(k==='rost'){const b=1.1,h=1.2;const o=[];[0,3,6].forEach(y=>{o.push(...box(0,y,0,10,b,h,B));});let s=[];
+    // po pásech odzadu: pás podél x, pak kusy podél y do dalšího pásu
+    [0,3,6].forEach((y,i)=>{s.push(...box(0,y,0,10,b,h,B));if(i<2)[0,4.45,8.9].forEach(x=>s.push(...box(x,y+b,0,b,1.9,h,B)));});
+    // horní plocha jednolitá: přemalovat spoje bez čar
+    const top=[];[0,3,6].forEach(y=>top.push({ps:[[0,y,h],[10,y,h],[10,y+b,h],[0,y+b,h]],fill:mix(B,1.04),st:mix(B,1.04)}));[0,4.45,8.9].forEach(x=>top.push({ps:[[x,0,h],[x+b,0,h],[x+b,7.1,h],[x,7.1,h]],fill:mix(B,1.04),st:mix(B,1.04)}));
+    const ed=[[[0,0,h],[10,0,h],[10,7.1,h],[0,7.1,h]]];[0,1].forEach(j=>[0,1].forEach(i=>{const xa=[1.1,5.55][i],xb=[4.45,8.9][i],ya=[1.1,4.1][j],yb=[3,6][j];ed.push([[xa,ya,h],[xb,ya,h],[xb,yb,h],[xa,yb,h]]);}));
+    const holes=ed.slice(1).flatMap(e=>[]);
+    const A=mix(B,.72+.2*0);top.push({ps:[[10,0,0],[10,7.1,0],[10,7.1,h],[10,0,h]],fill:mix(B,.72)});
+    return scene([...s,...top,...ed.map(ps=>({ps,fill:'none'}))]);}
+  if(k==='pilota'){const s=[];[1.2,5,8.8].forEach(x=>s.push(...prism(x,1.5,0,.75,5.5,B,16).map(f=>({...f,st:f.fill}))));return scene([...s,...box(0,0,5.5,10,3,1,B),...box(0,1,6.5,10,1,1.6,W)]);}
+}
+/* ---- krov (příčný řez) ---- */
+function krov(hl){const c=k=>k===hl?H:'#e8c48a';const beam=(x1,y1,x2,y2,w,k)=>{const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=-dy/l*w/2,ny=dx/l*w/2;return pl([[x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny]],c(k));};
+  let s=rc(34,196,252,14,'#e2ddd2')+area(38,210,22,34,FILL.zdivo)+area(260,210,22,34,FILL.zdivo);
+  s+=rc(56,184,208,12,c('tram'))+rc(40,180,16,16,c('pozed'))+rc(264,180,16,16,c('pozed'));
+  s+=rc(98,134,9,50,c('sloupek'))+rc(213,134,9,50,c('sloupek'))+rc(95,117,15,17,c('vaznice'))+rc(210,117,15,17,c('vaznice'));
+  const L=[20,206],R=[300,206],T=[160,36];
+  const kr=beam(L[0],L[1],T[0],T[1]+2,10,'krokev')+beam(R[0],R[1],T[0],T[1]+2,10,'krokev'), kl=pl([[98.5,104],[221.5,104],[229.8,114],[90.2,114]],c('klestina'));
+  s+=kr+kl; return svg(320,250,s);}
+/* ---- schodiště v půdorysu ---- */
+const arrow=(d,ex,ey,ang)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="1.8"/><polygon points="0,0 -11,-5 -11,5" transform="translate(${ex} ${ey}) rotate(${ang})" fill="${K}"/>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="${P}" stroke="${K}" stroke-width="1.8"/>`;
+const vs=(x,y,w,h,n)=>[...Array(n+1)].map((_,i)=>ln(x+w*i/n,y,x+w*i/n,y+h)).join('')+rc(x,y,w,h);
+const hs=(x,y,w,h,n)=>[...Array(n+1)].map((_,i)=>ln(x,y+h*i/n,x+w,y+h*i/n)).join('')+rc(x,y,w,h);
+function schpud(k,hl){
+  if(k==='prime') return svg(260,150,vs(20,45,220,60,11)+arrow('M30 75H236',236,75,0)+dot(30,75));
+  if(k==='dvou'){const mp=hl==='mezi'?H:'none',z=hl==='zrc'?H:'none',rm=hl==='rameno'?H:'none';return svg(260,170,rc(170,15,60,140,mp)+rc(30,15,140,62,rm)+vs(30,15,140,62,8)+vs(30,93,140,62,8)+rc(30,77,140,16,z)+arrow('M40 124H200V46H36',36,46,180)+dot(40,124));}
+  if(k==='tri') return svg(260,210,rc(20,15,220,180)+vs(80,15,100,60,5)+hs(20,75,60,120,6)+hs(180,75,60,120,6)+rc(80,75,100,120)+rc(20,15,60,60)+rc(180,15,60,60)+arrow('M50 185V45H210V188',210,190,90)+dot(50,185));
+  if(k==='vret'){let s=`<circle cx="130" cy="95" r="80" fill="none" stroke="${K}" stroke-width="1.8"/>`;const n=14,a0=90,tot=330;for(let i=0;i<=n;i++){const a=(a0+tot*i/n)*Math.PI/180;s+=ln(130+10*Math.cos(a),95+10*Math.sin(a),130+80*Math.cos(a),95+80*Math.sin(a));}s+=`<circle cx="130" cy="95" r="10" fill="${K}"/>`;const pt=a=>[130+50*Math.cos(a*Math.PI/180),95+50*Math.sin(a*Math.PI/180)],A=pt(a0+8),B=pt(a0+tot-6);return svg(260,190,s+arrow(`M${A[0].toFixed(1)} ${A[1].toFixed(1)}A50 50 0 1 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}`,B[0].toFixed(1),B[1].toFixed(1),a0+tot-6+84)+dot(A[0],A[1]));}
+  if(k==='smis'){let s=vs(30,15,120,60,7)+vs(30,95,120,60,7)+`<path d="M150 15A70 70 0 0 1 150 155M150 75A10 10 0 0 1 150 95" fill="none" stroke="${K}" stroke-width="1.8"/>`;for(let i=0;i<=8;i++){const a=(-90+180*i/8)*Math.PI/180;s+=ln(150+10*Math.cos(a),85+10*Math.sin(a),150+70*Math.cos(a),85+70*Math.sin(a));}return svg(260,170,s+arrow('M40 125H150A40 40 0 0 0 150 45H36',36,45,180)+dot(40,125));}
+}
+function schrez(hl){let pts=[[40,230]];for(let i=0;i<7;i++){pts.push([40+28*i,230-16*(i+1)]);if(i<6)pts.push([40+28*(i+1),230-16*(i+1)]);}pts.push([290,118],[290,134],[214,134],[46,230]);
+  let s=pl(pts,'#ddd6c8')+pl([[18,146],[46,130],[214,34],[242,18],[242,0],[214,14],[18,126]],'#ddd6c8');
+  s+=ln(5,230,300,230);
+  if(hl==='nastup') s+=pl([[40,230],[40,214],[68,214],[68,230]],H); if(hl==='jalovy') s+=pl([[208,134],[208,118],[236,118],[236,134]],H); if(hl==='podesta') s+=pl([[208,118],[290,118],[290,134],[208,134]],H);
+  const dim=(a,b)=>{const g=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${H}" stroke-width="3"/><polygon points="0,0 -10,-5 -10,5" fill="${H}" transform="translate(${b[0]} ${b[1]}) rotate(${g})"/><polygon points="0,0 -10,-5 -10,5" fill="${H}" transform="translate(${a[0]} ${a[1]}) rotate(${g+180})"/>`;};
+  if(hl==='podch') s+=dim([124,166],[124,85.4]); if(hl==='pruch') s+=dim([124,166],[89.3,105.3]);
+  return svg(305,240,s);}
+/* ---- podlaha na terénu ---- */
+const PODL=[['naslap',12,'desky','#eac08b'],['roznas',40,'beton',P],['pe',7,null],['ti',46,'vata',P],['hydro',10,'hydro',P],['podkl',46,'beton',P],['podsyp',42,'sterk',P]];
+function podlaha(hl){let y=12,s='';for(const [k,h,f,bg] of PODL){if(f)s+=area(40,y,260,h,FILL[f],bg);else s+=`<rect x="40" y="${y}" width="260" height="${h}" fill="${P}"/><line x1="40" y1="${y+h/2}" x2="300" y2="${y+h/2}" stroke="${K}" stroke-width="2.5" stroke-dasharray="9 5"/>`;if(k===hl){s+=`<!--h-->`;var hy=y,hh=h;}y+=h;}
+  s+=area(40,y,260,34,FILL.zemina,P,0)+ln(40,y,300,y);
+  if(hl)s+=rc(40,hy,260,hh,'none',H,3.5)+`<circle cx="18" cy="${hy+hh/2}" r="13" fill="${H}"/>`+`<text x="18" y="${hy+hh/2+6}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="17" fill="#fff">?</text>`;
+  return svg(312,y+38,s);}
+/* ---- detail s chybami ---- */
+function detail(){const O=[];const z=(x,y,w,h)=>O.push(area(x,y,w,h,FILL.zemina,'#f1e6d0',0));
+  z(10,174,120,120);z(130,264,134,30);z(264,200,86,94);
+  O.push(ln(10,174,164,174,'style="stroke-width:3"'));
+  O.push(area(130,180,134,84,FILL.beton));
+  O.push(area(174,20,30,156,FILL.zdivo));
+  O.push(area(164,20,10,156,(w,h)=>{let d=`M1 0`;for(let y=0;y<h;y+=8)d+=` Q${y%16?-3:13} ${y+4} ${5} ${y+8}`;return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.2"/>`;},'#fdf0b8'));
+  O.push(rc(204,164,146,5,'#eac08b'),rc(204,169,146,7,'#e2ddd2'),area(264,180,86,20,FILL.beton));
+  O.push(area(174,176,176,4,FILL.hydro,P,1));
+  const dim=(x,a,b,t,left)=>ln(x,a,x,b)+[a,b].map(y=>ln(x-5,y+4,x+5,y-4)+ln(x-8,y,x+8,y)).join('')+tx(left?x-9:x+10,(a+b)/2+5,t,`text-anchor="${left?'end':'start'}" style="paint-order:stroke;stroke:#fffdf6;stroke-width:5px"`);
+  O.push(dim(62,174,264,'450',1),dim(370,164,180,'80',0),dim(370,180,264,'420',0));
+  O.push(tx(70,66,'EXTERIÉR','text-anchor="middle"'),tx(285,66,'INTERIÉR','text-anchor="middle"'),tx(285,82,'obývací pokoj','text-anchor="middle" style="font-size:11px"'));
+  const lb=(x1,y1,x2,y2,t,a)=>ln(x1,y1,x2,y2,'style="stroke-width:1"')+`<circle cx="${x2}" cy="${y2}" r="2" fill="${K}"/>`+tx(x1+(a==='end'?-4:4),y1+4,t,`text-anchor="${a}" style="font-size:11px"`);
+  O.push(lb(124,112,169,112,'min. vata 50','end'),lb(240,112,189,112,'keramická tvarovka 150','start'));
+  return svg(415,300,O.join(''));}
+return {srafa,strecha,zaklad,krov,schpud,schrez,podlaha,detail};
+})();
+
+/* ============ 🎓 Vysoká škola – obrázkové úlohy (schváleno Romanem 10. 12. 2026) ============
+   Obrázky kreslí part_vsimg.js (VI) až při zobrazení – v úloze je jen odkaz vp:[funkce, parametry], aby se neposílaly do zálohy. */
+const VS_FOTO = {"eiffel": ["Julie Anne Workman", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_from_north_Avenue_de_New_York,_Aug_2010.jpg"], "sagradaB": ["Bernard Gagnon", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_01.jpg"], "tugendhat": ["Justraveling.com", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Tugendhat_Villa_in_Brno.jpg"], "jestedB": ["O. Mejsnar", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Jested_002.JPG"], "karlstejn2": ["Ввласенко", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:View_of_the_castle_Karlstejn_from_the_southeast._Czech_Republic.jpg"], "tancici": ["Hans Peter Schaefer", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Prag_ginger_u_fred_gehry.jpg"], "muller": ["Hpschaefer", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Villa-Mueller-Prag.jpg"], "sydney": ["Dietmar Rabich", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sydney_(AU),_Opera_House_--_2019_--_3061-4.jpg"]}; // Wikimedia Commons: [autor, licence, zdroj]
+function vsPic(vp){ if(!vp) return '';
+  if(vp[0]==='foto'){ const f=VS_FOTO[vp[1]]||[]; return `<div class="vspic foto"><img src="${A_}vs/${vp[1]}.webp" alt=""><small>Foto: ${f[0]}, ${f[1]}, Wikimedia Commons</small></div>`; }
+  return `<div class="vspic ${vp[0]}">${VI[vp[0]](...vp.slice(1))}</div>`; }
+(function(){
+  const add=o=>VS_Q.push(o);
+  // skupina se stejnou otázkou: [parametry obrázku, správná odpověď, vysvětlení, [špatné]]; špatné odpovědi jsou jinak ostatní ze skupiny
+  const grp=(code,t,q,fn,rows)=>rows.forEach(([p,a,x,w],i)=>add({k:code+(i+1), t, q, vp:[fn,...[].concat(p)], c:[a,...(w||[])], pool:w?null:rows.map(r=>r[1]).filter(y=>y!==a), x}));
+  grp('A','mat','Který materiál znázorňuje tato šrafa?','srafa',[
+    ['zdivo','zdivo','<b>Zdivo</b> se šrafuje plnými šikmými čarami ve stejných rozestupech.'],
+    ['zb','železobeton','<b>Železobeton</b> má dvě plné čáry a jednu čerchovanou.'],
+    ['beton','prostý beton','<b>Prostý beton</b> má střídavě jednu plnou a jednu čerchovanou čáru. Železobeton má plné čáry dvě.'],
+    ['vata','tepelná izolace','Smyčky vedené tam a zpět značí <b>tepelnou izolaci</b>.'],
+    ['zemina','rostlá zemina','<b>Rostlá (původní) zemina</b> má plné šikmé čáry po trojicích s mezerou.'],
+    ['sterk','štěrk (kamenivo)','Nepravidelné oblázky značí <b>štěrk</b>.'],
+    ['drevo','dřevo (příčný řez)','Oblouky jako letokruhy značí <b>dřevo v příčném řezu</b>.'],
+    ['hydro','hydroizolace','Tlustý pás se střídajícími se tmavými a světlými poli je <b>hydroizolace</b>.']]);
+  grp('B','mat','Jaký typ střechy je na obrázku?','strecha',[
+    ['sedl','sedlová','Dvě šikmé plochy a dva svislé štíty: <b>sedlová</b> střecha.'],
+    ['valb','valbová','Místo štítů jsou na koncích šikmé plochy (valby) až k okapu: <b>valbová</b> střecha.'],
+    ['polo','polovalbová','Štít je nahoře zkosený jen malou valbou: <b>polovalbová</b> střecha.'],
+    ['stan','stanová','Všechny plochy se sbíhají do jednoho vrcholu jako stan: <b>stanová</b> střecha.'],
+    ['pult','pultová','Jediná šikmá plocha: <b>pultová</b> střecha.'],
+    ['ploch','plochá','Střecha skoro bez sklonu, dokola s atikou: <b>plochá</b> střecha.'],
+    ['mans','mansardová','Každá strana je zalomená, dole strmá a nahoře mírnější: <b>mansardová</b> střecha.']]);
+  grp('C','mat','Jak se jmenuje červeně vyznačená část krovu?','krov',[
+    ['krokev','krokev','Šikmý prvek ve spádu střechy je <b>krokev</b>.'],
+    ['vaznice','vaznice','Vodorovný nosník podél střechy, který podpírá krokve, je <b>vaznice</b>. V řezu z ní vidíš jen čtvereček.'],
+    ['pozed','pozednice','Trám ležící na obvodové zdi, na který dosedají paty krokví, je <b>pozednice</b> (po zdi).'],
+    ['sloupek','sloupek','Svislý prvek, který podpírá vaznici, je <b>sloupek</b>.'],
+    ['klestina','kleština','Vodorovný prvek, který svírá krokve jako kleště, je <b>kleština</b>.'],
+    ['tram','vazný trám','Vodorovný trám dole, na kterém stojí sloupky, je <b>vazný trám</b>.']]);
+  grp('D','mat','Jaký typ základu je na obrázku?','zaklad',[
+    ['pas','základový pas','Dlouhý základ pod stěnou je <b>základový pas</b>.'],
+    ['patka','základová patka','Samostatný základ pod sloupem je <b>základová patka</b>.'],
+    ['deska','základová deska','Jedna souvislá plocha pod celou stavbou je <b>základová deska</b>.'],
+    ['rost','základový rošt','Pasy ve dvou směrech, které se kříží, tvoří <b>základový rošt</b>.'],
+    ['pilota','piloty (hlubinný základ)','Svislé sloupy, které přenášejí zatížení do hloubky, jsou <b>piloty</b>.']]);
+  grp('E','kres','Jaké schodiště je v půdorysu?','schpud',[
+    ['prime','jednoramenné přímé','Jedno rovné rameno od kroužku k šipce: <b>jednoramenné přímé</b>.'],
+    ['dvou','dvouramenné s mezipodestou','Dvě ramena a mezi nimi plocha k otočení: <b>dvouramenné s mezipodestou</b>.'],
+    ['tri','tříramenné','Spočítej rovné úseky se stupni – jsou tři: <b>tříramenné</b>.'],
+    ['vret','vřetenové (točité)','Stupně se točí kolem sloupku uprostřed: <b>vřetenové</b>.'],
+    ['smis','smíšenočaré','Část stupňů je rovná a část zakřivená: <b>smíšenočaré</b>.']]);
+  const F=[[['schpud','dvou','mezi'],'mezipodesta','Plocha mezi dvěma rameny, kde se otočíš, je <b>mezipodesta</b>.'],[['schpud','dvou','zrc'],'zrcadlo','Volný prostor mezi rameny je <b>zrcadlo</b>.'],[['schpud','dvou','rameno'],'schodišťové rameno','Souvislá řada stupňů mezi podestami je <b>schodišťové rameno</b>.'],
+    [['schrez','nastup'],'nástupní stupeň','První stupeň, na který dole vstoupíš, je <b>nástupní</b>.'],[['schrez','jalovy'],'jalový stupeň','Poslední stupeň, jehož plocha už patří k podestě, je <b>jalový</b>.'],
+    [['schrez','podch'],'podchodná výška','Měří se <b>svisle</b> od hrany stupně ke konstrukci nad ním: <b>podchodná</b> výška.',['průchodná výška','konstrukční výška','světlá výška']],[['schrez','pruch'],'průchodná výška','Měří se <b>kolmo na sklon</b> schodiště: <b>průchodná</b> výška.',['podchodná výška','konstrukční výška','světlá výška']]];
+  F.forEach(([vp,a,x,w],i)=>add({k:'F'+(i+1), t:'kres', q:'Co je na obrázku vyznačeno červeně?', vp, c:[a,...(w||[])], pool:w?null:F.slice(0,5).map(r=>r[1]).filter(y=>y!==a), x}));
+  grp('G','kres','Která vrstva podlahy na terénu je označena otazníkem?','podlaha',[
+    ['naslap','nášlapná vrstva','Úplně nahoře je vrstva, po které se chodí: <b>nášlapná</b>.'],
+    ['roznas','roznášecí vrstva (mazanina)','Hned pod nášlapnou vrstvou je mazanina, která roznáší zatížení: <b>roznášecí vrstva</b>.'],
+    ['pe','separační PE fólie','Tenká čárkovaná vrstva odděluje mazaninu od izolace: <b>separační PE fólie</b>.'],
+    ['ti','tepelná izolace','Smyčky jsou šrafa <b>tepelné izolace</b>.'],
+    ['hydro','hydroizolace','Tenký pás s tmavými poli na podkladním betonu je <b>hydroizolace</b>.'],
+    ['podkl','podkladní beton','Beton pod hydroizolací je <b>podkladní beton</b>.'],
+    ['podsyp','zhutněný štěrkový podsyp','Oblázky těsně nad zeminou jsou <b>zhutněný štěrkový podsyp</b>.']]);
+  [['roznas','roznášecí vrstva',60,[40,80]],['ti','tepelná izolace',150,[80,200]],['hydro','hydroizolace',4,[3,10]],['podkl','podkladní beton',120,[100,150]]].forEach(([p,n,v,r],i)=>add({k:'H'+(i+1), t:'kres', q:`Jakou přibližnou tloušťku má ${n} v podlaze na terénu?`, vp:['podlaha',p], n:v, r, u:'mm', x:`Obvyklá tloušťka je <b>${r[0]} až ${r[1]} mm</b>. Stačí napsat číslo z tohoto rozsahu.`}));
+  // stavby a architekti
+  const G='Gustave Eiffel',A='Antoni Gaudí',L='Le Corbusier',K='Jan Kotěra',J='Josef Gočár',Z='Zaha Hadid',M='Ludwig Mies van der Rohe',AL='Adolf Loos',H='Karel Hubáček',D='Vlado Milunić a Frank Gehry';
+  [['eiffel','Eiffelovu věž','Eiffelova věž',G,[A,L,K],'Kdy byla dokončena Eiffelova věž?','1889',['1825','1925','1960'],'Postavila se pro světovou výstavu v roce'],
+   ['sagradaB','chrám Sagrada Família','Sagrada Família',A,[Z,G,L],'Ve kterém roce začala stavba chrámu Sagrada Família?','1882',['1782','1832','1932'],'Staví se už od roku'],
+   ['tugendhat','vilu Tugendhat v Brně','vila Tugendhat',M,[AL,K,J],'Kdy byla dokončena vila Tugendhat?','1930',['1890','1965','1990'],'Funkcionalistická vila byla hotová v roce'],
+   ['jestedB','vysílač Ještěd','Ještěd',H,[J,D,Z],'Kdy byl dokončen vysílač Ještěd?','1973',['1905','1938','2005'],'Stavba trvala od roku 1966 do roku'],
+   ['karlstejn2','hrad Karlštejn','Karlštejn','Matyáš z Arrasu (pro Karla IV.)',[K,A,J],'Ve kterém roce byl založen hrad Karlštejn?','1348',['1148','1248','1526'],'Karel IV. ho založil ve stejném roce jako pražskou univerzitu, tedy'],
+   ['tancici','Tančící dům v Praze','Tančící dům',D,[Z,L,H],'Kdy byl dokončen Tančící dům?','1996',['1936','1966','2016'],'Je to stavba z devadesátých let, hotová byla v roce'],
+   ['muller','Müllerovu vilu v Praze','Müllerova vila',AL,[M,J,L],'Kdy byla dokončena Müllerova vila?','1930',['1890','1960','1990'],'Byla hotová ve stejném roce jako vila Tugendhat, tedy'],
+   ['sydney','operu v Sydney','opera v Sydney','Jørn Utzon',[Z,L,G],'Kdy byla dokončena opera v Sydney?','1973',['1903','1938','2008'],'Otevřela se v roce']]
+  .forEach(([f,kdo,,a,w,q2,y,yw,x],i)=>{ add({k:'J'+(2*i+1), t:'stav', q:`Kdo navrhl ${kdo}?`, vp:['foto',f], c:[a,...w], x:`Navrhl ${/ a /.test(a)?'ji dvojice':'ji'} <b>${a}</b>.`.replace(/ ji/, /věž|vilu|operu/.test(kdo)?' ji':' ho').replace('Navrhl ho dvojice','Navrhla ho dvojice')});
+    add({k:'J'+(2*i+2), t:'stav', q:q2, vp:['foto',f], c:[y,...yw], x:`${x} <b>${y}</b>.`}); });
+  const R_=[['130 mm','min. šířka stupně u křivočarého schodiště','Je to nejmenší šířka stupně v nejužším místě zakřiveného schodiště.'],['800 mm','u běžných typů půd používaná nezámrzná hloubka','Do této hloubky se u běžných půd zakládá, aby základ nepromrzl.'],['300 mm','vytažení hydroizolace nad přilehlý terén','Tak vysoko se vytahuje hydroizolace kvůli odstřikující vodě a sněhu.'],['500 mm','min. výška základu pod nosnou stěnou','Je to nejmenší výška základu pod nosnou stěnou.'],['650 mm','výška komínu nad šikmou střechou','Tak vysoko musí komín přečnívat nad šikmou střechu.']];
+  R_.forEach(([n,a,x],i)=>add({k:'K'+(i+1), t:'stav', q:`Co odpovídá rozměru ${n}?`, c:[a], pool:R_.map(r=>r[1]).filter(y=>y!==a), x:x+` Správně je <b>${a}</b>.`}));
+})();
+// chyby v detailu: pokaždé jiné 3 chyby a 2 správná řešení
+const VS_DET_BAD = ['Základ je založen příliš mělko','Minerální izolace je dotažena až k zemině','Chybí zateplení základu / soklu','Keramická tvarovka tl. 150 mm je na obvodovou nosnou stěnu málo','Tepelná izolace tl. 50 mm je málo','Podlaha na terénu nemá tepelnou izolaci','Podkladní beton končí u základu, měl by přes něj přesahovat','Základ je příliš široký oproti zdivu','Není zakreslen výkop (pracovní prostor) u základu','Hydroizolace není vytažena nahoru nad terén','Podlaha interiéru je téměř v úrovni terénu','Kóty vlevo a vpravo si neodpovídají (450 proti 80 + 420)','Chybí omítky (vnitřní i vnější)'];
+const VS_DET_OK = ['Tepelná izolace je umístěna z vnější strany zdiva','Hydroizolace je vedena pod nosnou stěnou','Obývací pokoj je zakreslen bez nábytku','V detailu chybí komín','Základ je navržen z betonu'];
+function vsDetail(){ const g=pickN(VS_DET_BAD,3), opts=shuffle([...g, ...pickN(VS_DET_OK,2)]), q='Co je na detailu špatně?';
+  return {key:'vsd|'+g.slice().sort().join(), vs:'detail', type:'multi', small:true, wide:true, vp:['detail'], q:`<span class="vsq">${q}</span> <span class="vsmulti">Označ všechny chyby</span>`, say:q, options:opts.map(txt), a:g.map(x=>opts.indexOf(x)).sort((a,b)=>a-b),
+    ex:`Projdi si postupně založení, izolace, tloušťky a podlahu. V nabídce jsou <b>tři chyby</b>. Chybou <b>není</b>: ${opts.filter(x=>VS_DET_OK.includes(x)).map(x=>x.charAt(0).toLowerCase()+x.slice(1)).join(' ani ')}.`}; }
+{ const T3={mat:'Poznávačka: materiály, střechy, krov, základy', kres:'Poznávačka: schodiště a podlahy', stav:'Stavby, detaily a rozměry'};
+  for(const t of Object.keys(T3)){ const pool=VS_Q.filter(x=>x.t===t); CATS['vs_'+t]={grade:6, subj:'vs', label:T3[t], gen(){ if(t==='stav' && R()<.15) return vsDetail(); const x=pick(pool); return vsMake(x.pool?Object.assign({},x,{c:[x.c[0],...pickN(x.pool,3)]}):x); }}; VS_CATS.push('vs_'+t); } }
 /* ============ RPG data ============ */
 // item: [name, attack, defense, hp, base price]
 const SLOTS = [
@@ -3126,7 +3326,7 @@ function migrate(p){
       for(const x of (NEW_CATS_V5[+p.grade]||[])) if(CATS[x] && has.has(subjOf(x)) && !sk.includes(x) && !c.includes(x)) c.push(x);
       p.cats=c; } p.catsV=5; }
   // vysoká škola v2: přibyly výpočty
-  if(+p.grade===6 && (p.vsV||1)<2){ if(p.cats && p.cats.some(x=>/^vs_/.test(x)) && !p.cats.includes('vs_vypocty')) p.cats=p.cats.concat('vs_vypocty'); p.vsV=2; }
+  if(+p.grade===6 && (p.vsV||1)<3){ const add=((p.vsV||1)<2?['vs_vypocty']:[]).concat(['vs_mat','vs_kres','vs_stav']); if(p.cats && p.cats.some(x=>/^vs_/.test(x))) p.cats=p.cats.concat(add.filter(x=>!p.cats.includes(x))); p.vsV=3; }
   // výbava v2: boty a plášť po 7 sadách (part_more.js)
   if(typeof migrateGear==='function') migrateGear(p);
   return p;
@@ -3404,8 +3604,8 @@ function probHTML(pr){
   const plain=String(pr.q).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ');
   const hasEq=/=/.test(plain), long=!pr.word && plain.length>16;
   const sayB = ((pr.type==='choice'&&pr.say!=='')||pr.word||(readOn()&&!pr.noAuto)) ? ` <button class="say" data-say title="Přečíst nahlas">🔊</button>` : '';
-  if(pr.type==='choice') return `<div class="prob mid">${pr.q}${sayB}</div>${pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
-  return `<div class="prob ${pr.word?'word':''} ${long?'mid':''}">${pr.q}${pr.word||pr.small||pr.type==='cmp'||hasEq?'':' = '}${sayB}</div>${pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
+  if(pr.type==='choice') return `<div class="prob mid">${pr.q}${sayB}</div>${pr.vp?vsPic(pr.vp):pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
+  return `<div class="prob ${pr.word?'word':''} ${long?'mid':''}">${pr.q}${pr.word||pr.small||pr.type==='cmp'||hasEq?'':' = '}${sayB}</div>${pr.vp?vsPic(pr.vp):pr.pic?`<div class="pic0">${pr.pic}</div>`:''}`;
 }
 function inputHTML(pr){
   let input='';
@@ -4022,7 +4222,7 @@ function albumView(){
 }
 
 /* ---- 7) chytré opakování chyb ---- */
-var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex'];
+var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex','vp'];
 function revId(pr){ return pr.key||String(pr.q); }
 function reviewTrack(p, pr, ok, firstTry){
   if(!pr || isTest(p)&&false) return;

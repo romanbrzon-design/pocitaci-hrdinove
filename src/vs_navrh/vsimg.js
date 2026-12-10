@@ -15,10 +15,11 @@ const FILL={
   zdivo:diag(12,['']),
   zb:diag(9,['','',null,CER,null]),
   beton:diag(13,['',CER]),
-  vata:(w,h)=>{const a=h/2*0.8,p=Math.max(9,h*.22);let d=`M0 ${h/2}`;let x=0,u=1;while(x<w){d+=` C${x+p*1.5} ${h/2-u*a*1.35} ${x-p*.5+p} ${h/2-u*a*1.35} ${x+p} ${h/2}`;x+=p;u=-u;}
-    let s='',n=0;const st=Math.max(12,h*.3);let dd='';for(let X=0;X<w+st;X+=st){dd+=`${n?'':`M${X} ${h-3}`} C${X+st*.9} ${h-3} ${X+st*.9} 3 ${X+st*.5} 3 C${X+st*.1} 3 ${X+st*.1} ${h-3} ${X+st} ${h-3}`;n++;}
-    return `<path d="${dd}" fill="none" stroke="${K}" stroke-width="1.5"/>`;},
-  zemina:(w,h)=>{let s='';const c=34;for(let r=0;r*c<h;r++)for(let i=0;i*c<w;i++){const x=i*c+4,y=r*c+4,f=(i+r)%2;for(let k=0;k<3;k++)s+=f?ln(x+k*8,y+22,x+k*8+14>x+30?x+30:x+k*8+14,y+4):ln(x+k*8,y+4,x+k*8+14>x+30?x+30:x+k*8+14,y+22);}return s;},
+  // tepelná izolace: smyčky s rovnými kříženými rameny (podle podkladů ČVUT KP1)
+  vata:(w,h)=>{const p=Math.max(9,h*.36),a=p*1.05;let d=`M${-p} 3`;for(let x=-p;x<w+p;x+=p)d+=` C${(x+a).toFixed(1)} 3 ${(x+p/2-a).toFixed(1)} ${h-3} ${(x+p/2).toFixed(1)} ${h-3} C${(x+p/2+a).toFixed(1)} ${h-3} ${(x+p-a).toFixed(1)} 3 ${(x+p).toFixed(1)} 3`;
+    return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.4"/>`;},
+  // původní (rostlá) zemina: trojice plných šikmých čar s mezerou
+  zemina:diag(7,['','','',null,null]),
   sterk:(w,h)=>{const R=rnd(7);let s='';const c=17;for(let y=c/2;y<h+c;y+=c*.82)for(let x=(Math.round(y/(c*.82))%2)*c/2;x<w+c;x+=c)s+=`<ellipse cx="${(x+R()*3).toFixed(1)}" cy="${(y+R()*3).toFixed(1)}" rx="${(6+R()*2).toFixed(1)}" ry="${(4.2+R()*1.6).toFixed(1)}" transform="rotate(${Math.round(R()*70-35)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fff" stroke="${K}" stroke-width="1.3"/>`;return s;},
   drevo:(w,h)=>{let s='';for(let r=12;r<w*1.3;r+=10)s+=`<ellipse cx="${w*.3}" cy="${h*1.15}" rx="${r*1.15}" ry="${r}" fill="none" stroke="${K}" stroke-width="1.3"/>`;return s;},
   hydro:(w,h)=>{let s='';for(let x=0;x<w;x+=26)s+=`<rect x="${x}" y="0" width="14" height="${h}" fill="${K}"/>`;return s;},
@@ -65,10 +66,10 @@ function zaklad(k){const B='#c9c3b6',W='#e9a27c';
 /* ---- krov (příčný řez) ---- */
 function krov(hl){const c=k=>k===hl?H:'#e8c48a';const beam=(x1,y1,x2,y2,w,k)=>{const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=-dy/l*w/2,ny=dx/l*w/2;return pl([[x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny]],c(k));};
   let s=rc(34,196,252,14,'#e2ddd2')+area(38,210,22,34,FILL.zdivo)+area(260,210,22,34,FILL.zdivo);
-  s+=rc(72,184,176,12,c('tram'))+rc(40,180,16,16,c('pozed'))+rc(264,180,16,16,c('pozed'));
+  s+=rc(56,184,208,12,c('tram'))+rc(40,180,16,16,c('pozed'))+rc(264,180,16,16,c('pozed'));
   s+=rc(98,134,9,50,c('sloupek'))+rc(213,134,9,50,c('sloupek'))+rc(95,117,15,17,c('vaznice'))+rc(210,117,15,17,c('vaznice'));
   const L=[20,206],R=[300,206],T=[160,36];
-  const kr=beam(L[0],L[1],T[0],T[1]+2,10,'krokev')+beam(R[0],R[1],T[0],T[1]+2,10,'krokev'), kl=rc(76,104,168,10,c('klestina'));
+  const kr=beam(L[0],L[1],T[0],T[1]+2,10,'krokev')+beam(R[0],R[1],T[0],T[1]+2,10,'krokev'), kl=pl([[98.5,104],[221.5,104],[229.8,114],[90.2,114]],c('klestina'));
   s+=kr+kl; return svg(320,250,s);}
 /* ---- schodiště v půdorysu ---- */
 const arrow=(d,ex,ey,ang)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="1.8"/><polygon points="0,0 -11,-5 -11,5" transform="translate(${ex} ${ey}) rotate(${ang})" fill="${K}"/>`;

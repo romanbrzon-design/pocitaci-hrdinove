@@ -58,7 +58,7 @@ function albumView(){
 }
 
 /* ---- 7) chytré opakování chyb ---- */
-var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex'];
+var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex','vp'];
 function revId(pr){ return pr.key||String(pr.q); }
 function reviewTrack(p, pr, ok, firstTry){
   if(!pr || isTest(p)&&false) return;

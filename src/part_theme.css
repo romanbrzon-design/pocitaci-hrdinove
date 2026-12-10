@@ -324,3 +324,5 @@ h3 .muted{color:#fff8e6;opacity:.9;text-shadow:0 1px 0 #5a3415}
 .vsmulti{display:block;font:800 16px/1.3 Nunito,sans-serif;color:#7a6448;margin-top:4px;letter-spacing:0}
 .ansunit{font:900 24px Nunito,sans-serif;color:#3b2412}
 .ansrow.hasunit{flex-wrap:nowrap}.ansrow.hasunit .ans{min-width:0;flex:0 1 150px}.ansrow.hasunit .ansunit{white-space:nowrap}
+.vspic{background:#fffdf6;border:2px solid #e3cf9f;border-radius:14px;max-width:420px;height:clamp(150px,25vh,220px);margin:8px auto;padding:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.vspic>svg{width:100%;height:100%}.vspic.detail{height:auto;max-width:520px}.vspic.foto{padding:0;background:#e9edf1}.vspic img{width:100%;height:100%;object-fit:contain}.vspic small{position:absolute;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font:600 10px/1.3 Nunito,Arial,sans-serif;padding:2px 6px;border-top-left-radius:8px}
+@media(max-width:350px){.choices:not(.wide) .choice{min-width:0;padding:6px}.choices:not(.wide) .ctext{font-size:15px}}
