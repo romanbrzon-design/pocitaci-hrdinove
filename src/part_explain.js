@@ -129,7 +129,7 @@ const XP_END = {'hra_':'hrady','plo_':'ploty','le_|d':'ledu','du_':'duby','zu_':
 const XP_UU_ALT = {'d_m':'domy','k_ň':'koně','st_l':'stoly','p_l':'polovina','m_j':'moje','h_l':'hole','l_žko':'lože','v_z':'vozy','dv_r':'dvora'};
 const XP_BIG = {petr:'jméno člověka',eva:'jméno člověka',jana:'jméno člověka','tomáš':'jméno člověka',karel:'jméno člověka',lucie:'jméno člověka',ondra:'jméno člověka',
   praha:'jméno města',brno:'jméno města',ostrava:'jméno města','plzeň':'jméno města',vltava:'jméno řeky',labe:'jméno řeky','sněžka':'jméno hory','alík':'jméno psa',micka:'jméno kočky'};
-const XP_SYL = {'ko-lo':'ko-lo','má-ma':'má-ma','au-to':'au-to','pes':'pes','vlak':'vlak','hra':'hra','ban-án':'ba-nán','jab-lko':'ja-bl-ko','ko-čka':'ko-čka','slun-ce':'slun-ce',
+const XP_SYL = {'ko-lo':'ko-lo','má-ma':'má-ma','au-to':'au-to','pes':'pes','vlak':'vlak','hra':'hra','ban-án':'ba-nán','ko-čka':'ko-čka','slun-ce':'slun-ce',
   'mo-týl':'mo-týl','zmrz-li-na':'zmrz-li-na','au-to-bus':'au-to-bus','te-le-vi-ze':'te-le-vi-ze','čo-ko-lá-da':'čo-ko-lá-da','pa-pou-šek':'pa-pou-šek','ko-lo-běž-ka':'ko-lo-běž-ka',
   'be-ru-ška':'be-ru-ška','ok-no':'ok-no','dům':'dům'};
 const XP_KIND = {oznamovací:'něco nám oznamuje (sděluje) a končí tečkou.', tázací:'na něco se ptá a končí otazníkem.',

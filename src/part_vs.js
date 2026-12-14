@@ -73,8 +73,20 @@ function vsMake(x){
   const base=Object.assign(o, {options:opts.map(fmtO), wide:x.vp?opts.some(s=>s.length>24||s.split(' ').some(v=>v.length>13)):opts.some(s=>s.length>16)});
   return x.m ? Object.assign(base, {type:'multi', small:true, a:good.map(s=>opts.indexOf(s)).sort((a,b)=>a-b), any:!!x.any}) : Object.assign(base, {type:'choice', a:opts.indexOf(x.c[0])});
 }
-for(const t of Object.keys(VS_TOPICS)){ const pool=VS_Q.filter(x=>x.t===t); CATS['vs_'+t]={grade:6, subj:'vs', label:VS_TOPICS[t], gen(){ return vsMake(pick(pool)); }}; }
-const VS_CATS = Object.keys(VS_TOPICS).map(t=>'vs_'+t);
+/* ---- balíček otázek na hrdinu (14. 12. 2026): správně napoprvé zodpovězená otázka (fx.vsOk) se nevrací, dokud hráč neprojde
+   všechny ostatní v tématu; nejdřív přicházejí ještě nikdy nezodpovězené (fx.vsSh). Chybné zůstávají v balíčku. Když je téma
+   celé zodpovězené správně, balíček tématu se zamíchá znovu. VS_P = hrdina, pro kterého se právě generuje (genDaily, souboj). */
+function vsPick(t){ const pool=VS_Q.filter(x=>x.t===t), p=VS_P; if(!p) return pick(pool);
+  const f=p.fx=p.fx||{}, ok=new Set(f.vsOk||[]), sh=new Set(f.vsSh||[]);
+  let c=pool.filter(x=>!ok.has(x.k));
+  if(!c.length){ const inT=new Set(pool.map(x=>x.k)); f.vsOk=(f.vsOk||[]).filter(k=>!inT.has(k)); c=pool; }
+  const fresh=c.filter(x=>!sh.has(x.k)); return pick(fresh.length?fresh:c); }
+function vsTrack(p, pr, ok, firstTry){ if(!p || !pr || !pr.vs || pr.vs==='detail' || pr.review) return; const f=p.fx=p.fx||{}, k=pr.vs;
+  f.vsSh=(f.vsSh||[]).filter(x=>x!==k).concat(k); if(f.vsSh.length>900) f.vsSh=f.vsSh.slice(-900);
+  if(ok && firstTry){ if(!(f.vsOk||[]).includes(k)) f.vsOk=(f.vsOk||[]).concat(k); }
+  else if(!ok) f.vsOk=(f.vsOk||[]).filter(x=>x!==k); }
+for(const t of Object.keys(VS_TOPICS)){ CATS['vs_'+t]={grade:6, subj:'vs', label:VS_TOPICS[t], gen(){ return vsMake(vsPick(t)); }}; }
+const VS_CATS = Object.keys(VS_TOPICS).map(t=>'vs_'+t), VS_NEW_CATS = [];
 SUBJ_DEFAULTS.vs = {6:VS_CATS};
 DEFAULT_CATS[6] = DEFAULT_CATS[5];
 for(const s of ['en','pr','cj']) SUBJ_DEFAULTS[s][6] = SUBJ_DEFAULTS[s][5];

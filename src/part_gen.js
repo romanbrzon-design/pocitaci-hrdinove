@@ -116,7 +116,7 @@ const CATS = {
 };
 
 /* Lehčí varianty (výchozí obtížnost) */
-let EASY = true;
+let EASY = true, VS_P = null;
 const EASY_GEN = {
   addsub100(){ const k=ri(0,2);
     if(k===0){ const a=ri(11,89), b=ri(2,9); const u=a%10; if(u+b<10) return {q:`${a} + ${b}`, a:a+b}; const s=Math.min(b,u||b); return {q:`${a} − ${s}`, a:a-s}; }
@@ -165,7 +165,7 @@ function weakCats(p, any){ if(!p || (p.weakOff && !any)) return []; return Objec
 function catsOf(p){ let c=(p.cats&&p.cats.length)?p.cats.filter(x=>CATS[x]):(DEFAULT_CATS[p.grade]||DEFAULT_CATS[2]); return c.length?c:DEFAULT_CATS[2]; }
 function battleProblem(p){
   R=Math.random; let cats=catsOf(p).filter(c=>!CATS[c].word); if(!cats.length) cats=['add20'];
-  EASY = isEasy(p); CUR_GRADE = +p.grade||0;
+  EASY = isEasy(p); CUR_GRADE = +p.grade||0; VS_P = p;
   { const subs=[...new Set(cats.map(subjOf))]; const seq=subjSeq(p,subs); const sj=seq[Math.floor(Math.random()*seq.length)]; const f=cats.filter(c=>subjOf(c)===sj); if(f.length) cats=f.concat(f.filter(c=>weakCats(p).includes(c))); }
   const blocked=new Set(p.seen||[]);
   let pr, c;
@@ -174,7 +174,7 @@ function battleProblem(p){
 }
 
 function genDaily(profile, dateKey, count=20, onlySubj){
-  EASY = isEasy(profile); CUR_GRADE = +profile.grade||0;
+  EASY = isEasy(profile); CUR_GRADE = +profile.grade||0; VS_P = profile;
   R = mulberry(hashStr(profile.id + '|' + dateKey + '|' + (profile.cats||[]).join(',') + (EASY?'e':'') + (onlySubj||'') + JSON.stringify(profile.mix||'')));
   let cats = catsOf(profile);
   if(onlySubj){ const f=cats.filter(c=>subjOf(c)===onlySubj); if(f.length) cats=f; }

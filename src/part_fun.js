@@ -61,6 +61,7 @@ function albumView(){
 var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex','vp'];
 function revId(pr){ return pr.key||String(pr.q); }
 function reviewTrack(p, pr, ok, firstTry){
+  try{ vsTrack(p, pr, ok, firstTry); }catch(e){}
   if(!pr || isTest(p)&&false) return;
   const f=fx(p), id=revId(pr), k=todayKey(); let it=f.rev.find(r=>r.id===id);
   if(!ok){ // chyba – zařadit / vrátit na začátek
