@@ -79,7 +79,7 @@ const MODES = {
     line:(d,md)=>`Správně = návštěvu potěšíš o ${d} 💖 · Chyba = nepovede se · Každé kolo ubyde ⏳ ${md}`,
     explain:(d,md)=>`Každá správná odpověď návštěvu potěší o <b>${d}</b> 💖. Každé kolo ti ubyde <b>${md}</b> ⏳ času – při chybě se pohoštění nepovede.`,
     hit:['Mňam! 🍰','Paráda! 💖','Návštěva se usmívá 😊','Krása! ✨'], miss:'Nepovedlo se!', missFloat:'ups',
-    roundsW:['kolo','kola','kol'], weakW:['připravený','připravená'],
+    roundsW:['kolo','kola','kol'], weakW:['nepřipravený','nepřipravená'],
     winTitle:last=>last?'👑 KRÁLOVNA JE NADŠENÁ!':'Návštěva je nadšená!', winText:(p,f)=>`${f.name} se u tebe ${/a$|ka$/.test(f.name)?'měla':'měl'} moc krásně!`, loseText:(p,f)=>`${f.name} musel${/a$|ka$/.test(f.name)?'a':''} odejít dřív. 😕`,
     goal:'Přivítej 10 návštěv – desátá je královna a za ni odměna od rodičů! Pak přijede 5 legendárních hostů až po krále.', flee:'Opravdu ukončit návštěvu? Bude potřeba ji pozvat znovu.', doneShort:'👑 Královna nadšená!', progW:'Spokojených návštěv' },
   pet: { key:'pet', title:'Moje zvířátko', icon:'🐾', desc:'Starej se o mládě, krm ho, ať roste, a vyhrajte spolu soutěže až po šampionát.',
@@ -89,7 +89,7 @@ const MODES = {
     line:(d,md)=>`Správně = získáte ${d} 🏅 · Chyba = nepovede se · Každé kolo ubyde ⚡ ${md}`,
     explain:(d,md)=>`Každá správná odpověď = <b>${d}</b> 🏅 bodů. Každé kolo ubyde <b>${md}</b> ⚡ energie – při chybě se cvik nepovede.`,
     hit:['Hop! 🐾','Paráda! 🏅','Výborně! ✨','Jupí! 🎉'], miss:'Nepovedlo se!', missFloat:'ups',
-    roundsW:['kolo','kola','kol'], weakW:['připravený','připravená'],
+    roundsW:['kolo','kola','kol'], weakW:['nepřipravený','nepřipravená'],
     winTitle:last=>last?'🏆 VYHRÁLI JSTE VELKÉ FINÁLE!':'Vyhráli jste!', winText:(p,f)=>`Vyhráli jste soutěž: ${f.name}!`, loseText:(p,f)=>`Tentokrát vyhrál soupeř. 😕`,
     goal:'Vyhrajte 10 soutěží – desátá je velké finále a za něj odměna od rodičů! Pak čeká 5 legendárních soutěží až po světový šampionát.', flee:'Opravdu odstoupit ze soutěže?', doneShort:'🏆 Finále vyhráno!', progW:'Vyhraných soutěží' },
 };
