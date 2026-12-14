@@ -79,14 +79,18 @@ function vsMake(x){
 function vsPick(t){ const pool=VS_Q.filter(x=>x.t===t), p=VS_P; if(!p) return pick(pool);
   const f=p.fx=p.fx||{}, ok=new Set(f.vsOk||[]), sh=new Set(f.vsSh||[]);
   let c=pool.filter(x=>!ok.has(x.k));
-  if(!c.length){ const inT=new Set(pool.map(x=>x.k)); f.vsOk=(f.vsOk||[]).filter(k=>!inT.has(k)); c=pool; }
-  const fresh=c.filter(x=>!sh.has(x.k)); return pick(fresh.length?fresh:c); }
+  // v45: když v tématu zbývají méně než 3 nezvládnuté otázky, začne nové kolo (jinak by se dokola točily 1–2 chybné a oblast by v denní sadě chyběla)
+  if(c.length<Math.min(3,pool.length)){ const inT=new Set(pool.map(x=>x.k)); f.vsOk=(f.vsOk||[]).filter(k=>!inT.has(k)); c=pool; }
+  const fresh=c.filter(x=>!sh.has(x.k)); if(fresh.length) return pick(fresh);
+  // všechno už bylo: přednost mají otázky zodpovězené nejdávněji
+  const at=new Map((f.vsSh||[]).map((k,i)=>[k,i])); c=c.slice().sort((x,y)=>(at.get(x.k)||0)-(at.get(y.k)||0));
+  return pick(c.slice(0, Math.max(1, Math.ceil(c.length/2)))); }
 function vsTrack(p, pr, ok, firstTry){ if(!p || !pr || !pr.vs || pr.vs==='detail' || pr.review) return; const f=p.fx=p.fx||{}, k=pr.vs;
   f.vsSh=(f.vsSh||[]).filter(x=>x!==k).concat(k); if(f.vsSh.length>900) f.vsSh=f.vsSh.slice(-900);
   if(ok && firstTry){ if(!(f.vsOk||[]).includes(k)) f.vsOk=(f.vsOk||[]).concat(k); }
   else if(!ok) f.vsOk=(f.vsOk||[]).filter(x=>x!==k); }
 for(const t of Object.keys(VS_TOPICS)){ CATS['vs_'+t]={grade:6, subj:'vs', label:VS_TOPICS[t], gen(){ return vsMake(vsPick(t)); }}; }
-const VS_CATS = Object.keys(VS_TOPICS).map(t=>'vs_'+t), VS_NEW_CATS = [];
+const VS_CATS = Object.keys(VS_TOPICS).map(t=>'vs_'+t), VS_NEW_CATS = [], VS_V5_CATS = [];
 SUBJ_DEFAULTS.vs = {6:VS_CATS};
 DEFAULT_CATS[6] = DEFAULT_CATS[5];
 for(const s of ['en','pr','cj']) SUBJ_DEFAULTS[s][6] = SUBJ_DEFAULTS[s][5];

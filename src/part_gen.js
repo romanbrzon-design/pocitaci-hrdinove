@@ -166,7 +166,7 @@ function catsOf(p){ let c=(p.cats&&p.cats.length)?p.cats.filter(x=>CATS[x]):(DEF
 function battleProblem(p){
   R=Math.random; let cats=catsOf(p).filter(c=>!CATS[c].word); if(!cats.length) cats=['add20'];
   EASY = isEasy(p); CUR_GRADE = +p.grade||0; VS_P = p;
-  { const subs=[...new Set(cats.map(subjOf))]; const seq=subjSeq(p,subs); const sj=seq[Math.floor(Math.random()*seq.length)]; const f=cats.filter(c=>subjOf(c)===sj); if(f.length) cats=f.concat(f.filter(c=>weakCats(p).includes(c))); }
+  { const subs=[...new Set(cats.map(subjOf))]; const seq=subjSeq(p,subs); const sj=seq[Math.floor(Math.random()*seq.length)]; let f=cats.filter(c=>subjOf(c)===sj); if(sj==='vs' && f.length && typeof vsAreaPick==='function') f=vsAreaPick(f); if(f.length) cats=f.concat(f.filter(c=>weakCats(p).includes(c))); }
   const blocked=new Set(p.seen||[]);
   let pr, c;
   for(let i=0;i<60;i++){ c=pick(cats); pr=genOne(c); if(!blocked.has(qKey(pr))) break; }
@@ -181,17 +181,19 @@ function genDaily(profile, dateKey, count=20, onlySubj){
   // subjects take turns so every chosen subject gets its share; inside a subject categories take turns too
   const bySubj={}; for(const c of cats){ (bySubj[subjOf(c)]=bySubj[subjOf(c)]||[]).push(c); }
   const subjOrder=subjSeq(profile, SUBJ_ORDER.filter(x=>bySubj[x])), weak=weakCats(profile);
-  const decks={};
+  const decks={}, retry={};
   const out=[], seen=new Set(), blocked=new Set(profile.seen||[]); let guard=0, wordCount=0, turn=0;
   while(out.length<count && guard++<900){
     const sj=subjOrder[turn%subjOrder.length];
-    if(!decks[sj]||!decks[sj].length){ decks[sj]=bySubj[sj].concat(bySubj[sj].filter(c=>weak.includes(c))); for(let i=decks[sj].length-1;i>0;i--){const j=Math.floor(R()*(i+1)); [decks[sj][i],decks[sj][j]]=[decks[sj][j],decks[sj][i]];} }
+    if(!decks[sj]||!decks[sj].length){ if(sj==='vs' && typeof vsDeck==='function') decks[sj]=vsDeck(bySubj[sj], weak); if(!decks[sj]||!decks[sj].length){ decks[sj]=bySubj[sj].concat(bySubj[sj].filter(c=>weak.includes(c))); for(let i=decks[sj].length-1;i>0;i--){const j=Math.floor(R()*(i+1)); [decks[sj][i],decks[sj][j]]=[decks[sj][j],decks[sj][i]];} } }
     const c=decks[sj].pop(), cat=CATS[c];
     if(cat.word && wordCount>=3) continue;
     if(cat.cap && cats.length>1 && out.filter(x=>x.cat===c).length>=Math.ceil(count*cat.cap)) continue;
     const p=genOne(c); p.cat=c; p.type=p.type||'num'; if(cat.word) p.word=true;
-    const dk=dispKey(p); if(seen.has(p.key||p.q) || seen.has(dk)) continue;
-    if(blocked.has(qKey(p)) && guard<600) continue;
+    // vysoká škola: když otázka nejde použít, zkusí se stejné téma znovu, aby oblast nepřišla o své místo v sadě
+    const again=()=>{ if(sj==='vs' && (retry[c]=(retry[c]||0)+1)<8) decks[sj].push(c); };
+    const dk=dispKey(p); if(seen.has(p.key||p.q) || seen.has(dk)){ again(); continue; }
+    if(blocked.has(qKey(p)) && guard<600 && !(p.vs && p.vs!=='calc')){ again(); continue; }  // otázky VŠ hlídá balíček vsPick
     seen.add(p.key||p.q); seen.add(dk);
     if(cat.word) wordCount++;
     out.push(p); turn++;
