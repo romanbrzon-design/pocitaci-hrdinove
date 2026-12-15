@@ -23,18 +23,25 @@ function vsCalcObj(r){
   if(Array.isArray(r)){ const [q,a,unit,ex]=r; return {key:'vsc|'+q, vs:'calc', type:'num', q:`<span class="vsq">${q}</span>`, say:q, a, unit, ex, small:true}; }
   const opts=shuffle(r.set.slice());
   return {key:'vsc|'+r.q, vs:'calc', type:'choice', q:`<span class="vsq">${r.q}</span>`, say:r.q.replace(/<[^>]+>/g,''), options:opts.map(txt), a:opts.indexOf(r.good), ex:r.ex}; }
-/* ---- oblasti (v47): pozemní stavitelství (vč. bezbariérovosti) / akustika / tepelná technika / LCA / TZB ---- */
-const VS_AREA_NAMES={ps:'Pozemní stavitelství', ak:'Akustika', tt:'Tepelná technika', lca:'Hodnocení životního cyklu', tzb:'TZB'};
-function vsArea(c){ if(c==='vs_akustika') return 'ak'; if(c==='vs_teplo') return 'tt'; if(/^vs_lca_/.test(c)) return 'lca'; if(/^vs_tzb_/.test(c)) return 'tzb'; return 'ps'; }
+/* ---- oblasti (v50): pozemní stavitelství (vč. bezbariérovosti) / tepelná technika / TZB / akustika + LCA (jedna oblast, dokud je
+   otázek málo) ---- */
+const VS_AREA_NAMES={ps:'Pozemní stavitelství', tt:'Tepelná technika', tzb:'TZB', al:'Akustika a LCA'};
+function vsArea(c){ if(c==='vs_teplo') return 'tt'; if(/^vs_tzb_/.test(c)) return 'tzb'; if(c==='vs_akustika' || /^vs_lca_/.test(c)) return 'al'; return 'ps'; }
+// váha tématu v balíčku oblasti: akustika je v oblasti s 9 tématy LCA, ale má asi čtvrtinu jejích otázek → 3×
+const vsTW = c => c==='vs_akustika' ? 3 : 1;
+const vsTDeck = (tc, wk) => { const d=[]; for(const c of tc) for(let i=0;i<vsTW(c)*(wk.includes(c)?2:1);i++) d.push(c); return d; };
+// oblasti s malou zásobou otázek (al) nedostávají místa navíc, když 10 nejde rozdělit beze zbytku
+const VS_SMALL = ['al'];
 function vsByArea(cats){ const g={}; for(const c of cats){ const a=vsArea(c); (g[a]=g[a]||[]).push(c); } return g; }
 function vsShuf(d,r){ r=r||R; for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [d[i],d[j]]=[d[j],d[i]];} return d; }
-/* balíček na jedno kolo denní sady (10 míst): každá zapnutá oblast stejně (5 oblastí = 2 + 2 + 2 + 2 + 2), zbytek po dělení
-   dostanou náhodně různé oblasti. Pořadí zamíchané tak, aby stejná oblast nešla dvakrát po sobě. V oblasti se témata střídají (slabá 2×). */
+/* balíček na jedno kolo denní sady (10 míst): každá zapnutá oblast stejně (4 oblasti = 2 + 2 + 2 + 2), zbytek po dělení
+   dostanou náhodně různé oblasti – přednostně ne malé (VS_SMALL). Pořadí zamíchané tak, aby stejná oblast nešla dvakrát po sobě. V oblasti se témata střídají (slabá 2×). */
 function vsDeck(cats, weak){
   const g=vsByArea(cats), areas=Object.keys(g), n=areas.length, N=10; if(!n) return [];
   const q={}, base=Math.floor(N/n); areas.forEach(a=>q[a]=base);
-  vsShuf(areas.slice()).slice(0, N-base*n).forEach(a=>q[a]++);
-  const sub={}; for(const a of areas) sub[a]=vsShuf(g[a].concat(g[a].filter(c=>weak.includes(c))));
+  const big=vsShuf(areas.filter(a=>!VS_SMALL.includes(a))), sm=vsShuf(areas.filter(a=>VS_SMALL.includes(a)));
+  big.concat(sm).slice(0, N-base*n).forEach(a=>q[a]++);
+  const sub={}; for(const a of areas) sub[a]=vsShuf(vsTDeck(g[a], weak));
   let seq=[]; for(const a of areas) for(let i=0;i<q[a];i++) seq.push(a);
   for(let tries=0; tries<60; tries++){ vsShuf(seq); if(n<2 || seq.every((a,i)=>!i||seq[i-1]!==a)) break; }
   const ix={}; return seq.map(a=>{ const d=sub[a], i=ix[a]=(ix[a]||0); ix[a]++; return d[i%d.length]; }).reverse();
@@ -45,5 +52,5 @@ function vsAreaPick(cats, p){ const g=vsByArea(cats), a=Object.keys(g); if(!a.le
   const f=p.fx=p.fx||{}; let d=(f.vsBA||[]).filter(x=>g[x]);
   if(!d.length){ d=vsShuf(a.slice(), Math.random); if(d.length>1 && d[d.length-1]===f.vsBL){ const t=d[0]; d[0]=d[d.length-1]; d[d.length-1]=t; } }
   const ar=d.pop(); f.vsBA=d; f.vsBL=ar;
-  const tc=g[ar]; let td=(f.vsBT&&f.vsBT[ar]||[]).filter(c=>tc.includes(c)); if(!td.length){ const wk=typeof weakCats==='function'?weakCats(p):[]; td=vsShuf(tc.concat(tc.filter(c=>wk.includes(c))), Math.random); }
+  const tc=g[ar]; let td=(f.vsBT&&f.vsBT[ar]||[]).filter(c=>tc.includes(c)); if(!td.length){ const wk=typeof weakCats==='function'?weakCats(p):[]; td=vsShuf(vsTDeck(tc, wk), Math.random); }
   const c=td.pop(); f.vsBT=Object.assign({}, f.vsBT, {[ar]:td}); return [c]; }
