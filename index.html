@@ -929,7 +929,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v48';
+const BUILD='chytrolinci-v49';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
@@ -2397,7 +2397,7 @@ function vsDetail(){ const g=pickN(VS_DET_BAD,3), opts=shuffle([...g, ...pickN(V
   const TC={}; for(const k of ['odpor','izolace','u']) if(VS_CALC[k]){ TC[k]=VS_CALC[k]; delete VS_CALC[k]; }
   CATS.vs_vypocty.label='Výpočty (schody, základy, měřítka, spády)';
   CATS.vs_teplo={grade:6, subj:'vs', label:'Tepelná technika (otázky a výpočty)', gen(){
-    if(R()<.4 && Object.keys(TC).length) return vsCalcObj(TC[pick(Object.keys(TC))]());
+    if(R()<.15 && Object.keys(TC).length) return vsCalcObj(TC[pick(Object.keys(TC))]());
     return vsMake(vsPick('teplo')); }};
   VS_CATS.push('vs_teplo'); VS_V5_CATS.push('vs_teplo');
 })();

@@ -24,9 +24,9 @@ const {chromium}=require(process.env.PWMOD||'playwright');
     s.forEach(x=>vsTrack(p,x,Math.random()<.8,true));
   }
   Object.assign(out,{areaTot, hist, notEven, sameRow, battle:bt, battleN, battleClash, extraClash});
-  let bad=[]; for(const x of VS_Q.filter(x=>/^T/.test(x.k))){ const o=vsMake(x); if(o.options.length!==4 || o.a<0 || o.options[o.a]!==txt(x.c[0])) bad.push(x.k); }
-  out.tzbBad=bad; out.tzbN=VS_Q.filter(x=>/^T/.test(x.k)).length;
-  out.topics={}; for(const x of VS_Q.filter(x=>/^T/.test(x.k))) out.topics[x.t]=(out.topics[x.t]||0)+1;
+  let bad=[]; for(const x of VS_Q.filter(x=>/^T(\d|P-)/.test(x.k))){ const o=vsMake(x); if(o.options.length!==4 || o.a<0 || o.options[o.a]!==txt(x.c[0])) bad.push(x.k); }
+  out.tzbBad=bad; out.tzbN=VS_Q.filter(x=>/^T(\d|P-)/.test(x.k)).length;
+  out.topics={}; for(const x of VS_Q.filter(x=>/^T(\d|P-)/.test(x.k))) out.topics[x.t]=(out.topics[x.t]||0)+1;
   out.pic=vsPic(['tzbfoto','TP-01']);
   // jen dvě oblasti
   const q=newProfile({grade:6}); q.cats=['vs_akustika','vs_tzb_plyn','vs_tzb_hyg']; const s2=genDaily(q,'z',10); const c2={}; s2.forEach(x=>{const a=vsArea(x.cat);c2[a]=(c2[a]||0)+1}); out.only2=c2;

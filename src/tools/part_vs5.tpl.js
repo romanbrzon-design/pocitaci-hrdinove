@@ -15,7 +15,7 @@
   const TC={}; for(const k of ['odpor','izolace','u']) if(VS_CALC[k]){ TC[k]=VS_CALC[k]; delete VS_CALC[k]; }
   CATS.vs_vypocty.label='Výpočty (schody, základy, měřítka, spády)';
   CATS.vs_teplo={grade:6, subj:'vs', label:'Tepelná technika (otázky a výpočty)', gen(){
-    if(R()<.4 && Object.keys(TC).length) return vsCalcObj(TC[pick(Object.keys(TC))]());
+    if(R()<.15 && Object.keys(TC).length) return vsCalcObj(TC[pick(Object.keys(TC))]());
     return vsMake(vsPick('teplo')); }};
   VS_CATS.push('vs_teplo'); VS_V5_CATS.push('vs_teplo');
 })();
