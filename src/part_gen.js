@@ -166,16 +166,24 @@ function catsOf(p){ let c=(p.cats&&p.cats.length)?p.cats.filter(x=>CATS[x]):(DEF
 function battleProblem(p){
   R=Math.random; let cats=catsOf(p).filter(c=>!CATS[c].word); if(!cats.length) cats=['add20'];
   EASY = isEasy(p); CUR_GRADE = +p.grade||0; VS_P = p;
-  { const subs=[...new Set(cats.map(subjOf))]; const seq=subjSeq(p,subs); const sj=seq[Math.floor(Math.random()*seq.length)]; let f=cats.filter(c=>subjOf(c)===sj); if(sj==='vs' && f.length && typeof vsAreaPick==='function') f=vsAreaPick(f); if(f.length) cats=f.concat(f.filter(c=>weakCats(p).includes(c))); }
-  const blocked=new Set(p.seen||[]);
+  { const subs=[...new Set(cats.map(subjOf))]; const seq=subjSeq(p,subs); const sj=seq[Math.floor(Math.random()*seq.length)]; let f=cats.filter(c=>subjOf(c)===sj); if(sj==='vs' && f.length && typeof vsAreaPick==='function') f=vsAreaPick(f, p); if(f.length) cats=f.concat(f.filter(c=>weakCats(p).includes(c))); }
+  const blocked=new Set(p.seen||[]), fx=p.fx=p.fx||{};
+  // v47: VŠ – v souboji se neobjeví otázka z dnešní sady (ani ze sady navíc) ani z posledních soubojů
+  const ex=new Set(); for(const s of [p.today, p.extraSet]) if(s && s.problems) for(const x of s.problems) if(x && x.vs) ex.add(x.vs);
+  const dk=new Set(); for(const s of [p.today, p.extraSet]) if(s && s.problems) for(const x of s.problems) if(x) dk.add(qKey(x));
+  VS_EX=ex; VS_EX2=new Set(fx.vsBk||[]);
   let pr, c;
-  for(let i=0;i<60;i++){ c=pick(cats); pr=genOne(c); if(!blocked.has(qKey(pr))) break; }
+  for(let i=0;i<60;i++){ c=pick(cats); pr=genOne(c); const fixed=pr.vs && pr.vs!=='calc' && pr.vs!=='detail';
+    if(fixed ? !ex.has(pr.vs) : !blocked.has(qKey(pr)) && !dk.has(qKey(pr))) break; }
+  VS_EX=VS_EX2=null;
+  if(pr.vs && pr.vs!=='calc' && pr.vs!=='detail'){ fx.vsBk=(fx.vsBk||[]).filter(k=>k!==pr.vs).concat(pr.vs).slice(-40); }
   pr.cat=c; pr.type=pr.type||'num'; remember(p,[pr]); return pr;
 }
 
 function genDaily(profile, dateKey, count=20, onlySubj){
   EASY = isEasy(profile); CUR_GRADE = +profile.grade||0; VS_P = profile;
   R = mulberry(hashStr(profile.id + '|' + dateKey + '|' + (profile.cats||[]).join(',') + (EASY?'e':'') + (onlySubj||'') + JSON.stringify(profile.mix||'')));
+  VS_EX=new Set(); for(const s of [profile.today, profile.extraSet]) if(s && s.problems && s.date && !(s===profile.today && s.date===dateKey)) for(const x of s.problems) if(x && x.vs) VS_EX.add(x.vs);
   let cats = catsOf(profile);
   if(onlySubj){ const f=cats.filter(c=>subjOf(c)===onlySubj); if(f.length) cats=f; }
   // subjects take turns so every chosen subject gets its share; inside a subject categories take turns too
@@ -196,9 +204,9 @@ function genDaily(profile, dateKey, count=20, onlySubj){
     if(blocked.has(qKey(p)) && guard<600 && !(p.vs && p.vs!=='calc')){ again(); continue; }  // otázky VŠ hlídá balíček vsPick
     seen.add(p.key||p.q); seen.add(dk);
     if(cat.word) wordCount++;
-    out.push(p); turn++;
+    out.push(p); turn++; if(p.vs) VS_EX.add(p.vs);
   }
-  R = Math.random;
+  R = Math.random; VS_EX = null;
   remember(profile, out);
   return out;
 }

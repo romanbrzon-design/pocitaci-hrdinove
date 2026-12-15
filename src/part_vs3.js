@@ -3,6 +3,7 @@
 const VS_FOTO = {"eiffel": ["Julie Anne Workman", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_from_north_Avenue_de_New_York,_Aug_2010.jpg"], "sagradaB": ["Bernard Gagnon", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_01.jpg"], "tugendhat": ["Justraveling.com", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Tugendhat_Villa_in_Brno.jpg"], "jestedB": ["O. Mejsnar", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Jested_002.JPG"], "karlstejn2": ["Ввласенко", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:View_of_the_castle_Karlstejn_from_the_southeast._Czech_Republic.jpg"], "tancici": ["Hans Peter Schaefer", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Prag_ginger_u_fred_gehry.jpg"], "muller": ["Hpschaefer", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Villa-Mueller-Prag.jpg"], "sydney": ["Dietmar Rabich", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sydney_(AU),_Opera_House_--_2019_--_3061-4.jpg"]}; // Wikimedia Commons: [autor, licence, zdroj]
 function vsPic(vp){ if(!vp) return '';
   if(vp[0]==='foto'){ const f=VS_FOTO[vp[1]]||[]; return `<div class="vspic foto"><img src="${A_}vs/${vp[1]}.webp" alt=""><small>Foto: ${f[0]}, ${f[1]}, Wikimedia Commons</small></div>`; }
+  if(vp[0]==='tzbfoto') return `<div class="vspic foto tzb"><img src="${A_}vs/tzb/${vp[1]}.webp" alt=""><small>Obrázek: přednášky TZB (BT001)</small></div>`;
   return `<div class="vspic ${vp[0]}">${VI[vp[0]](...vp.slice(1))}</div>`; }
 (function(){
   const add=o=>VS_Q.push(o);

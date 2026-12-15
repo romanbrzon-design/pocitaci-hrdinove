@@ -157,6 +157,7 @@ CATS.word1.gen = ()=>fromBank(EASY && CUR_GRADE<=1 ? WORD1_EASY : WORD1);
 const SEEN_MAX = 400;
 // klíč podle toho, co dítě opravdu vidí a slyší (otázka + předčítání + správná odpověď) – nezávisí na pořadí nabídek
 function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
-  return st(pr.q)+'|'+st(pr.say)+'|'+(pr.type==='choice' && pr.options ? st(pr.options[pr.a]) : JSON.stringify(pr.a)); }
+  const ans=pr.type==='choice' && pr.options ? st(pr.options[pr.a]) : pr.type==='multi' && pr.options && Array.isArray(pr.a) ? pr.a.map(i=>st(pr.options[i])).sort().join('+') : JSON.stringify(pr.a);
+  return st(pr.q)+'|'+st(pr.say)+'|'+ans+(pr.vp?'|'+JSON.stringify(pr.vp):''); }
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }

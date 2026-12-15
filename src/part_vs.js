@@ -76,11 +76,16 @@ function vsMake(x){
 /* ---- balíček otázek na hrdinu (14. 12. 2026): správně napoprvé zodpovězená otázka (fx.vsOk) se nevrací, dokud hráč neprojde
    všechny ostatní v tématu; nejdřív přicházejí ještě nikdy nezodpovězené (fx.vsSh). Chybné zůstávají v balíčku. Když je téma
    celé zodpovězené správně, balíček tématu se zamíchá znovu. VS_P = hrdina, pro kterého se právě generuje (genDaily, souboj). */
-function vsPick(t){ const pool=VS_Q.filter(x=>x.t===t), p=VS_P; if(!p) return pick(pool);
+/*    VS_EX = povinně vynechat (dnešní sada, otázky už vybrané do téže sady), VS_EX2 = raději vynechat (nedávné souboje). */
+let VS_EX = null, VS_EX2 = null;
+function vsPick(t){ const full=VS_Q.filter(x=>x.t===t), p=VS_P; let pool=full;
+  if(VS_EX && VS_EX.size){ const pe=full.filter(x=>!VS_EX.has(x.k)); if(pe.length) pool=pe; }
+  if(VS_EX2 && VS_EX2.size){ const pe=pool.filter(x=>!VS_EX2.has(x.k)); if(pe.length) pool=pe; }
+  if(!p) return pick(pool);
   const f=p.fx=p.fx||{}, ok=new Set(f.vsOk||[]), sh=new Set(f.vsSh||[]);
   let c=pool.filter(x=>!ok.has(x.k));
   // v45: když v tématu zbývají méně než 3 nezvládnuté otázky, začne nové kolo (jinak by se dokola točily 1–2 chybné a oblast by v denní sadě chyběla)
-  if(c.length<Math.min(3,pool.length)){ const inT=new Set(pool.map(x=>x.k)); f.vsOk=(f.vsOk||[]).filter(k=>!inT.has(k)); c=pool; }
+  if(c.length<Math.min(3,pool.length)){ const inT=new Set(full.map(x=>x.k)); f.vsOk=(f.vsOk||[]).filter(k=>!inT.has(k)); c=pool; }
   const fresh=c.filter(x=>!sh.has(x.k)); if(fresh.length) return pick(fresh);
   // všechno už bylo: přednost mají otázky zodpovězené nejdávněji
   const at=new Map((f.vsSh||[]).map((k,i)=>[k,i])); c=c.slice().sort((x,y)=>(at.get(x.k)||0)-(at.get(y.k)||0));
