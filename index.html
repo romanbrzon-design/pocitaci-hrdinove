@@ -529,6 +529,9 @@ h3 .muted{color:#fff8e6;opacity:.9;text-shadow:0 1px 0 #5a3415}
 .vspic{background:#fffdf6;border:2px solid #e3cf9f;border-radius:14px;max-width:420px;height:clamp(150px,25vh,220px);margin:8px auto;padding:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.vspic>svg{width:100%;height:100%}.vspic.detail{height:auto;max-width:520px}.vspic.foto{padding:0;background:#e9edf1}.vspic.tzb{background:#fff;padding:4px 4px 16px}.vspic img{width:100%;height:100%;object-fit:contain}.vspic small{position:absolute;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font:600 10px/1.3 Nunito,Arial,sans-serif;padding:2px 6px;border-top-left-radius:8px}
 @media(max-width:350px){.choices:not(.wide) .choice{min-width:0;padding:6px}.choices:not(.wide) .ctext{font-size:15px}}
 
+/* v51: lišta s jménem a hvězdičkami připnutá nahoře na stránce hrdiny (vidět i dole v obchodě) */
+.top.stick{position:sticky;top:6px;z-index:60}
+
 </style>
 </head>
 <body>
@@ -929,7 +932,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v50';
+const BUILD='chytrolinci-v51';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
@@ -3698,7 +3701,7 @@ function heroView(){
       <button class="btn small" data-act="t-pts">+500 ⭐</button><button class="btn small" data-act="t-lvl">+1 úroveň</button><button class="btn small" data-act="t-unlock">Odemknout všechny výzvy</button><button class="btn small" data-act="t-all">Koupit a nasadit vše</button><button class="btn small" data-act="t-chest">+1 truhla</button><button class="btn small" data-act="t-stk5">+5 nálepek</button><button class="btn small" data-act="t-stkall">Všechny nálepky</button><button class="btn small sec" data-act="t-reset">Začít znovu</button></div></div>` : '';
   const dragon = p.beaten>REWARD_AT ? `<div class="reward" style="margin-top:16px"><div style="font-size:44px">${M.finalIcon}🏆</div><h2>${M.doneShort}</h2>
       <p style="font-size:18px">Odměna: <b>${esc(rewardOf(p))}</b></p><p class="muted">${p.rewardClaimed?'Odměna byla předána. 🎉':'Ukaž to rodičům!'}</p></div>` : '';
-  return `<div class="top"><button class="btn sec small" data-act="home">← Zpět</button><h1>${esc(p.name)}</h1><span class="pill">⭐ ${p.points}</span></div>
+  return `<div class="top stick"><button class="btn sec small" data-act="home">← Zpět</button><h1>${esc(p.name)}</h1><span class="pill">⭐ ${p.points}</span></div>
     ${testBanner(p)}
     ${p.chests&&p.chests.length?`<div class="card row" style="margin-bottom:14px;background:#fff8dc;border-color:#f5d76e"><div style="width:70px">${chestSVG(p.chests[0])}</div><div style="flex:1;font-size:18px">Máš ${p.chests.length} ${plural(p.chests.length,'truhlu','truhly','truhel')} k otevření!</div><button class="btn gold" data-chest="1">🎁 Otevřít</button></div>`:''}
     <div class="grid2">
