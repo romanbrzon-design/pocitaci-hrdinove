@@ -1,0 +1,4011 @@
+[
+{
+"L": "T01",
+"s": 22,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Který z parametrů tepelné pohody patří mezi subjektivní?",
+"ok": "oblečení a činnost člověka",
+"w": [
+"teplota vnitřních povrchů konstrukcí",
+"relativní vlhkost vnitřního vzduchu",
+"rychlost proudění vzduchu v místnosti"
+],
+"x": "Objektivní parametry popisují prostředí (teplota vzduchu a povrchů, vlhkost, proudění). Subjektivní se týkají člověka: <b>oblečení, činnost</b>, hmotnost, aklimatizace.",
+"note": "",
+"img": "",
+"id": "T01-01"
+},
+{
+"L": "T01",
+"s": 23,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Kterými třemi způsoby se šíří teplo?",
+"ok": "vedením, prouděním a sáláním",
+"w": [
+"vedením, difúzí a vypařováním",
+"prouděním, kapilaritou a sorpcí",
+"vedením, odrazem a akumulací"
+],
+"x": "Teplo se šíří <b>vedením</b> (kondukce), <b>prouděním</b> (konvekce) a <b>sáláním</b> (radiace).",
+"note": "",
+"img": "",
+"id": "T01-02"
+},
+{
+"L": "T01",
+"s": 25,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Kdy mluvíme o ustáleném teplotním stavu?",
+"ok": "když se teplota v místech konstrukce v čase nemění",
+"w": [
+"když je venkovní a vnitřní teplota stejná",
+"když teplota kolísá s periodou 24 hodin",
+"když povrch konstrukce dosáhne rosného bodu"
+],
+"x": "Ustálený (stacionární) stav = teplota v jednotlivých místech konstrukce se <b>v čase nemění</b>. Je to zjednodušení pro výpočty U, R a povrchových teplot.",
+"note": "",
+"img": "",
+"id": "T01-03"
+},
+{
+"L": "T01",
+"s": 28,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jaký odpor při přestupu tepla R<sub>si</sub> se dosazuje do výpočtu U vnější stěny (vodorovný tepelný tok)?",
+"ok": "0,13 m²·K/W",
+"w": [
+"0,10 m²·K/W",
+"0,17 m²·K/W",
+"0,04 m²·K/W"
+],
+"x": "Pro výpočet U: stěna (tok vodorovně) R<sub>si</sub> = <b>0,13</b>, střecha (tok nahoru) 0,10, podlaha (tok dolů) 0,17; vnější strana R<sub>se</sub> = 0,04.",
+"note": "",
+"img": "",
+"id": "T01-04"
+},
+{
+"L": "T01",
+"s": 28,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jaký odpor při přestupu tepla se uvažuje na straně konstrukce, která je ve styku se zeminou?",
+"ok": "0,00 m²·K/W",
+"w": [
+"0,04 m²·K/W",
+"0,13 m²·K/W",
+"0,25 m²·K/W"
+],
+"x": "Zemina přiléhá ke konstrukci přímo, žádná mezní vzduchová vrstva tam není – R<sub>se</sub> = <b>0</b>.",
+"note": "",
+"img": "",
+"id": "T01-05"
+},
+{
+"L": "T01",
+"s": 28,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "S jakým R<sub>si</sub> se počítá teplota vnitřního povrchu (teplotní faktor) neprůsvitné konstrukce v zimě?",
+"ok": "0,25 m²·K/W",
+"w": [
+"0,13 m²·K/W",
+"0,10 m²·K/W",
+"0,17 m²·K/W"
+],
+"x": "Pro povrchovou teplotu a f<sub>Rsi</sub> se bere zvýšené R<sub>si</sub> = <b>0,25</b> (na straně bezpečnosti – kouty, za nábytkem). U výplní otvorů 0,13.",
+"note": "",
+"img": "",
+"id": "T01-06"
+},
+{
+"L": "T01",
+"s": 29,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Zahrnuje součinitel prostupu tepla U zateplené stěny i vliv hmoždinek ETICS?",
+"ok": "ano, U zahrnuje vliv všech tepelných mostů v konstrukci",
+"w": [
+"ne, hmoždinky se hodnotí jen bodovým činitelem χ",
+"ne, kotvy se jako drobné prvky vždy zanedbávají",
+"jen u lehkých plášťů s hmotností do 100 kg/m²"
+],
+"x": "U zahrnuje vliv <b>všech tepelných mostů</b> v konstrukci, včetně prostupujících hmoždinek a kotev. Zanedbat je lze jen při vlivu pod 5 %.",
+"note": "",
+"img": "",
+"id": "T01-07"
+},
+{
+"L": "T01",
+"s": 29,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Kdy lze vliv tepelných mostů v konstrukci při výpočtu U zanedbat?",
+"ok": "když je jejich souhrnný vliv menší než 5 % U",
+"w": [
+"když je jejich souhrnný vliv menší než 15 % U",
+"když má izolace tloušťku aspoň 100 mm",
+"když jde o těžkou zděnou konstrukci"
+],
+"x": "Tepelné mosty lze zanedbat, pokud jejich souhrnné působení je <b>menší než 5 %</b> součinitele prostupu tepla vypočteného s jejich vlivem.",
+"note": "",
+"img": "",
+"id": "T01-08"
+},
+{
+"L": "T01",
+"s": 32,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Na čem závisí požadovaná hodnota součinitele prostupu tepla U<sub>N</sub>?",
+"ok": "na vnitřní vlhkosti φ<sub>i</sub> a převažující vnitřní teplotě",
+"w": [
+"na tloušťce konstrukce a objemové hmotnosti",
+"na orientaci konstrukce ke světovým stranám",
+"na druhu otopné soustavy a zdroje tepla"
+],
+"x": "U<sub>N</sub> závisí na <b>relativní vlhkosti vnitřního vzduchu</b> a <b>převažující návrhové vnitřní teplotě</b>. Pro 18–22 °C a φ<sub>i</sub> do 60 % platí tabulkové hodnoty.",
+"note": "",
+"img": "",
+"id": "T01-09"
+},
+{
+"L": "T01",
+"s": 34,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Kdy je obvodová konstrukce podle ČSN 73 0540 „lehká“?",
+"ok": "vrstvy od vnitřního líce po izolaci (včetně) mají pod 100 kg/m²",
+"w": [
+"celá konstrukce má plošnou hmotnost pod 250 kg/m²",
+"vrstvy od vnitřního líce po izolaci mají pod 50 kg/m²",
+"nosná vrstva má objemovou hmotnost pod 500 kg/m³"
+],
+"x": "Lehká konstrukce: plošná hmotnost vrstev <b>od vnitřního líce k tepelné izolaci včetně je nižší než 100 kg/m²</b>. Rozhoduje to o přísnějším doporučeném U a o tepelné stabilitě.",
+"note": "",
+"img": "",
+"id": "T01-10"
+},
+{
+"L": "T01",
+"s": 35,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Co vyrovnává přirážka Δθ<sub>ai</sub> k návrhové vnitřní teplotě?",
+"ok": "rozdíl teploty vzduchu a průměrné teploty okolních ploch",
+"w": [
+"rozdíl mezi venkovní a vnitřní návrhovou teplotou",
+"rozdíl teploty vzduchu u podlahy a u stropu",
+"ochlazení konstrukcí při přerušovaném vytápění"
+],
+"x": "θ<sub>ai</sub> = θ<sub>i</sub> + Δθ<sub>ai</sub>. Přirážka vyrovnává <b>rozdíl mezi teplotou vnitřního vzduchu a průměrnou teplotou okolních ploch</b> – závisí na stáří budovy a způsobu vytápění.",
+"note": "",
+"img": "",
+"id": "T01-11"
+},
+{
+"L": "T01",
+"s": 35,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jakou přirážku Δθ<sub>ai</sub> má bytová budova postavená po roce 1995 vytápěná radiátory ústředního topení?",
+"ok": "0,6 °C",
+"w": [
+"2,0 °C",
+"1,0 °C",
+"0,3 °C"
+],
+"x": "Tabulka ČSN 73 0540-3: bytová a občanská po 1995 – radiátory <b>0,6</b>, sálavé vytápění 0,3, konvektory 0,9. Do roku 1975 radiátory 2,0. Nízkoenergetická budova 0.",
+"note": "",
+"img": "",
+"id": "T01-12"
+},
+{
+"L": "T01",
+"s": 37,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jakou přirážku ΔU<sub>tbm</sub> lze odhadem použít pro konstrukci s běžnými tepelnými mosty (dříve standardní řešení)?",
+"ok": "0,10 W/(m²·K)",
+"w": [
+"0,02 W/(m²·K)",
+"0,05 W/(m²·K)",
+"0,20 W/(m²·K)"
+],
+"x": "Odhad ΔU<sub>tbm</sub>: téměř bez mostů 0,02 – mírné 0,05 – <b>běžné 0,10</b> – výrazné (zanedbané řešení) 0,20 W/(m²·K).",
+"note": "",
+"img": "",
+"id": "T01-13"
+},
+{
+"L": "T01",
+"s": 38,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Kterou hodnotu součinitele tepelné vodivosti λ je nutné použít v tepelnětechnickém výpočtu?",
+"ok": "návrhovou (výpočtovou) hodnotu",
+"w": [
+"deklarovanou hodnotu výrobce",
+"charakteristickou hodnotu",
+"normovou hodnotu z měření"
+],
+"x": "Do výpočtů patří <b>návrhová hodnota</b> – zohledňuje zabudování v konstrukci a vlhkost. Výrobce udává deklarovanou λ<sub>D</sub> naměřenou v laboratoři, tu je třeba přepočítat.",
+"note": "",
+"img": "",
+"id": "T01-14"
+},
+{
+"L": "T01",
+"s": 38,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "O kolik se orientačně zvýší deklarovaná λ<sub>D</sub> minerální vlny při přepočtu na návrhovou hodnotu?",
+"ok": "asi o 10 %",
+"w": [
+"asi o 3–5 %",
+"asi o 25 %",
+"nezvyšuje se, platí stejná"
+],
+"x": "Orientačně: minerální vlna <b>+10 %</b>, EPS a XPS +3–5 %.",
+"note": "",
+"img": "",
+"id": "T01-15"
+},
+{
+"L": "T01",
+"s": 26,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Které vrstvy podlahy na zemině se započítávají do jejího tepelného odporu R?",
+"ok": "jen vrstvy nad hydroizolací",
+"w": [
+"všechny vrstvy včetně podkladního betonu",
+"jen nášlapná a roznášecí vrstva",
+"i vrstvy pod hydroizolací až k zemině"
+],
+"x": "Do R se počítají jen vrstvy <b>účinně chráněné před vlhkostí</b> – u podlahy na zemině vrstvy nad hydroizolací.",
+"note": "",
+"img": "",
+"id": "T01-16"
+},
+{
+"L": "T01",
+"s": 6,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Proč je splnění požadavků ČSN 73 0540-2 závazné, i když jsou české normy obecně nezávazné?",
+"ok": "závaznost jí dává vyhláška o požadavcích na výstavbu",
+"w": [
+"všechny ČSN jsou od roku 2000 opět závazné",
+"závaznost jí dává přímo evropská směrnice EPBD",
+"je závazná jen pro stavby placené z dotací"
+],
+"x": "Normy jsou od roku 2000 nezávazné; závaznými se stávají přes jiný předpis. U ČSN 73 0540-2 je to <b>prováděcí vyhláška ke stavebnímu zákonu</b> (dříve 268/2009 Sb., dnes 146/2024 Sb., § 22).",
+"note": "Přednáška uvádí 268/2009 Sb.; v otázce obecně, ve vysvětlení doplněna 146/2024 Sb.",
+"img": "",
+"id": "T01-17"
+},
+{
+"L": "T01",
+"s": 28,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jaký odpor při přestupu tepla R<sub>si</sub> se dosadí do výpočtu U konstrukce na obrázku?",
+"ok": "0,10 m²·K/W",
+"w": [
+"0,13 m²·K/W",
+"0,17 m²·K/W",
+"0,25 m²·K/W"
+],
+"x": "Tepelný tok míří <b>nahoru</b> (střecha, strop pod exteriérem) → R<sub>si</sub> = <b>0,10</b>. Vodorovný tok (stěna) 0,13, tok dolů (podlaha) 0,17.",
+"note": "",
+"img": "rsi_up",
+"id": "T01-18"
+},
+{
+"L": "T01",
+"s": 28,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jaký odpor při přestupu tepla R<sub>si</sub> se dosadí do výpočtu U konstrukce na obrázku?",
+"ok": "0,17 m²·K/W",
+"w": [
+"0,13 m²·K/W",
+"0,10 m²·K/W",
+"0,04 m²·K/W"
+],
+"x": "Tepelný tok míří <b>dolů</b> (podlaha nad nevytápěným prostorem) → R<sub>si</sub> = <b>0,17</b>. Teplý vzduch u podlahy neproudí, přestup je horší.",
+"note": "",
+"img": "rsi_down",
+"id": "T01-19"
+},
+{
+"L": "T02",
+"s": 3,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Na jaký rozměr okna se většinou vztahuje výrobcem deklarovaná hodnota U<sub>w</sub>?",
+"ok": "na zkušební okno asi 1,23 × 1,48 m",
+"w": [
+"na okno přesně 1,00 × 1,00 m",
+"na skutečný rozměr objednaného okna",
+"na okno 1,50 × 2,00 m bez příčlí"
+],
+"x": "Deklarované U<sub>w</sub> platí pro <b>referenční vzorek asi 1,23 × 1,48 m</b>. Pro skutečný rozměr a členění se U<sub>w</sub> přepočítá podle ČSN EN ISO 10077-1 (menší okno = větší podíl rámu = horší U<sub>w</sub>).",
+"note": "Přednáška uvádí 1,23 × 1,46 m; referenční rozměr podle ČSN EN 14351-1 je 1,23 × 1,48 m – sjednotit.",
+"img": "",
+"id": "T02-01"
+},
+{
+"L": "T02",
+"s": 3,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Co vyjadřuje lineární činitel prostupu tepla ψ<sub>g</sub> u okna?",
+"ok": "vliv okraje zasklení, distančního rámečku a rámu",
+"w": [
+"prostup tepla středem zasklení bez vlivu rámu",
+"prostup tepla připojovací spárou okna do zdi",
+"propustnost zasklení pro sluneční záření"
+],
+"x": "ψ<sub>g</sub> zachycuje <b>kombinovaný vliv zasklení, distančního rámečku a rámu</b> po obvodu zasklení (délka l<sub>g</sub>). Vliv osazení do zdi je ψ<sub>osaz</sub>.",
+"note": "",
+"img": "",
+"id": "T02-02"
+},
+{
+"L": "T02",
+"s": 6,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jaká je požadovaná hodnota ψ<sub>N</sub> pro styk vnější stěny s oknem (ostění, parapet, nadpraží)?",
+"ok": "0,10 W/(m·K)",
+"w": [
+"0,20 W/(m·K)",
+"0,30 W/(m·K)",
+"0,03 W/(m·K)"
+],
+"x": "Stěna–výplň otvoru: požadováno <b>0,10</b>, doporučeno 0,03, pasivní 0,01. Stěna–jiná konstrukce 0,20; střecha–střešní okno 0,30.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "T02-03"
+},
+{
+"L": "T02",
+"s": 6,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jaký je požadovaný bodový činitel prostupu tepla χ<sub>N</sub> pro průnik sloupu nebo konzoly vnější stěnou?",
+"ok": "0,40 W/K",
+"w": [
+"0,10 W/K",
+"0,02 W/K",
+"1,00 W/K"
+],
+"x": "Průnik tyčové konstrukce vnější stěnou nebo střechou: χ<sub>N</sub> = <b>0,40 W/K</b> (doporučeno 0,10, pasivní 0,02).",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "T02-04"
+},
+{
+"L": "T02",
+"s": 5,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Kdy je nutné hodnotit lineární a bodové činitele prostupu tepla (ψ, χ) ve stycích konstrukcí?",
+"ok": "když není zaručeno, že vliv vazeb je pod 5 % nejnižšího U",
+"w": [
+"vždy, ale jen u budov s plochou nad 1 000 m²",
+"jen u dřevostaveb a lehkých obvodových plášťů",
+"jen při žádosti o dotaci Nová zelená úsporám"
+],
+"x": "Pokud návrh a provedení <b>nezaručí, že vliv tepelných vazeb je menší než 5 %</b> nejnižšího U navazujících konstrukcí, musí se ψ a χ posoudit. Obvykle to splní souvislá izolace bez zeslabení.",
+"note": "",
+"img": "",
+"id": "T02-05"
+},
+{
+"L": "T02",
+"s": 11,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "S jakou kritickou vlhkostí na povrchu φ<sub>si,cr</sub> se posuzuje neprůsvitná konstrukce (vyloučení plísní)?",
+"ok": "80 %",
+"w": [
+"100 %",
+"60 %",
+"50 %"
+],
+"x": "Neprůsvitné konstrukce – kritérium <b>vyloučení plísní</b>: φ<sub>si,cr</sub> = 80 %. Výplně otvorů – vyloučení povrchové kondenzace: 100 %.",
+"note": "",
+"img": "",
+"id": "T02-06"
+},
+{
+"L": "T02",
+"s": 11,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jaké kritérium platí pro teplotní faktor vnitřního povrchu u oken a dveří?",
+"ok": "vyloučení povrchové kondenzace (φ<sub>si,cr</sub> = 100 %)",
+"w": [
+"vyloučení růstu plísní (φ<sub>si,cr</sub> = 80 %)",
+"vyloučení kondenzace uvnitř rámu okna",
+"omezení přehřívání místnosti v létě"
+],
+"x": "U výplní otvorů se hlídá <b>orosování</b> – φ<sub>si,cr</sub> = 100 %. Plíseň na skle a rámu nehrozí tolik jako na omítce.",
+"note": "",
+"img": "",
+"id": "T02-07"
+},
+{
+"L": "T02",
+"s": 19,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jakou povahu má od změny Z1 (2012) požadavek na teplotní faktor výplní otvorů?",
+"ok": "je pouze doporučený",
+"w": [
+"je závazný stejně jako u stěn",
+"byl úplně zrušen",
+"platí jen pro střešní okna"
+],
+"x": "Změna Z1 k ČSN 73 0540-2:2011 (2012) uvádí, že požadavky na f<sub>Rsi</sub> výplní otvorů jsou <b>doporučené</b>, nikoli závazné.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "T02-08"
+},
+{
+"L": "T02",
+"s": 16,
+"t": "tt_povrch",
+"typ": "číslo",
+"q": "S jakou návrhovou relativní vlhkostí vnitřního vzduchu se v obytné místnosti posuzuje f<sub>Rsi</sub>, když φ<sub>i</sub> = 50 % (s bezpečnostní přirážkou)?",
+"ok": 55,
+"u": "%",
+"rng": null,
+"x": "K φ<sub>i</sub> = 50 % se přičítá bezpečnostní přirážka 5 % → <b>55 %</b>. Stejně se počítá i roční bilance kondenzace.",
+"note": "",
+"img": "",
+"id": "T02-09"
+},
+{
+"L": "T02",
+"s": 10,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Proč se pro výpočet vnitřní povrchové teploty bere zvýšené R<sub>si</sub> = 0,25 m²·K/W?",
+"ok": "zachytí nejméně příznivé místo – kout, prostor za nábytkem",
+"w": [
+"v zimě je u povrchu vyšší rychlost proudění vzduchu",
+"započítá se tím sálání otopných těles na stěnu",
+"v zimě je vzduch v místnosti sušší než v létě"
+],
+"x": "Vyšší odpor = nižší povrchová teplota. Je to <b>bezpečná strana</b> pro kouty a místa za nábytkem, kde vzduch hůř proudí.",
+"note": "",
+"img": "",
+"id": "T02-10"
+},
+{
+"L": "T02",
+"s": 21,
+"t": "tt_povrch",
+"typ": "číslo",
+"q": "Spočítej vnitřní povrchovou teplotu stěny: θ<sub>ai</sub> = 20 °C, θ<sub>e</sub> = −20 °C, U = 0,5 W/(m²·K) (přepočtené pro R<sub>si</sub> = 0,25).",
+"ok": 15,
+"u": "°C",
+"rng": null,
+"x": "θ<sub>si</sub> = θ<sub>ai</sub> − R<sub>si</sub>·U·(θ<sub>ai</sub> − θ<sub>e</sub>) = 20 − 0,25·0,5·40 = 20 − 5 = <b>15 °C</b>.",
+"note": "",
+"img": "",
+"id": "T02-11"
+},
+{
+"L": "T02",
+"s": 17,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jaký je teplotní faktor f<sub>Rsi</sub>, když θ<sub>si</sub> = 14 °C, θ<sub>ai</sub> = 21 °C a θ<sub>e</sub> = −15 °C?",
+"ok": "0,81",
+"w": [
+"0,67",
+"0,39",
+"0,92"
+],
+"x": "f<sub>Rsi</sub> = (θ<sub>si</sub> − θ<sub>e</sub>) / (θ<sub>ai</sub> − θ<sub>e</sub>) = (14 + 15) / (21 + 15) = 29 / 36 = <b>0,81</b>.",
+"note": "",
+"img": "",
+"id": "T02-12"
+},
+{
+"L": "T02",
+"s": 11,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jak se od roku 2007 hodnotí nejnižší vnitřní povrchová teplota konstrukce?",
+"ok": "poměrně – teplotním faktorem f<sub>Rsi</sub>",
+"w": [
+"přímo ve °C při venkovní teplotě −15 °C",
+"součinitelem prostupu tepla U",
+"rozdílem teploty vzduchu a podlahy"
+],
+"x": "Povrchová teplota se hodnotí <b>v poměrném tvaru jako teplotní faktor f<sub>Rsi</sub></b> – nezávisí na konkrétních teplotách, takže se dá porovnávat.",
+"note": "",
+"img": "",
+"id": "T02-13"
+},
+{
+"L": "T02",
+"s": 22,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Ve které vrstvě stěny je podle průběhu teplot tepelná izolace?",
+"ok": "ve vrstvě 2 – vnější",
+"w": [
+"ve vrstvě 1 – vnitřní",
+"v obou vrstvách stejně",
+"z grafu to nelze určit"
+],
+"x": "Největší pokles teploty je ve vrstvě s <b>největším tepelným odporem</b> – tedy v izolaci. Tady prudce klesá ve vrstvě 2 → izolace je <b>vně</b> (správné řešení, zdivo zůstává teplé).",
+"note": "",
+"img": "profil_out",
+"id": "T02-14"
+},
+{
+"L": "T02",
+"s": 22,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Ve které vrstvě stěny je podle průběhu teplot tepelná izolace?",
+"ok": "ve vrstvě 1 – vnitřní",
+"w": [
+"ve vrstvě 2 – vnější",
+"v obou vrstvách stejně",
+"z grafu to nelze určit"
+],
+"x": "Teplota prudce klesá už ve <b>vrstvě 1</b> → izolace je <b>uvnitř</b>. Zdivo za ní je v zimě studené – hrozí kondenzace na rozhraní a tepelné mosty ve stycích.",
+"note": "",
+"img": "profil_in",
+"id": "T02-15"
+},
+{
+"L": "T02",
+"s": 3,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Co je na okně vyznačeno červeně (pro výpočet U<sub>w</sub>)?",
+"ok": "viditelný obvod zasklení l<sub>g</sub>",
+"w": [
+"plocha zasklení okna A<sub>g</sub>",
+"plocha rámu okna A<sub>f</sub>",
+"obvod osazení okna l<sub>osaz</sub>"
+],
+"x": "Červená čára je hranice skla a rámu – <b>viditelný obvod zasklení l<sub>g</sub></b>, po kterém působí ψ<sub>g</sub>.",
+"note": "",
+"img": "okno_lg",
+"id": "T02-16"
+},
+{
+"L": "T02",
+"s": 3,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Co je na okně vyznačeno červeně (pro výpočet U<sub>w</sub>)?",
+"ok": "plocha rámu A<sub>f</sub>",
+"w": [
+"plocha zasklení A<sub>g</sub>",
+"viditelný obvod zasklení l<sub>g</sub>",
+"plocha neprůsvitné výplně A<sub>p</sub>"
+],
+"x": "Červeně je celá rámová část – <b>plocha rámu A<sub>f</sub></b> (násobí se U<sub>f</sub>). Sklo uvnitř je A<sub>g</sub>.",
+"note": "",
+"img": "okno_af",
+"id": "T02-17"
+},
+{
+"L": "T03",
+"s": 8,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Z čeho se při přibližném výpočtu nehomogenní konstrukce určuje horní mez odporu R′<sub>T</sub>?",
+"ok": "z výseků rovnoběžných s tepelným tokem",
+"w": [
+"z vrstev kolmých na směr tepelného toku",
+"z nejhoršího výseku celé konstrukce",
+"z průměru odporů všech materiálů"
+],
+"x": "Horní mez R′<sub>T</sub> = výseky <b>rovnoběžné s tokem</b> (vážené plochou), dolní mez R″<sub>T</sub> = vrstvy kolmé na tok. Výsledek R<sub>T</sub> = (R′<sub>T</sub> + R″<sub>T</sub>)/2.",
+"note": "",
+"img": "",
+"id": "T03-01"
+},
+{
+"L": "T03",
+"s": 8,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jak se při přibližném výpočtu U nehomogenní konstrukce získá výsledný odpor R<sub>T</sub>?",
+"ok": "jako průměr horní a dolní meze",
+"w": [
+"jako vyšší z obou mezí odporu",
+"jako nižší z obou mezí odporu",
+"jako součin horní a dolní meze"
+],
+"x": "R<sub>T</sub> = (R′<sub>T</sub> + R″<sub>T</sub>) / 2. Pak U = 1/R<sub>T</sub>. Je nutné ověřit podmínku použitelnosti (odhad chyby).",
+"note": "",
+"img": "",
+"id": "T03-02"
+},
+{
+"L": "T03",
+"s": 7,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Pro které konstrukce je přibližný ruční výpočet U nevhodný?",
+"ok": "pro konstrukce s nerovinnými a nerovnoběžnými povrchy",
+"w": [
+"pro všechny konstrukce s více než třemi vrstvami",
+"pro všechny zděné konstrukce z tvárnic",
+"pro konstrukce s tepelnou izolací z EPS"
+],
+"x": "Přibližná metoda selhává u <b>příliš nerovinných a nerovnoběžných povrchů</b>. Tam je nutný výpočet v programu (AREA, ANSYS).",
+"note": "",
+"img": "",
+"id": "T03-03"
+},
+{
+"L": "T03",
+"s": 7,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Kterým programem lze přesně modelovat dvojrozměrné teplotní pole detailu?",
+"ok": "AREA",
+"w": [
+"TEPLO",
+"SIMULACE",
+"STABILITA"
+],
+"x": "TEPLO počítá jednorozměrně skladbu (U, kondenzace), <b>AREA</b> řeší 2D detaily (ψ, f<sub>Rsi</sub>), CUBE 3D trojrozměrné. SIMULACE a STABILITA řeší tepelnou stabilitu místností.",
+"note": "",
+"img": "",
+"id": "T03-04"
+},
+{
+"L": "T03",
+"s": 1,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Co je typické pro konstrukce nehomogenní v příčném i rovnoběžném směru?",
+"ok": "teplo se v nich šíří dvěma směry – dvojrozměrné pole",
+"w": [
+"teplo se v nich šíří jen kolmo k povrchu konstrukce",
+"tepelné mosty se v nich navzájem vyruší",
+"jejich U nelze ani přibližně ručně spočítat"
+],
+"x": "Nehomogenita v obou směrech vede k <b>dvojrozměrnému teplotnímu poli</b> – 1D výpočet U = 1/R<sub>T</sub> pak neplatí přesně.",
+"note": "",
+"img": "",
+"id": "T03-05"
+},
+{
+"L": "T04",
+"s": 1,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jak souvisí pórovitost materiálu s jeho součinitelem tepelné vodivosti λ?",
+"ok": "větší pórovitost → menší objemová hmotnost → menší λ",
+"w": [
+"větší pórovitost → větší objemová hmotnost → větší λ",
+"větší pórovitost → menší objemová hmotnost → větší λ",
+"pórovitost součinitel λ nijak neovlivňuje"
+],
+"x": "Vzduch v pórech vede teplo hůř než pevná kostra. Čím <b>pórovitější</b> materiál, tím je <b>lehčí a lépe izoluje</b> (menší λ).",
+"note": "",
+"img": "",
+"id": "T04-01"
+},
+{
+"L": "T04",
+"s": 1,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Proč se ve velkých pórech zhoršují izolační vlastnosti materiálu?",
+"ok": "uplatní se proudění a sálání, ne jen vedení",
+"w": [
+"vzduch ve velkých pórech kondenzuje",
+"velké póry mají vyšší tepelnou kapacitu",
+"vzduch ve velkých pórech má vyšší tlak"
+],
+"x": "V malých pórech se teplo šíří jen vedením. Ve větších už nabývá na významu <b>proudění a sálání</b>, takže λ roste.",
+"note": "",
+"img": "",
+"id": "T04-02"
+},
+{
+"L": "T04",
+"s": 2,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Jak vlhkost ovlivňuje součinitel tepelné vodivosti stavebního materiálu?",
+"ok": "s rostoucí vlhkostí λ roste – materiál hůř izoluje",
+"w": [
+"s rostoucí vlhkostí λ klesá – materiál lépe izoluje",
+"vlhkost mění jen tepelnou kapacitu, λ ne",
+"λ roste jen tehdy, když vlhkost zamrzne"
+],
+"x": "Voda vede teplo asi 25× lépe než vzduch. <b>S vlhkostí λ roste</b> a izolační schopnost klesá.",
+"note": "",
+"img": "",
+"id": "T04-03"
+},
+{
+"L": "T04",
+"s": 3,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Vzorek betonu měl vlhký hmotnost 121 g, po vysušení 114 g. Jaká je jeho hmotnostní vlhkost?",
+"ok": "6,1 %",
+"w": [
+"5,8 %",
+"7,0 %",
+"1,06 %"
+],
+"x": "Hmotnostní vlhkost se vztahuje k <b>suché</b> hmotnosti: (121 − 114) / 114 = 7/114 = <b>6,1 %</b>. Chyba: dělit vlhkou hmotností (5,8 %).",
+"note": "",
+"img": "",
+"id": "T04-04"
+},
+{
+"L": "T04",
+"s": 2,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Při jakém částečném tlaku vodní páry v interiéru je nutné vliv vlhkosti na λ výslovně počítat?",
+"ok": "p<sub>vi</sub> ≥ 1 491 Pa",
+"w": [
+"p<sub>vi</sub> ≥ 611 Pa",
+"p<sub>vi</sub> ≥ 2 337 Pa",
+"p<sub>vi</sub> ≥ 1 000 Pa"
+],
+"x": "Při kondenzaci v konstrukci nebo při <b>p<sub>vi</sub> ≥ 1 491 Pa</b> (vlhké provozy) se λ určí výpočtem podle ČSN 73 0540-3.",
+"note": "",
+"img": "",
+"id": "T04-05"
+},
+{
+"L": "T05",
+"s": 4,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "V koutu se stýkají dvě obvodové konstrukce s různým U. Které U se použije pro přibližný výpočet teploty v koutu?",
+"ok": "vyšší z obou hodnot",
+"w": [
+"nižší z obou hodnot",
+"aritmetický průměr obou hodnot",
+"součet obou hodnot"
+],
+"x": "Postupuje se na stranu bezpečnosti – použije se <b>vyšší U</b> (horší konstrukce).",
+"note": "",
+"img": "",
+"id": "T05-01"
+},
+{
+"L": "T05",
+"s": 6,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Jaký odpor při přestupu tepla R<sub>si</sub> se uvažuje při výpočtu teploty v koutu?",
+"ok": "0,25 m²·K/W pro svislý i vodorovný kout",
+"w": [
+"0,13 pro svislý a 0,25 pro vodorovný kout",
+"0,35 m²·K/W pro oba typy koutů",
+"0,10 pro vodorovný a 0,17 pro svislý kout"
+],
+"x": "R<sub>sik</sub> = <b>0,25 m²·K/W</b> pro vodorovný i svislý kout.",
+"note": "",
+"img": "",
+"id": "T05-02"
+},
+{
+"L": "T05",
+"s": 10,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Co je izoterma?",
+"ok": "čára spojující místa se stejnou teplotou",
+"w": [
+"čára spojující místa se stejnou hustotou toku",
+"čára hranice mezi dvěma různými materiály",
+"čára spojující místa se stejným tlakem páry"
+],
+"x": "Izoterma spojuje místa o <b>stejné teplotě</b>. Kde se izotermy zahušťují a ohýbají, je tepelný most.",
+"note": "",
+"img": "",
+"id": "T05-03"
+},
+{
+"L": "T05",
+"s": 20,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Čím je charakterizován tepelný most?",
+"ok": "zvýšenou hustotou tepelného toku",
+"w": [
+"sníženou hustotou tepelného toku",
+"zvýšenou relativní vlhkostí vzduchu",
+"vyšší povrchovou teplotou v zimě"
+],
+"x": "Tepelný most = místo se <b>zvýšenou hustotou tepelného toku</b>. Důsledek: nižší vnitřní povrchová teplota → riziko plísní.",
+"note": "",
+"img": "",
+"id": "T05-04"
+},
+{
+"L": "T05",
+"s": 22,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Proč nelze teplotu v místě tepelného mostu spočtenou z 1D vztahu použít k ověření f<sub>Rsi</sub>?",
+"ok": "tepelné mosty vyvolávají 2D a 3D tepelné toky",
+"w": [
+"vztah neplatí pro záporné venkovní teploty",
+"v místě mostu je jiný odpor R<sub>se</sub>",
+"1D vztah úplně zanedbává tepelnou kapacitu"
+],
+"x": "Most způsobuje <b>dvoj- nebo trojrozměrné toky</b>. Pro ověření f<sub>Rsi</sub> je nutný program (AREA, CUBE 3D, ANSYS).",
+"note": "",
+"img": "",
+"id": "T05-05"
+},
+{
+"L": "T05",
+"s": 23,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Co vyjadřuje součinitel tvaru η ve vztahu pro teplotu v místě tepelného mostu?",
+"ok": "závislost na poměru šířky a tloušťky mostu",
+"w": [
+"poměr λ mostu a λ okolní konstrukce",
+"tvar a velikost celé místnosti",
+"podíl plochy oken v obvodové stěně"
+],
+"x": "η závisí na <b>poměru šířky a tloušťky</b> tepelného mostu a platí vždy jen pro určitý typ mostu.",
+"note": "",
+"img": "",
+"id": "T05-06"
+},
+{
+"L": "T05",
+"s": 26,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Proč je u šikmé střechy výhodné dát část tepelné izolace i pod krokve, ne jen mezi ně?",
+"ok": "krokve už netvoří tepelné mosty",
+"w": [
+"zlepší se požární odolnost krokví",
+"sníží se zatížení střechy sněhem",
+"krokve nemusí být impregnované"
+],
+"x": "Dřevo mezi izolací je tepelný most. Souvislá vrstva <b>pod krokvemi</b> ho přeruší a zvýší vnitřní povrchovou teplotu.",
+"note": "",
+"img": "",
+"id": "T05-07"
+},
+{
+"L": "T05",
+"s": 21,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "O jaký typ tepelného mostu jde ve vyznačeném místě?",
+"ok": "materiálový – ocel proniká izolací",
+"w": [
+"geometrický – roh dvou stěn",
+"změnou tloušťky izolace",
+"konvekční – proudění v mezeře"
+],
+"x": "Ocelová konzola s vysokou λ prochází izolací – <b>materiálový tepelný most</b>. Řeší se nosníky s přerušeným mostem.",
+"note": "",
+"img": "tm_mat",
+"id": "T05-08"
+},
+{
+"L": "T05",
+"s": 21,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "O jaký typ tepelného mostu jde ve vyznačeném místě?",
+"ok": "geometrický – vazba dvou konstrukcí",
+"w": [
+"materiálový – vodivější materiál",
+"změnou tloušťky izolace",
+"konvekční – proudění v mezeře"
+],
+"x": "Vnější plocha rohu je větší než vnitřní, teplo uniká víc – <b>geometrický tepelný most</b> ve vnitřním koutě.",
+"note": "",
+"img": "tm_geo",
+"id": "T05-09"
+},
+{
+"L": "T05",
+"s": 21,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "O jaký typ tepelného mostu jde ve vyznačeném místě?",
+"ok": "změnou (zeslabením) tloušťky izolace",
+"w": [
+"geometrický – roh dvou stěn",
+"materiálový – ocel proniká izolací",
+"konvekční – proudění v mezeře"
+],
+"x": "Na ostění je jen tenká vrstva izolace – tepelný most <b>změnou tloušťky vrstvy</b>. Proto se izolace přetahuje přes rám okna.",
+"note": "",
+"img": "tm_tl",
+"id": "T05-10"
+},
+{
+"L": "T05",
+"s": 5,
+"t": "tt_povrch",
+"typ": "výběr",
+"q": "Ve kterém bodě je v zimě nejnižší vnitřní povrchová teplota?",
+"ok": "v bodě A – ve vnitřním koutě",
+"w": [
+"v bodě B – uprostřed vnitřní plochy stěny",
+"v bodě C – na vnějším rohu",
+"ve všech bodech je teplota stejná"
+],
+"x": "Ve <b>vnitřním koutě</b> se k malé ploše vnitřního povrchu váže velká ochlazovaná vnější plocha – je tam nejnižší teplota a riziko plísní. Bod C je na vnějším povrchu.",
+"note": "",
+"img": "kout",
+"id": "T05-11"
+},
+{
+"L": "T06",
+"s": 7,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Který druh vlhkosti je z hlediska tepelné techniky nejdůležitější?",
+"ok": "zkondenzovaná vlhkost",
+"w": [
+"technologická (zabudovaná) vlhkost",
+"srážková vlhkost",
+"zemní vlhkost"
+],
+"x": "<b>Zkondenzovaná vodní pára</b> – na vnitřním povrchu nebo uvnitř konstrukce – je pro tepelnou techniku nejdůležitější.",
+"note": "",
+"img": "",
+"id": "T06-01"
+},
+{
+"L": "T06",
+"s": 6,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co je sorpční vlhkost?",
+"ok": "vlhkost přijatá z ovzduší díky hygroskopičnosti",
+"w": [
+"vlhkost vnesená mokrými procesy při stavbě",
+"vlhkost vzlínající do zdiva ze zeminy",
+"vlhkost z praní a vaření v provozu"
+],
+"x": "Sorpční vlhkost materiál přijímá <b>z okolního vzduchu</b> díky hygroskopickým vlastnostem. Vliv roste, čím víc a častěji kolísá relativní vlhkost.",
+"note": "",
+"img": "",
+"id": "T06-02"
+},
+{
+"L": "T06",
+"s": 3,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co se doporučuje proti technologické (zabudované) vlhkosti?",
+"ok": "nechat stavbu vyschnout nebo omezit mokré procesy",
+"w": [
+"provést kvalitní hydroizolaci celé spodní stavby",
+"obložit vnitřní povrch vodotěsným obkladem",
+"vložit parozábranu na vnější stranu zdiva"
+],
+"x": "Technologickou vlhkost do stavby vnášejí <b>mokré procesy</b> (zdění, omítky, potěry). Pomůže čas na vyschnutí nebo suchá výstavba.",
+"note": "",
+"img": "",
+"id": "T06-03"
+},
+{
+"L": "T06",
+"s": 8,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co říká Daltonův zákon pro vlhký vzduch?",
+"ok": "celkový tlak je součtem částečných tlaků vzduchu a páry",
+"w": [
+"celkový tlak je rozdílem tlaku vzduchu a páry",
+"tlak vodní páry je na teplotě nezávislý",
+"relativní vlhkost roste s nadmořskou výškou"
+],
+"x": "p<sub>a</sub> = p<sub>s</sub> + p<sub>v</sub> – celkový tlak = <b>součet částečných tlaků</b> suchého vzduchu a vodní páry.",
+"note": "",
+"img": "",
+"id": "T06-04"
+},
+{
+"L": "T06",
+"s": 9,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Jak se mění částečný tlak nasycené vodní páry p<sub>v,sat</sub> s teplotou?",
+"ok": "s rostoucí teplotou roste",
+"w": [
+"s rostoucí teplotou klesá",
+"na teplotě nezávisí",
+"roste, ale jen nad 0 °C"
+],
+"x": "Teplejší vzduch pojme víc páry – <b>p<sub>v,sat</sub> s teplotou roste</b> (při 20 °C asi 2 337 Pa, při 0 °C 611 Pa).",
+"note": "",
+"img": "",
+"id": "T06-05"
+},
+{
+"L": "T06",
+"s": 10,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co je teplota rosného bodu?",
+"ok": "teplota, při které je vzduch právě nasycen párou",
+"w": [
+"teplota, při které voda za normálního tlaku vře",
+"teplota, při které φ klesne na nulu",
+"nejnižší vnitřní povrchová teplota v koutu"
+],
+"x": "Při ochlazení na <b>teplotu rosného bodu</b> platí p<sub>v</sub> = p<sub>v,sat</sub>, φ = 100 % a pára začíná kondenzovat.",
+"note": "",
+"img": "",
+"id": "T06-06"
+},
+{
+"L": "T06",
+"s": 10,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Jak se počítá relativní vlhkost vzduchu φ?",
+"ok": "φ = p<sub>v</sub> / p<sub>v,sat</sub>",
+"w": [
+"φ = p<sub>v,sat</sub> / p<sub>v</sub>",
+"φ = p<sub>v</sub> − p<sub>v,sat</sub>",
+"φ = p<sub>v</sub> · p<sub>v,sat</sub>"
+],
+"x": "Relativní vlhkost = <b>částečný tlak páry / částečný tlak nasycené páry</b> (× 100 %).",
+"note": "",
+"img": "",
+"id": "T06-07"
+},
+{
+"L": "T07",
+"s": 2,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Kterým směrem difunduje vodní pára obvodovou konstrukcí v zimě?",
+"ok": "ven – z vyššího částečného tlaku k nižšímu",
+"w": [
+"dovnitř – směrem k teplejšímu prostředí",
+"dovnitř – z vyššího tlaku k nižšímu",
+"v zimě difúze konstrukcí neprobíhá"
+],
+"x": "Pára se pohybuje <b>z místa vyššího částečného tlaku k nižšímu</b>. V zimě je vyšší tlak páry uvnitř → difúze <b>ven</b>.",
+"note": "",
+"img": "",
+"id": "T07-01"
+},
+{
+"L": "T07",
+"s": 2,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Proč vodní pára difunduje i tepelnými izolacemi?",
+"ok": "mají póry větší než volná dráha molekul páry",
+"w": [
+"obsahují rozpustné soli, které páru přitahují",
+"pára se jimi šíří jen kapilárním vzlínáním",
+"mají vyšší teplotu než okolní vrstvy stěny"
+],
+"x": "Střední volná dráha molekul páry je 2,78·10⁻¹⁰ m, <b>póry izolací jsou řádově větší</b> – pára jimi difunduje.",
+"note": "",
+"img": "",
+"id": "T07-02"
+},
+{
+"L": "T07",
+"s": 3,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co vyjadřuje faktor difúzního odporu μ?",
+"ok": "kolikrát větší difúzní odpor má materiál než vzduch",
+"w": [
+"kolik vody materiál pojme, než se nasytí",
+"jak rychle materiál po namočení zase vyschne",
+"jaký podíl z objemu materiálu tvoří jeho póry"
+],
+"x": "μ = poměr difúzního odporu materiálu a <b>stejně tlusté vrstvy vzduchu</b> (vzduch μ = 1, minerální vlna asi 1, EPS 30–70, fólie desítky tisíc).",
+"note": "",
+"img": "",
+"id": "T07-03"
+},
+{
+"L": "T07",
+"s": 3,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co udává ekvivalentní difúzní tloušťka s<sub>d</sub>?",
+"ok": "tloušťku vzduchu se stejným difúzním odporem jako vrstva",
+"w": [
+"tloušťku vrstvy, ve které v zimě kondenzuje pára",
+"tloušťku izolace potřebnou k vyloučení kondenzace",
+"tloušťku vrstvy vody, která za rok zkondenzuje"
+],
+"x": "s<sub>d</sub> = μ · d – jak tlustá by musela být <b>vrstva vzduchu</b>, aby kladla páře stejný odpor.",
+"note": "",
+"img": "",
+"id": "T07-04"
+},
+{
+"L": "T07",
+"s": 3,
+"t": "tt_vlhkost",
+"typ": "číslo",
+"q": "Parozábrana má μ = 100 000 a tloušťku 0,2 mm. Jaká je její ekvivalentní difúzní tloušťka s<sub>d</sub>?",
+"ok": 20,
+"u": "m",
+"rng": null,
+"x": "s<sub>d</sub> = μ · d = 100 000 · 0,0002 m = <b>20 m</b>.",
+"note": "",
+"img": "",
+"id": "T07-05"
+},
+{
+"L": "T07",
+"s": 7,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Kdy dochází ke kondenzaci vodní páry uvnitř konstrukce?",
+"ok": "když p<sub>x</sub> ≥ p<sub>v,sat</sub>",
+"w": [
+"když p<sub>x</sub> < p<sub>v,sat</sub>",
+"když p<sub>vi</sub> > p<sub>ve</sub>",
+"když teplota klesne pod 0 °C"
+],
+"x": "Kondenzace nastane, kde <b>částečný tlak páry dosáhne tlaku nasycené páry</b> (p<sub>x</sub> ≥ p<sub>v,sat</sub>).",
+"note": "",
+"img": "",
+"id": "T07-06"
+},
+{
+"L": "T07",
+"s": 8,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Jak se graficky určí oblast kondenzace v konstrukci?",
+"ok": "tečnami z bodů p<sub>vi</sub> a p<sub>ve</sub> ke křivce p<sub>v,sat</sub>",
+"w": [
+"průsečíky přímky p<sub>vi</sub>–p<sub>ve</sub> s osou x",
+"kolmicemi vedenými z rozhraní vrstev",
+"rovnoběžkami s průběhem teplot"
+],
+"x": "Z bodů p<sub>vi</sub> a p<sub>ve</sub> se vedou <b>tečny ke křivce p<sub>v,sat</sub></b>. Body dotyku A a B vymezují oblast kondenzace; A = B je kondenzační rovina.",
+"note": "",
+"img": "",
+"id": "T07-07"
+},
+{
+"L": "T07",
+"s": 8,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Kde se kondenzační rovina nachází nejčastěji?",
+"ok": "na rozhraní vrstev materiálů",
+"w": [
+"uprostřed vrstvy tepelné izolace",
+"na vnitřním povrchu konstrukce",
+"přímo v hydroizolaci"
+],
+"x": "Splynou-li body A a B, jde o kondenzační rovinu – většinou <b>na rozhraní vrstev</b> (např. izolace / vnější omítka).",
+"note": "",
+"img": "",
+"id": "T07-08"
+},
+{
+"L": "T07",
+"s": 8,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co ukazuje graf průběhu tlaků vodní páry v konstrukci?",
+"ok": "nedochází ke kondenzaci",
+"w": [
+"kondenzační rovina",
+"kondenzační oblast",
+"povrchová kondenzace na vnitřní straně"
+],
+"x": "Čára p<sub>v</sub> leží v celé konstrukci <b>pod</b> křivkou p<sub>v,sat</sub> a nikde se jí nedotkne – <b>ke kondenzaci nedochází</b>.",
+"note": "",
+"img": "kond_none",
+"id": "T07-09"
+},
+{
+"L": "T07",
+"s": 8,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co ukazuje graf průběhu tlaků vodní páry v konstrukci?",
+"ok": "kondenzační rovina",
+"w": [
+"nedochází ke kondenzaci",
+"kondenzační oblast",
+"povrchová kondenzace na vnitřní straně"
+],
+"x": "Tečny z p<sub>vi</sub> a p<sub>ve</sub> se dotýkají křivky p<sub>v,sat</sub> v <b>jediném bodě</b> (A = B) – je to <b>kondenzační rovina</b>.",
+"note": "",
+"img": "kond_plane",
+"id": "T07-10"
+},
+{
+"L": "T07",
+"s": 8,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co ukazuje graf průběhu tlaků vodní páry v konstrukci?",
+"ok": "kondenzační oblast",
+"w": [
+"nedochází ke kondenzaci",
+"kondenzační rovina",
+"povrchová kondenzace na vnitřní straně"
+],
+"x": "Tečny se dotýkají křivky ve <b>dvou různých bodech A a B</b>; úsek mezi nimi (modře) je <b>kondenzační oblast</b>.",
+"note": "",
+"img": "kond_area",
+"id": "T07-11"
+},
+{
+"L": "T08",
+"s": 2,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Kam se umisťuje parotěsná vrstva (přídavný difúzní odpor) proti kondenzaci uvnitř konstrukce?",
+"ok": "na vnitřní (teplou) stranu konstrukce",
+"w": [
+"na vnější (studenou) stranu konstrukce",
+"doprostřed vrstvy tepelné izolace",
+"kamkoli, na poloze nezáleží"
+],
+"x": "Parotěsná vrstva musí být <b>na teplé straně</b>, aby páru zastavila dřív, než se ochladí. Na studené straně by kondenzaci naopak zhoršila.",
+"note": "",
+"img": "",
+"id": "T08-01"
+},
+{
+"L": "T08",
+"s": 5,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Jaké je nejvyšší dovolené roční množství zkondenzované páry M<sub>c,a,N</sub> u jednoplášťové střechy nebo stěny s ETICS?",
+"ok": "0,10 kg/(m²·a)",
+"w": [
+"0,50 kg/(m²·a)",
+"1,00 kg/(m²·a)",
+"0,05 kg/(m²·a)"
+],
+"x": "Jednoplášťové střechy, konstrukce s difúzně těsnou vnější vrstvou (ETICS) a se zabudovaným dřevem: nižší z <b>0,10 kg/(m²·a)</b> nebo 3 % (6 %) plošné hmotnosti. Ostatní: 0,50 kg/(m²·a) nebo 5 % (10 %).",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "T08-02"
+},
+{
+"L": "T08",
+"s": 4,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Jaké podmínky musí splnit konstrukce, ve které kondenzaci připouštíme?",
+"ok": "M<sub>c,a</sub> < M<sub>ev,a</sub> a zároveň M<sub>c,a</sub> ≤ M<sub>c,a,N</sub>",
+"w": [
+"M<sub>c,a</sub> > M<sub>ev,a</sub> a zároveň M<sub>c,a</sub> ≤ M<sub>c,a,N</sub>",
+"jen M<sub>c,a</sub> ≤ 0,5 kg/(m²·a), bilance nehraje roli",
+"M<sub>ev,a</sub> = 0 a zároveň M<sub>c,a</sub> ≤ M<sub>c,a,N</sub>"
+],
+"x": "Pára nesmí ohrozit funkci, za rok se musí <b>všechna vypařit</b> (M<sub>c,a</sub> < M<sub>ev,a</sub>) a množství nesmí překročit limit M<sub>c,a,N</sub>.",
+"note": "",
+"img": "",
+"id": "T08-03"
+},
+{
+"L": "T08",
+"s": 4,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Kdy musí v konstrukci platit M<sub>c,a</sub> = 0 (žádná kondenzace)?",
+"ok": "když by zkondenzovaná pára ohrozila funkci konstrukce",
+"w": [
+"vždy u všech obvodových stěn a střech budov",
+"jen u šikmých střech se sklonem nad 45°",
+"jen v místnostech s vnitřní vlhkostí nad 60 %"
+],
+"x": "Pokud by kondenzát ohrozil <b>požadovanou funkci</b> (statiku, izolační schopnost, životnost), kondenzace nesmí nastat vůbec.",
+"note": "",
+"img": "",
+"id": "T08-04"
+},
+{
+"L": "T08",
+"s": 7,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "U kterých konstrukcí lze roční bilanci kondenzace počítat s vlivem slunce?",
+"ok": "u nezastíněných po celou životnost a bez větrané vrstvy",
+"w": [
+"u všech konstrukcí orientovaných na jih, JV a JZ",
+"jen u zelených střech s vrstvou vegetace",
+"jen u konstrukcí s větranou vzduchovou mezerou"
+],
+"x": "Vliv slunce lze započítat jen u konstrukcí <b>trvale nezastíněných</b> a <b>bez větrané vzduchové vrstvy</b>.",
+"note": "",
+"img": "",
+"id": "T08-05"
+},
+{
+"L": "T08",
+"s": 13,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co znamená záporná hodnota M<sub>a</sub> při výpočtu roční bilance?",
+"ok": "vypařování vodní páry z konstrukce",
+"w": [
+"kondenzaci vodní páry v konstrukci",
+"chybu ve výpočtu difúzních odporů",
+"nulový tok páry konstrukcí"
+],
+"x": "Kladné M<sub>a</sub> = kondenzace, <b>záporné M<sub>a</sub> = vypařování</b>.",
+"note": "",
+"img": "",
+"id": "T08-06"
+},
+{
+"L": "T08",
+"s": 26,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Co se v příkladu z přednášky stalo po záměně akrylátové omítky ETICS za silikonovou?",
+"ok": "snížil se difúzní odpor vnější vrstvy (μ 107 → 50)",
+"w": [
+"zvýšil se difúzní odpor vnější vrstvy (μ 50 → 107)",
+"zlepšil se součinitel prostupu tepla U stěny",
+"zvýšila se odolnost fasády proti nárazům"
+],
+"x": "Silikonová omítka má <b>nižší μ</b> (asi 50) než akrylátová (asi 107) – pára snáz odchází ven a klesá riziko kondenzace pod omítkou.",
+"note": "",
+"img": "",
+"id": "T08-07"
+},
+{
+"L": "T08",
+"s": 24,
+"t": "tt_vlhkost",
+"typ": "výběr",
+"q": "Jaké je pořadí vrstev kontaktního zateplovacího systému ETICS od nosné konstrukce?",
+"ok": "lepicí hmota – izolant – výztužná vrstva – omítka",
+"w": [
+"izolant – lepicí hmota – omítka – výztužná vrstva",
+"lepicí hmota – výztužná vrstva – izolant – omítka",
+"výztužná vrstva – lepicí hmota – izolant – omítka"
+],
+"x": "Lepicí hmota (+ hmoždinky) → <b>tepelná izolace</b> → <b>výztužná vrstva</b> (stěrka se sklotextilní síťovinou) → povrchová omítka.",
+"note": "",
+"img": "",
+"id": "T08-08"
+},
+{
+"L": "T09",
+"s": 3,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Co vyjadřuje součinitel teplotní vodivosti a?",
+"ok": "jak rychle se v materiálu vyrovnávají teploty",
+"w": [
+"kolik tepla projde 1 m² konstrukce za 1 s",
+"jak rychle materiál odebírá teplo chodidlu",
+"jaký odpor klade materiál prostupu tepla"
+],
+"x": "a [m²/s] vyjadřuje <b>rychlost vyrovnávání teplot</b> při neustáleném vedení – při vyšším a se celé těleso rychleji ohřeje i ochladí.",
+"note": "",
+"img": "",
+"id": "T09-01"
+},
+{
+"L": "T09",
+"s": 3,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Jak je definován součinitel teplotní vodivosti a?",
+"ok": "a = λ / (ρ · c)",
+"w": [
+"a = √(λ · ρ · c)",
+"a = λ · ρ · c",
+"a = (ρ · c) / λ"
+],
+"x": "a = <b>λ / (ρ·c)</b>. Pozor na záměnu s tepelnou jímavostí B = √(λ·ρ·c).",
+"note": "",
+"img": "",
+"id": "T09-02"
+},
+{
+"L": "T09",
+"s": 12,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Jak je definována tepelná jímavost B?",
+"ok": "B = √(λ · ρ · c)",
+"w": [
+"B = λ / (ρ · c)",
+"B = λ · ρ / c",
+"B = (ρ · c) / λ"
+],
+"x": "Tepelná jímavost <b>B = √(λ·ρ·c)</b> vyjadřuje kontaktní ochlazovací účinek – čím menší, tím „teplejší“ podlaha na dotek.",
+"note": "",
+"img": "",
+"id": "T09-03"
+},
+{
+"L": "T09",
+"s": 3,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Na čem je založena Schmidtova metoda řešení neustáleného vedení tepla?",
+"ok": "plynulý děj se nahradí skoky v čase i v prostoru",
+"w": [
+"periodické kolísání se nahradí průměrem za rok",
+"teploty se změří termokamerou na povrchu",
+"konstrukce se rozdělí na prvky ve 3D modelu"
+],
+"x": "Schmidtova metoda nahrazuje <b>plynulý děj dějem ve skocích – časově i prostorově</b>. Je to ruční alternativa k simulacím.",
+"note": "",
+"img": "",
+"id": "T09-04"
+},
+{
+"L": "T09",
+"s": 3,
+"t": "tt_nestac",
+"typ": "číslo",
+"q": "S jakou periodou kolísání teploty venkovního vzduchu se v tepelné technice počítá při neustáleném stavu?",
+"ok": 24,
+"u": "h",
+"rng": null,
+"x": "Uvažuje se periodické (harmonické) kolísání s periodou <b>24 hodin</b> (den a noc).",
+"note": "",
+"img": "",
+"id": "T09-05"
+},
+{
+"L": "T09",
+"s": 4,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Co se děje s teplotním kmitem při průchodu konstrukcí?",
+"ok": "amplituda se zmenšuje a maximum se zpožďuje",
+"w": [
+"amplituda roste a maximum se zpožďuje",
+"amplituda se zmenšuje a maximum nastává dřív",
+"amplituda i čas maxima zůstávají stejné"
+],
+"x": "Konstrukce kmit <b>tlumí</b> (menší amplituda – teplotní útlum ν) a <b>zpožďuje</b> (fázové posunutí ψ).",
+"note": "",
+"img": "",
+"id": "T09-06"
+},
+{
+"L": "T09",
+"s": 6,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Co vyjadřuje vyznačený časový rozdíl mezi maximy obou křivek?",
+"ok": "fázové posunutí teplotního kmitu ψ",
+"w": [
+"teplotní útlum konstrukce ν",
+"dobu chladnutí místnosti",
+"pokles dotykové teploty Δθ<sub>10</sub>"
+],
+"x": "Časový rozdíl mezi maximem teploty venkovního vzduchu a maximem na vnitřním povrchu je <b>fázové posunutí ψ</b> (v hodinách).",
+"note": "",
+"img": "utlum_psi",
+"id": "T09-07"
+},
+{
+"L": "T09",
+"s": 5,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Jak se nazývá poměr amplitud A<sub>e</sub> / A<sub>si</sub> vyznačený v grafu?",
+"ok": "teplotní útlum konstrukce ν",
+"w": [
+"fázové posunutí teplotního kmitu ψ",
+"teplotní faktor vnitřního povrchu",
+"tepelná jímavost konstrukce B"
+],
+"x": "<b>Teplotní útlum ν</b> udává, kolikrát je amplituda na vnitřním povrchu menší než amplituda venkovního vzduchu.",
+"note": "",
+"img": "utlum_nu",
+"id": "T09-08"
+},
+{
+"L": "T09",
+"s": 10,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Která křivka v grafu patří teplé podlaze?",
+"ok": "křivka A – teplota chodidla zase stoupá",
+"w": [
+"křivka B – teplota klesá stále pomaleji",
+"obě – rozhoduje hodnota po 1 minutě",
+"žádná – teplá podlaha pokles nemá"
+],
+"x": "U <b>teplé podlahy</b> teplota chodidla po prvním poklesu <b>zase roste</b>. U studené (B – např. beton, PVC) klesá i v dalších minutách.",
+"note": "",
+"img": "podlahy",
+"id": "T09-09"
+},
+{
+"L": "T09",
+"s": 11,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Která podlaha z grafu v přednášce byla na dotek nejstudenější?",
+"ok": "betonová podlaha",
+"w": [
+"korkové parkety",
+"dřevěná podlaha",
+"podlaha z PVC"
+],
+"x": "Pořadí od nejteplejší: korek – dřevo – PVC – <b>beton</b>. Beton má velkou tepelnou jímavost.",
+"note": "",
+"img": "",
+"id": "T09-10"
+},
+{
+"L": "T09",
+"s": 10,
+"t": "tt_nestac",
+"typ": "číslo",
+"q": "S jakou počáteční povrchovou teplotou chodidla se počítá pokles dotykové teploty podlahy?",
+"ok": 33,
+"u": "°C",
+"rng": null,
+"x": "Počítá se s chodidlem <b>33 °C</b>, podlahou 17 °C a dobou dotyku 10 minut (proto Δθ<sub>10</sub>).",
+"note": "",
+"img": "",
+"id": "T09-11"
+},
+{
+"L": "T09",
+"s": 13,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Do jaké hodnoty Δθ<sub>10</sub> (včetně) patří podlaha do kategorie II – teplá?",
+"ok": "5,5 °C",
+"w": [
+"3,8 °C",
+"6,9 °C",
+"4,5 °C"
+],
+"x": "Kategorie: I velmi teplé do 3,8 – <b>II teplé do 5,5</b> – III méně teplé do 6,9 – IV studené nad 6,9 °C.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "T09-12"
+},
+{
+"L": "T09",
+"s": 13,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "U kterých podlah se pokles dotykové teploty neověřuje?",
+"ok": "s trvalou nášlapnou vrstvou z textilní podlahoviny",
+"w": [
+"s keramickou dlažbou v předsíních a chodbách",
+"s PVC v koupelnách, kuchyních a na WC",
+"s dřevěnými parketami v obytných pokojích"
+],
+"x": "Neověřuje se u podlah s <b>trvalou textilní nášlapnou vrstvou</b> a u podlah s povrchovou teplotou trvale nad 26 °C.",
+"note": "",
+"img": "",
+"id": "T09-13"
+},
+{
+"L": "T09",
+"s": 13,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Pro jakou povrchovou teplotu se Δθ<sub>10</sub> ověřuje u podlahy s podlahovým vytápěním?",
+"ok": "pro teplotu podlahy bez vlivu vytápění",
+"w": [
+"pro teplotu 26 °C při běžném provozu",
+"pro teplotu při plném výkonu vytápění",
+"u podlahového vytápění se neověřuje"
+],
+"x": "Ověřuje se pro vnitřní povrchovou teplotu <b>stanovenou bez vlivu vytápění</b> (vytápění nemusí běžet pořád).",
+"note": "",
+"img": "",
+"id": "T09-14"
+},
+{
+"L": "T09",
+"s": 15,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Od které vrstvy podlahy začíná výpočet tepelné jímavosti?",
+"ok": "od nosné vrstvy stropu (nad hydroizolací)",
+"w": [
+"od nášlapné vrstvy směrem dolů",
+"od tepelné izolace směrem nahoru",
+"od zeminy pod podkladním betonem"
+],
+"x": "Číslování a výpočet jdou <b>odspodu</b> – od nosné vrstvy stropu (nebo vrstvy nad hydroizolací) až k nášlapné vrstvě: B = B<sub>1</sub>.",
+"note": "",
+"img": "",
+"id": "T09-15"
+},
+{
+"L": "T10",
+"s": 5,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Která místnost je kritická z hlediska tepelné stability v letním období?",
+"ok": "s největší plochou osluněných oken na J, JV, JZ, Z a V",
+"w": [
+"s největším průměrným U ohraničujících konstrukcí",
+"s největší podlahovou plochou v celé budově",
+"nejvýše položená místnost bez oken na jih"
+],
+"x": "Pro léto rozhodují <b>sluneční zisky okny</b>: kritická je místnost s největší plochou přímo osluněných průsvitných konstrukcí.",
+"note": "",
+"img": "",
+"id": "T10-01"
+},
+{
+"L": "T10",
+"s": 19,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Která místnost je kritická z hlediska tepelné stability v zimním období?",
+"ok": "s největším průměrným U ohraničujících konstrukcí",
+"w": [
+"s největší plochou osluněných oken na J a Z",
+"s největší podlahovou plochou v celé budově",
+"místnost s nejmenším počtem oken"
+],
+"x": "V zimě rozhoduje, jak rychle místnost po přerušení vytápění vychladne – kritická je ta s <b>největším průměrným U</b> konstrukcí.",
+"note": "",
+"img": "",
+"id": "T10-02"
+},
+{
+"L": "T10",
+"s": 7,
+"t": "tt_nestac",
+"typ": "číslo",
+"q": "Jakou nejvyšší teplotu vnitřního vzduchu musí budova s klimatizací splnit při výpadku klimatizace?",
+"ok": 32,
+"u": "°C",
+"rng": null,
+"x": "Při výpadku klimatizace se posuzuje θ<sub>ai,max</sub> ≤ <b>32 °C</b> – bez chladicího výkonu a bez zisků od technologií a kancelářské techniky.",
+"note": "",
+"img": "",
+"id": "T10-03"
+},
+{
+"L": "T10",
+"s": 20,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Jaký je dovolený pokles výsledné teploty po přerušení vytápění v místnosti s pobytem lidí vytápěné radiátory?",
+"ok": "3 °C",
+"w": [
+"4 °C",
+"6 °C",
+"8 °C"
+],
+"x": "S pobytem lidí: radiátory, sálavé panely, teplovzdušně <b>3 °C</b>; kamna a podlahové vytápění 4 °C. Bez pobytu lidí: masivní budova 6 °C, lehká 8 °C.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "T10-04"
+},
+{
+"L": "T10",
+"s": 8,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Které opatření letní tepelnou stabilitu místnosti nezlepší?",
+"ok": "zvětšení plochy prosklení na jižní straně",
+"w": [
+"venkovní stínicí žaluzie nebo okenice",
+"zvýšení akumulace vnitřních konstrukcí",
+"světlá barva obalových konstrukcí"
+],
+"x": "Letní stabilitu zlepšuje stínění, akumulace, světlé povrchy, menší prosklení, noční větrání. <b>Větší prosklení</b> zvětší sluneční zisky – to je opak.",
+"note": "",
+"img": "",
+"id": "T10-05"
+},
+{
+"L": "T10",
+"s": 7,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Kdy se doporučuje navrhovat budovu s klimatizací?",
+"ok": "jen když stavebním řešením nejde splnit letní stabilitu",
+"w": [
+"vždy u administrativních budov nad 1 000 m²",
+"u všech budov s velkými okny na jih a západ",
+"kdykoli si to investor přeje, bez dalších podmínek"
+],
+"x": "Klimatizace je až <b>poslední možnost</b> – navrhuje se jen tehdy, když prokazatelně nelze letní stabilitu zajistit stavebně.",
+"note": "",
+"img": "",
+"id": "T10-06"
+},
+{
+"L": "T11",
+"s": 42,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Které vrstvy stěny s větranou mezerou se započítávají do tepelného odporu R?",
+"ok": "vrstvy 1, 2 a 3",
+"w": [
+"všechny vrstvy 1 až 5",
+"jen tepelná izolace 3",
+"vrstvy 1 až 4"
+],
+"x": "Větraná mezera je propojená s venkovním vzduchem, takže se počítají <b>jen vrstvy od interiéru po mezeru</b>. Obklad za mezerou se do R nezapočítává.",
+"note": "",
+"img": "fasada",
+"id": "T11-01"
+},
+{
+"L": "T11",
+"s": 41,
+"t": "tt_zaklady",
+"typ": "výběr",
+"q": "Které vrstvy zelené střechy se započítávají do tepelného odporu R?",
+"ok": "vrstvy 3, 4 a 5 – pod hydroizolací",
+"w": [
+"všechny vrstvy 1 až 5 včetně substrátu",
+"jen tepelná izolace 3",
+"vrstvy 1 až 3, tedy nad parozábranou"
+],
+"x": "Do R jdou jen vrstvy <b>účinně chráněné před vlhkostí</b>. Mokrý substrát (zemina) nad hydroizolací se nezapočítává.",
+"note": "",
+"img": "strecha",
+"id": "T11-02"
+},
+{
+"L": "T11",
+"s": 65,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jakými rozměry se určují plochy konstrukcí na systémové hranici budovy (pro U<sub>em</sub>)?",
+"ok": "vnějšími rozměry",
+"w": [
+"vnitřními (světlými) rozměry",
+"osovými rozměry konstrukcí",
+"rozměry z obestavěného prostoru"
+],
+"x": "Plochy obálky pro H<sub>T</sub> a U<sub>em</sub> se berou z <b>vnějších rozměrů</b>. (Naopak objem pro n<sub>50</sub> se počítá z vnitřních.)",
+"note": "",
+"img": "",
+"id": "T11-03"
+},
+{
+"L": "T11",
+"s": 65,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Kudy vede systémová hranice u dvouplášťové větrané konstrukce?",
+"ok": "po vnějším povrchu vnitřního pláště",
+"w": [
+"po vnějším povrchu vnějšího pláště",
+"středem větrané vzduchové mezery",
+"po vnitřním povrchu vnitřního pláště"
+],
+"x": "Vnější plášť je oddělený větranou mezerou, hranice proto vede <b>po vnějším povrchu vnitřního pláště</b>.",
+"note": "",
+"img": "",
+"id": "T11-04"
+},
+{
+"L": "T11",
+"s": 65,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jakou situaci zachycuje vyznačená systémová hranice?",
+"ok": "nevytápěný suterén i nevytápěné podkroví",
+"w": [
+"vytápěný suterén a nevytápěné podkroví",
+"nevytápěný suterén a obytné podkroví",
+"budova bez suterénu s vytápěnou půdou"
+],
+"x": "Hranice obíhá jen obytné podlaží – vede <b>stropem nad suterénem</b> i <b>stropem pod půdou</b>. Suterén i půda jsou mimo vytápěnou zónu.",
+"note": "",
+"img": "hranice",
+"id": "T11-05"
+},
+{
+"L": "T11",
+"s": 68,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Spočítej teplotní redukční činitel b pro stěnu do nevytápěné garáže: θ<sub>i</sub> = 20 °C, θ<sub>s</sub> = 5 °C, θ<sub>e</sub> = −15 °C.",
+"ok": "0,43",
+"w": [
+"0,57",
+"0,25",
+"0,75"
+],
+"x": "b = (θ<sub>i</sub> − θ<sub>s</sub>) / (θ<sub>i</sub> − θ<sub>e</sub>) = (20 − 5) / (20 + 15) = 15/35 = <b>0,43</b>.",
+"note": "",
+"img": "",
+"id": "T11-06"
+},
+{
+"L": "T11",
+"s": 69,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jak se stanoví požadovaná hodnota U<sub>em,N</sub> podle ČSN 73 0540-2?",
+"ok": "metodou referenční budovy s konstrukcemi o hodnotách U<sub>N</sub>",
+"w": [
+"pevnou hodnotou 0,50 W/(m²·K) pro všechny budovy",
+"podle U nejhorší konstrukce na obálce budovy",
+"z poměru plochy oken k celkové ploše podlahy"
+],
+"x": "Referenční budova má <b>stejný tvar, účel a umístění</b>, ale konstrukce s U<sub>N</sub>: U<sub>em,N</sub> = Σ(U<sub>N,j</sub>·A<sub>j</sub>·b<sub>j</sub>)/ΣA<sub>j</sub> + 0,02.",
+"note": "",
+"img": "",
+"id": "T11-07"
+},
+{
+"L": "T11",
+"s": 66,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jak se vypočítá průměrný součinitel prostupu tepla budovy U<sub>em</sub>?",
+"ok": "U<sub>em</sub> = H<sub>T</sub> / A",
+"w": [
+"U<sub>em</sub> = A / H<sub>T</sub>",
+"U<sub>em</sub> = ΣU<sub>j</sub> / počet konstrukcí",
+"U<sub>em</sub> = H<sub>T</sub> · A"
+],
+"x": "U<sub>em</sub> = měrná ztráta prostupem H<sub>T</sub> [W/K] / plocha obálky A [m²]. Jde o vážený průměr – nikoli prostý průměr U.",
+"note": "",
+"img": "",
+"id": "T11-08"
+},
+{
+"L": "T11",
+"s": 66,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Budova má měrnou ztrátu prostupem H<sub>T</sub> = 150 W/K a plochu obálky A = 500 m². Jaké je U<sub>em</sub>?",
+"ok": "0,30 W/(m²·K)",
+"w": [
+"3,33 W/(m²·K)",
+"0,75 W/(m²·K)",
+"0,15 W/(m²·K)"
+],
+"x": "U<sub>em</sub> = H<sub>T</sub> / A = 150 / 500 = <b>0,30 W/(m²·K)</b>.",
+"note": "",
+"img": "",
+"id": "T11-09"
+},
+{
+"L": "T11",
+"s": 72,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Co vyjadřuje energetický štítek obálky budovy?",
+"ok": "kvalitu tepelně izolačních vlastností obálky",
+"w": [
+"celkovou energetickou náročnost budovy",
+"spotřebu primární neobnovitelné energie",
+"roční emise CO<sub>2</sub> z provozu budovy"
+],
+"x": "Štítek obálky hodnotí jen <b>obálku</b> (U<sub>em</sub>). Není to průkaz energetické náročnosti – ten hodnotí i technické systémy a primární energii.",
+"note": "",
+"img": "",
+"id": "T11-10"
+},
+{
+"L": "T11",
+"s": 82,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak pracují větrací klapky dvojité fasády v zimě?",
+"ok": "jsou zavřené – teplejší meziprostor snižuje ztráty",
+"w": [
+"jsou otevřené – meziprostor se stále provětrává",
+"jsou otevřené jen v noci kvůli vychlazení",
+"v zimě se klapky nijak neovládají"
+],
+"x": "V zimě <b>zavřené</b> – vzduch v meziprostoru je teplejší a snižuje tepelné ztráty. V létě otevřené kvůli odvětrání, stínění žaluziemi.",
+"note": "",
+"img": "",
+"id": "T11-11"
+},
+{
+"L": "T11",
+"s": 87,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Kolik let platí průkaz energetické náročnosti budovy (PENB)?",
+"ok": 10,
+"u": "let",
+"rng": null,
+"x": "PENB platí <b>10 let</b> (pokud se budova mezitím zásadně nezmění).",
+"note": "",
+"img": "",
+"id": "T11-12"
+},
+{
+"L": "T11",
+"s": 24,
+"t": "tt_nestac",
+"typ": "výběr",
+"q": "Čím se měří výsledná (globe) teplota v místnosti?",
+"ok": "kulovým teploměrem",
+"w": [
+"pyranometrem",
+"žárovým anemometrem",
+"vlasovým vlhkoměrem"
+],
+"x": "Výsledná teplota zahrnuje i sálání okolních ploch – měří se <b>kulovým (globe) teploměrem</b>. Pyranometr měří sluneční záření.",
+"note": "",
+"img": "",
+"id": "T11-13"
+},
+{
+"L": "T11",
+"s": 79,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co může u panelové dřevostavby nahradit deska OSB umístěná na straně interiéru?",
+"ok": "fóliovou parozábranu – je vzduchotěsná i parotěsná",
+"w": [
+"nosné sloupky panelu – přenese svislé zatížení",
+"tepelnou izolaci v rámu – OSB dobře izoluje",
+"vnější dřevovláknitou desku – je difúzně otevřená"
+],
+"x": "Vhodná OSB s utěsněnými spoji plní funkci <b>vzduchotěsnicí i parotěsné vrstvy</b> a nahradí fólii.",
+"note": "",
+"img": "",
+"id": "T11-14"
+},
+{
+"L": "E01",
+"s": 2,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Kolik procent života trávíme v budovách a vystavěném prostředí (podle přednášky až)?",
+"ok": 90,
+"u": "%",
+"rng": null,
+"x": "V budovách trávíme <b>až 90 %</b> života – proto je kvalita vnitřního prostředí tak důležitá.",
+"note": "",
+"img": "",
+"id": "E01-01"
+},
+{
+"L": "E01",
+"s": 12,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jakou hodnotu součinitele prostupu tepla (tehdy „k“) požadovala norma v roce 1964 pro těžkou vnější stěnu?",
+"ok": "1,47 W/(m²·K)",
+"w": [
+"0,89 W/(m²·K)",
+"0,46 W/(m²·K)",
+"3,70 W/(m²·K)"
+],
+"x": "Vývoj požadavku na těžkou stěnu: 1964 <b>1,47</b> → 1979 0,89 → 1994 0,46 → 2002 0,38 → 2011 0,30 W/(m²·K).",
+"note": "",
+"img": "",
+"id": "E01-02"
+},
+{
+"L": "E01",
+"s": 12,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jaký součinitel prostupu tepla pro okna požadovaly normy v letech 1964 i 1979?",
+"ok": "3,7 W/(m²·K)",
+"w": [
+"2,7 W/(m²·K)",
+"1,7 W/(m²·K)",
+"5,8 W/(m²·K)"
+],
+"x": "Okna: 1964 i 1979 <b>3,7</b> → 1994 2,7 → 2002 1,7 → 2011 1,7 (dnes U<sub>N</sub> 1,5). Pasivní okno 0,8–0,6.",
+"note": "",
+"img": "",
+"id": "E01-03"
+},
+{
+"L": "E01",
+"s": 14,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Která evropská směrnice zavedla pojem budova s téměř nulovou spotřebou energie (nZEB)?",
+"ok": "2010/31/EU",
+"w": [
+"2002/91/ES",
+"2018/844/EU",
+"2024/1275 (EPBD IV)"
+],
+"x": "nZEB zavedla <b>směrnice 2010/31/EU</b> (EPBD II) spolu s nákladově optimální úrovní. EPBD IV (2024/1275) přidává budovy s nulovými emisemi (ZEB).",
+"note": "",
+"img": "",
+"id": "E01-04"
+},
+{
+"L": "E01",
+"s": 13,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co zavedla první směrnice o energetické náročnosti budov 2002/91/ES?",
+"ok": "energetickou certifikaci budov a inspekce kotlů",
+"w": [
+"budovy s nulovými emisemi (ZEB) pro novostavby",
+"povinné renovační pasy pro všechny budovy",
+"dobíjecí body pro elektromobily u budov"
+],
+"x": "Směrnice 2002/91/ES zavedla <b>energetickou certifikaci</b> (u nás PENB podle vyhl. 148/2007 Sb.) a pravidelné <b>inspekce kotlů a klimatizací</b>.",
+"note": "",
+"img": "",
+"id": "E01-05"
+},
+{
+"L": "E01",
+"s": 15,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jakou roční míru renovací stávajících budov doporučovala směrnice 2018/844/EU?",
+"ok": "3 % budov ročně",
+"w": [
+"1 % budov ročně",
+"10 % budov ročně",
+"0,5 % budov ročně"
+],
+"x": "Směrnice 2018/844/EU doporučuje renovovat <b>3 % budov ročně</b>, aby se fond budov dlouhodobě dostal na úroveň nZEB.",
+"note": "",
+"img": "",
+"id": "E01-06"
+},
+{
+"L": "E01",
+"s": 16,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co z uvedeného výslovně neuvádí § 22 vyhlášky 146/2024 Sb. o tepelné ochraně budov?",
+"ok": "tepelnou stabilitu místností v zimním období",
+"w": [
+"nejnižší vnitřní povrchovou teplotu",
+"celkovou průvzdušnost obálky budovy",
+"tepelnou stabilitu místností v letním období"
+],
+"x": "§ 22 požaduje tepelnou ochranu, nejnižší povrchovou teplotu, průvzdušnost obálky, <b>tepelnou stabilitu v letním</b> období a ochranu proti vodě a vlhkosti. Zimní stabilita tam výslovně není.",
+"note": "",
+"img": "",
+"id": "E01-07"
+},
+{
+"L": "E01",
+"s": 17,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Který údaj nepatří mezi ukazatele energetické náročnosti budovy podle vyhlášky 264/2020 Sb.?",
+"ok": "roční emise CO<sub>2</sub> z provozu budovy",
+"w": [
+"primární energie z neobnovitelných zdrojů",
+"průměrný součinitel prostupu tepla U<sub>em</sub>",
+"účinnost technických systémů budovy"
+],
+"x": "Ukazatele (§ 3): primární neobnovitelná energie, celková dodaná energie, dílčí dodané energie, U<sub>em</sub>, U jednotlivých konstrukcí, účinnost systémů. <b>Emise CO<sub>2</sub> mezi nimi nejsou.</b>",
+"note": "",
+"img": "",
+"id": "E01-08"
+},
+{
+"L": "E01",
+"s": 19,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jakou hodnotu U<sub>em</sub> požaduje TNI 73 0329 pro energeticky pasivní rodinný dům?",
+"ok": "U<sub>em</sub> < 0,22 W/(m²·K)",
+"w": [
+"U<sub>em</sub> < 0,35 W/(m²·K)",
+"U<sub>em</sub> < 0,30 W/(m²·K)",
+"U<sub>em</sub> < 0,45 W/(m²·K)"
+],
+"x": "TNI 73 0329 (RD): pasivní <b>< 0,22</b>, nízkoenergetický < 0,35. U bytových domů (TNI 73 0330) pasivní < 0,30.",
+"note": "",
+"img": "",
+"id": "E01-09"
+},
+{
+"L": "E01",
+"s": 20,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jakou účinnost zpětného získávání tepla požaduje TNI 73 0329 pro pasivní rodinný dům?",
+"ok": "více než 75 %",
+"w": [
+"více než 50 %",
+"více než 90 %",
+"více než 60 %"
+],
+"x": "Požadavek <b>> 75 %</b> podle podkladů výrobce; v bilančních výpočtech se použije hodnota snížená o 10 procentních bodů. Bytové domy > 70 %.",
+"note": "",
+"img": "",
+"id": "E01-10"
+},
+{
+"L": "E01",
+"s": 22,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Jakou nejvyšší teplotu vzduchu v pobytové místnosti v létě připouští TNI pro pasivní dům (bez strojního chlazení)?",
+"ok": 27,
+"u": "°C",
+"rng": null,
+"x": "θ<sub>ai,max</sub> < <b>27 °C</b>, strojní chlazení se nepředpokládá a chladicí efekt zemního výměníku se nezapočítá.",
+"note": "",
+"img": "",
+"id": "E01-11"
+},
+{
+"L": "E01",
+"s": 30,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Jaká je nejvyšší měrná potřeba tepla na vytápění pasivního bytového domu podle TNI 73 0330?",
+"ok": 15,
+"u": "kWh/(m²·a)",
+"rng": null,
+"x": "Bytový dům <b>15</b> kWh/(m²·a), rodinný dům 20 (doporučeno < 15). Nízkoenergetický dům 50.",
+"note": "",
+"img": "",
+"id": "E01-12"
+},
+{
+"L": "E01",
+"s": 25,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co je primární energie?",
+"ok": "energie, která neprošla žádnou přeměnou",
+"w": [
+"energie dodaná do budovy a zaplacená",
+"energie spotřebovaná jen na vytápění",
+"energie vyrobená v budově z OZE"
+],
+"x": "Primární energie je <b>energie přírodních zdrojů</b> před jakoukoli přeměnou (uhlí, ropa, slunce, biomasa). Dodaná energie je na vstupu do budovy.",
+"note": "",
+"img": "",
+"id": "E01-13"
+},
+{
+"L": "E01",
+"s": 25,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co vyjadřuje faktor energetické přeměny (konverzní faktor)?",
+"ok": "poměr primární a dodané (konečné) energie",
+"w": [
+"poměr dodané a užitečné energie v budově",
+"účinnost zdroje tepla a otopné soustavy",
+"podíl obnovitelných zdrojů v elektrické síti"
+],
+"x": "Konverzní faktor = <b>primární / konečná energie</b>. Zohledňuje ztráty při výrobě a distribuci energie.",
+"note": "",
+"img": "",
+"id": "E01-14"
+},
+{
+"L": "E01",
+"s": 40,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jaký redukční činitel f<sub>R</sub> se použije pro referenční U<sub>em,R</sub> budovy s téměř nulovou spotřebou energie (vyhl. 264/2020 Sb.)?",
+"ok": "0,7",
+"w": [
+"1,0",
+"0,8",
+"0,5"
+],
+"x": "Dokončená budova f<sub>R</sub> = 1,0; <b>nZEB f<sub>R</sub> = 0,7</b>. Přirážka na tepelné vazby ΔU<sub>em,R</sub> = 0,02 W/(m²·K).",
+"note": "",
+"img": "",
+"id": "E01-15"
+},
+{
+"L": "E01",
+"s": 33,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jaký je požadovaný U<sub>N</sub> vstupních dveří z vytápěného prostoru do venkovního prostředí?",
+"ok": "1,7 W/(m²·K)",
+"w": [
+"1,5 W/(m²·K)",
+"1,2 W/(m²·K)",
+"3,5 W/(m²·K)"
+],
+"x": "Dveře do exteriéru U<sub>N</sub> = <b>1,7</b> (doporučeno 1,2). Okno 1,5. Výplň do temperovaného prostoru 3,5.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "E01-16"
+},
+{
+"L": "E01",
+"s": 33,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jaký je požadovaný U<sub>N</sub> podlahy vytápěného prostoru přilehlé k zemině?",
+"ok": "0,45 W/(m²·K)",
+"w": [
+"0,30 W/(m²·K)",
+"0,24 W/(m²·K)",
+"0,60 W/(m²·K)"
+],
+"x": "Podlaha a stěna vytápěného prostoru k zemině U<sub>N</sub> = <b>0,45</b>, doporučeno 0,30, pasivní 0,22–0,15.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "E01-17"
+},
+{
+"L": "E01",
+"s": 33,
+"t": "tt_obalka",
+"typ": "výběr",
+"q": "Jaký je požadovaný U<sub>N</sub> stropu pod nevytápěnou půdou (střecha bez tepelné izolace)?",
+"ok": "0,30 W/(m²·K)",
+"w": [
+"0,24 W/(m²·K)",
+"0,45 W/(m²·K)",
+"0,60 W/(m²·K)"
+],
+"x": "Strop pod nevytápěnou půdou U<sub>N</sub> = <b>0,30</b> (doporučeno 0,20). Plochá a šikmá střecha do 45° 0,24.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "E01-18"
+},
+{
+"L": "E02",
+"s": 16,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Kolik sluneční energie dopadne v ČR za rok na vodorovnou plochu?",
+"ok": "1 000 až 1 200 kWh/m²",
+"w": [
+"400 až 600 kWh/m²",
+"2 000 až 2 400 kWh/m²",
+"150 až 200 kWh/m²"
+],
+"x": "Roční úhrny na vodorovnou rovinu v ČR: <b>1 000–1 200 kWh/(m²·rok)</b>.",
+"note": "",
+"img": "",
+"id": "E02-01"
+},
+{
+"L": "E02",
+"s": 16,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Kolik sluneční energie dopadne na svislou fasádu oproti ploše s optimálním sklonem?",
+"ok": "zhruba 70 %",
+"w": [
+"zhruba 30 %",
+"zhruba stejně (100 %)",
+"zhruba 120 %"
+],
+"x": "Na svislou fasádu (90°) dopadne asi <b>70 %</b> energie oproti optimálně skloněné ploše.",
+"note": "",
+"img": "",
+"id": "E02-02"
+},
+{
+"L": "E02",
+"s": 17,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "O kolik se změní roční úhrn sluneční energie, když se plocha odkloní od jihu až o 45° (JV, JZ)?",
+"ok": "nejvýš asi o 10 %",
+"w": [
+"asi o 30 %",
+"asi o polovinu",
+"klesne téměř na nulu"
+],
+"x": "Při odklonu azimutu od jihu do 45° se roční úhrn <b>nemění o víc než 10 %</b> – JV i JZ orientace jsou pořád dobré.",
+"note": "",
+"img": "",
+"id": "E02-03"
+},
+{
+"L": "E02",
+"s": 19,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Kam se v energeticky úsporném domě orientují komunikační prostory a nevytápěné místnosti?",
+"ok": "na sever",
+"w": [
+"na jih",
+"na jihozápad",
+"na východ"
+],
+"x": "Chodby, schodiště, garáž, sklady a zádveří patří <b>na sever</b> – tvoří nárazníkovou zónu. Obytné místnosti na jih.",
+"note": "",
+"img": "",
+"id": "E02-04"
+},
+{
+"L": "E02",
+"s": 18,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč je vhodné sdružit kuchyň, koupelnu, WC a technickou místnost?",
+"ok": "kvůli krátkým rozvodům teplé vody",
+"w": [
+"kvůli lepší akustice obytných pokojů",
+"kvůli lepšímu proslunění těchto místností",
+"kvůli požární bezpečnosti domu"
+],
+"x": "Sdružením „mokrých“ místností se <b>zkrátí rozvody teplé vody</b> a sníží ztráty (i potřeba cirkulace).",
+"note": "",
+"img": "",
+"id": "E02-05"
+},
+{
+"L": "E02",
+"s": 20,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Na kterou stranu půdorysu patří v energeticky úsporném domě obytné místnosti (obývací pokoj, ložnice)?",
+"ok": "Z a W – jižní strana",
+"w": [
+"X a Y – severní strana",
+"X a Z – západní strana",
+"Y a W – východní strana"
+],
+"x": "Šipka ukazuje <b>sever nahoru</b>, jih je tedy dole (Z, W). Obytné místnosti patří na jih (případně V, Z), na sever (X, Y) zázemí, chodby, koupelna, garáž.",
+"note": "",
+"img": "dispozice",
+"id": "E02-06"
+},
+{
+"L": "E02",
+"s": 43,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Čím je známá administrativní budova 2226 v rakouském Lustenau?",
+"ok": "nemá vytápění, chlazení ani nucené větrání",
+"w": [
+"má největší fotovoltaiku v Rakousku",
+"je celá z panelů CLT bez betonu",
+"byla vytištěna technologií 3D tisku"
+],
+"x": "Budova 2226 (Baumschlager Eberle) využívá teplo od lidí a techniky, akumulaci 75cm cihelných stěn a automatické větrací klapky. Teplota se drží v rozmezí 22–26 °C.",
+"note": "",
+"img": "",
+"id": "E02-07"
+},
+{
+"L": "E02",
+"s": 10,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč je velká prosklená fasáda u domu v zastíněném údolí nevhodná?",
+"ok": "zvyšuje ztráty a přináší jen malé solární zisky",
+"w": [
+"v zimě způsobuje přehřívání obytných místností",
+"výrazně zhoršuje akustiku obytných místností",
+"zvyšuje riziko pronikání radonu do domu"
+],
+"x": "Bez slunce okno jen ztrácí teplo – <b>vyšší ztráty a malé zisky</b>. Orientaci a velikost oken je třeba přizpůsobit pozemku.",
+"note": "",
+"img": "",
+"id": "E02-08"
+},
+{
+"L": "E02",
+"s": 5,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaké je optimální pořadí kroků při navrhování budovy z hlediska spotřeby energie?",
+"ok": "stavební řešení → úsporné TZB → energie z OZE",
+"w": [
+"energie z OZE → úsporné TZB → stavební řešení",
+"úsporné TZB → stavební řešení → energie z OZE",
+"energie z OZE → stavební řešení → úsporné TZB"
+],
+"x": "Nejdřív <b>architektura a stavba</b> s minimální potřebou energie, pak <b>efektivní technika</b>, nakonec pokrytí z <b>OZE</b>. Nejlevnější je energie, kterou není třeba vyrobit.",
+"note": "",
+"img": "",
+"id": "E02-09"
+},
+{
+"L": "E02",
+"s": 14,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Která dráha slunce na obloze odpovídá 21. prosinci?",
+"ok": "dráha 3 – nejnižší a nejkratší",
+"w": [
+"dráha 1 – nejvyšší a nejdelší",
+"dráha 2 – prostřední",
+"všechny tři platí pro různé hodiny"
+],
+"x": "V zimě slunce vychází na jihovýchodě, zapadá na jihozápadě a stoupá nízko – <b>nejnižší a nejkratší dráha</b>. Dráha 1 je 21. června, 2 rovnodennost.",
+"note": "",
+"img": "slunce",
+"id": "E02-10"
+},
+{
+"L": "E02",
+"s": 35,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Všechny tři domy mají stejný vytápěný objem. Který má nejmenší faktor tvaru A/V?",
+"ok": "dům A – kompaktní tvar",
+"w": [
+"dům B – nízký protáhlý kvádr",
+"dům C – členitý tvar do L",
+"všechny mají stejné A/V"
+],
+"x": "Při stejném objemu má nejmenší plochu obálky <b>kompaktní tvar</b> (blízký krychli). Plochý protáhlý a členitý tvar mají víc ochlazovaných ploch.",
+"note": "",
+"img": "av",
+"id": "E02-11"
+},
+{
+"L": "E03",
+"s": 9,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč se do zdiva z tvarovek s integrovanou izolací nemají sekat drážky?",
+"ok": "materiál je křehký, rozvody patří do předstěn",
+"w": [
+"drážky by zvýšily difúzní odpor celého zdiva",
+"sekáním by se porušila hydroizolace ve zdi",
+"drážky by výrazně zhoršily akustiku stěny"
+],
+"x": "Tvarovky jsou <b>křehké</b>. Instalace vést v předstěnách nebo v drážkách připravených už při zdění a ty vyomítat (vzduchotěsnost).",
+"note": "",
+"img": "",
+"id": "E03-01"
+},
+{
+"L": "E03",
+"s": 9,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč se na vnější líc zdiva z tepelněizolačních tvarovek nanáší asi 30 mm tepelně izolační omítky?",
+"ok": "omezí vznik vlasových trhlin",
+"w": [
+"nahradí vnitřní vzduchotěsnicí vrstvu",
+"sníží U stěny pod 0,10 W/(m²·K)",
+"zvýší akumulaci tepla ve stěně"
+],
+"x": "Tepelně izolační omítka tl. 30 mm se aplikuje kvůli <b>eliminaci vlasových trhlin</b> na fasádě.",
+"note": "",
+"img": "",
+"id": "E03-02"
+},
+{
+"L": "E03",
+"s": 11,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jakého součinitele prostupu tepla dosahuje nezateplená stěna z pórobetonu Ytong Lambda tl. 550 mm?",
+"ok": "asi 0,15 W/(m²·K)",
+"w": [
+"asi 0,30 W/(m²·K)",
+"asi 0,08 W/(m²·K)",
+"asi 0,45 W/(m²·K)"
+],
+"x": "Ytong Lambda tl. 550 mm: U = <b>0,147 W/(m²·K)</b> bez dalšího zateplení. Nutno ale důsledně řešit překlady a věnce.",
+"note": "",
+"img": "",
+"id": "E03-03"
+},
+{
+"L": "E03",
+"s": 23,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jakou objemovou hmotnost má vápenopískové zdivo?",
+"ok": "1 800 až 2 000 kg/m³",
+"w": [
+"400 až 600 kg/m³",
+"800 až 1 000 kg/m³",
+"2 400 až 2 600 kg/m³"
+],
+"x": "VPC má <b>1 800–2 000 kg/m³</b> – výborná akustika a akumulace, proto je oblíbené u pasivních domů (+ ETICS).",
+"note": "",
+"img": "",
+"id": "E03-04"
+},
+{
+"L": "E03",
+"s": 24,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak se obvykle stykují vápenopískové stěny?",
+"ok": "na tupo s nerezovými pásky v ložných spárách",
+"w": [
+"na zub s převazbou každé druhé řady",
+"jen přes ŽB věnec bez dalšího kotvení",
+"na polyuretanovou pěnu bez kotvení"
+],
+"x": "Předepisuje se styk <b>na tupo s nerezovými pásky</b> – kvůli smršťování (dotvarování) materiálu.",
+"note": "",
+"img": "",
+"id": "E03-05"
+},
+{
+"L": "E03",
+"s": 12,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč se u ztraceného bednění z EPS vyvinuly tvarovky s cementovláknitou deskou na vnitřní straně?",
+"ok": "aby oboustranná izolace neomezila akumulaci tepla",
+"w": [
+"aby se zvýšila požární odolnost celé stěny",
+"aby se stěna dala omítnout i zvenku",
+"aby se snížila hmotnost tvarovek při montáži"
+],
+"x": "S EPS na obou stranách je betonové jádro od interiéru odizolované a <b>neakumuluje</b>. Deska uvnitř to zlepší.",
+"note": "",
+"img": "",
+"id": "E03-06"
+},
+{
+"L": "E03",
+"s": 29,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaká tloušťka nepřerušené tepelné izolace je obvyklá u lehkých obvodových plášťů energeticky úsporných budov?",
+"ok": "300 až 350 mm",
+"w": [
+"100 až 150 mm",
+"500 až 600 mm",
+"50 až 80 mm"
+],
+"x": "Lehké pláště: nepřerušená izolace obvykle <b>300–350 mm</b>, nosná konstrukce s co nejmenším podílem dřeva.",
+"note": "",
+"img": "",
+"id": "E03-07"
+},
+{
+"L": "E03",
+"s": 31,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co znamená označení dřevostavby „two by four“?",
+"ok": "poměr stran nosného sloupku 2 × 4 palce",
+"w": [
+"rozteč nosných sloupků 2 × 4 stopy",
+"dvě vrstvy izolace, každá po 4 cm",
+"dvě podlaží nesená čtyřmi sloupy"
+],
+"x": "Jde o <b>poměr stran sloupku v palcích (2″ × 4″)</b> – profily 60/120, 60/140, 60/160 mm.",
+"note": "",
+"img": "",
+"id": "E03-08"
+},
+{
+"L": "E03",
+"s": 32,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co je nutné udělat při vyplnění sloupkové dřevostavby foukanou izolací?",
+"ok": "rozdělit dutiny, například netkanou textilií",
+"w": [
+"dutiny nejdřív provětrat a důkladně vysušit",
+"dutiny po zafoukání ještě zalít PUR pěnou",
+"izolaci foukat jen do střechy, ne do stěn"
+],
+"x": "Foukaná izolace by v dlouhých dutinách mohla <b>sedat</b> – dutiny se proto <b>rozdělí</b> (netkaná textilie).",
+"note": "",
+"img": "",
+"id": "E03-09"
+},
+{
+"L": "E03",
+"s": 36,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Čím se těsní spoje lepených masivních panelů CLT?",
+"ok": "PU lepidlem nebo butylovými provazci",
+"w": [
+"silikonovým tmelem z vnější strany",
+"vápennou maltou ve spárách panelů",
+"jen ocelovými sponami a vruty"
+],
+"x": "Panely CLT jsou vzduchotěsné v ploše; ve spojích se použije <b>PU lepidlo nebo butylové provazce</b>.",
+"note": "",
+"img": "",
+"id": "E03-10"
+},
+{
+"L": "E03",
+"s": 28,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak je řešen obvodový plášť 3D tištěného domu Prvok?",
+"ok": "sendvič – izolace mezi dvěma vrstvami betonu",
+"w": [
+"jednovrstvý beton bez tepelné izolace",
+"beton zateplený zvenku ETICS z EPS",
+"dřevěný rám vyplněný tištěným betonem"
+],
+"x": "U domu Prvok (obytná socha M. Trpáka) je plášť <b>sendvič</b> – tepelná izolace vložená <b>mezi dvě betonové vrstvy</b>.",
+"note": "",
+"img": "",
+"id": "E03-11"
+},
+{
+"L": "E03",
+"s": 33,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Který z obou systémů je balloon frame?",
+"ok": "B – sloupky jsou průběžné přes obě podlaží",
+"w": [
+"A – sloupky jsou řezané na výšku podlaží",
+"oba, liší se jen roztečí sloupků",
+"ani jeden, balloon frame je srubová stavba"
+],
+"x": "<b>Balloon frame</b> má sloupy průběžné přes více podlaží, strop se věší do průběžného věnce – snadná vzduchotěsnost. <b>A je platform frame</b> – staví se po patrech.",
+"note": "",
+"img": "frame",
+"id": "E03-12"
+},
+{
+"L": "E04",
+"s": 4,
+"t": "tt_eub",
+"typ": "číslo",
+"q": "O kolik procent víc štěrku z pěnoskla je potřeba oproti výkresu kvůli zhutnění?",
+"ok": 30,
+"u": "%",
+"rng": [
+25,
+30
+],
+"x": "Násyp se hutní vibrační deskou nebo válcem, objem materiálu je až o <b>30 %</b> větší než podle výkresu.",
+"note": "",
+"img": "",
+"id": "E04-01"
+},
+{
+"L": "E04",
+"s": 4,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Čím se odděluje vrstva sypané tepelné izolace (pěnosklo, Liapor) od podloží?",
+"ok": "geotextilií",
+"w": [
+"PE fólií",
+"podkladním betonem",
+"asfaltovým pásem"
+],
+"x": "Od podloží se sypaná izolace odděluje <b>geotextilií</b>, aby se nezanášela zeminou.",
+"note": "",
+"img": "",
+"id": "E04-02"
+},
+{
+"L": "E04",
+"s": 11,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč stačí pod základovou deskou menší tloušťka XPS (240–300 mm) než štěrku z pěnoskla?",
+"ok": "XPS lépe izoluje – má nižší λ",
+"w": [
+"XPS je pevnější v tlaku než pěnosklo",
+"pěnosklo se časem slehne o polovinu",
+"XPS zároveň plní funkci hydroizolace"
+],
+"x": "Desky XPS mají λ kolem 0,035, štěrk z pěnoskla asi 0,075 W/(m·K) – <b>XPS lépe izoluje</b>.",
+"note": "",
+"img": "",
+"id": "E04-03"
+},
+{
+"L": "E04",
+"s": 11,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co je nutné udělat s deskami XPS pod základovou deskou při výskytu spodní tlakové vody?",
+"ok": "slepit je k sobě i k podkladu bitumenem",
+"w": [
+"nahradit je štěrkem z pěnového skla",
+"uložit je volně na drenážní vrstvu",
+"přikotvit je k podkladu hmoždinkami"
+],
+"x": "Při tlakové vodě by desky mohly vyplavat – <b>lepí se k sobě i na podklad bitumenovým lepidlem</b>.",
+"note": "",
+"img": "",
+"id": "E04-04"
+},
+{
+"L": "E04",
+"s": 13,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co platí po betonáži základové desky na XPS?",
+"ok": "polohu kanalizace a přípojek už nelze měnit",
+"w": [
+"desku je nutné 28 dní zatěžovat",
+"XPS je nutné hned přizdít soklovou cihlou",
+"do desky lze kdykoli vyvrtat nové prostupy"
+],
+"x": "Prostupy se musí vyřešit předem – <b>po betonáži nelze měnit polohu kanalizace a dalších přípojek</b>.",
+"note": "",
+"img": "",
+"id": "E04-05"
+},
+{
+"L": "E04",
+"s": 11,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "K čemu slouží vyznačený přesah tepelné izolace pod deskou za líc soklu?",
+"ok": "chrání podloží pod okrajem desky před promrznutím",
+"w": [
+"zajišťuje odvod dešťové vody od fasády",
+"slouží jako bednění pro betonáž desky",
+"zvyšuje únosnost okraje základové desky"
+],
+"x": "Přesah 200–400 mm za sokl posune izotermu 0 °C od základové spáry – deska je <b>založená bez promrzání</b>, i když je mělko.",
+"note": "",
+"img": "xps",
+"id": "E04-06"
+},
+{
+"L": "E04",
+"s": 15,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Který materiál z tabulky prvků do paty zdiva má nejnižší λ?",
+"ok": "pěnové sklo",
+"w": [
+"KS-ISO Kimmstein",
+"Purenit",
+"pórobeton Ytong Statik"
+],
+"x": "λ<sub>D</sub>: Kimmstein 0,33 – Ytong Statik 0,147 – Purenit 0,08 – <b>pěnové sklo 0,05–0,06</b> W/(m·K). Pěnosklo má ale nižší únosnost.",
+"note": "",
+"img": "",
+"id": "E04-07"
+},
+{
+"L": "E04",
+"s": 15,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "K čemu slouží vyznačený prvek v patě zdiva?",
+"ok": "přerušuje tepelný most mezi stěnou a základem",
+"w": [
+"chrání zdivo před vzlínající vodou",
+"roznáší zatížení z věnce do základu",
+"slouží jako dilatace mezi stěnou a deskou"
+],
+"x": "Tepelněizolační prvek v patě (Kimmstein, Novomur, pěnosklo, Purenit) <b>přerušuje tepelný most</b> zdivo–základ.",
+"note": "",
+"img": "pata",
+"id": "E04-08"
+},
+{
+"L": "E04",
+"s": 17,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Čím je specifický prvek Schöck Novomur v patě zdiva?",
+"ok": "má jinou tepelnou vodivost vodorovně a svisle",
+"w": [
+"je to jediný prvek bez únosnosti v tlaku",
+"je zároveň hydroizolací proti tlakové vodě",
+"vyrábí se z pěnového skla a vápna"
+],
+"x": "Novomur má <b>rozdílnou λ ve vodorovném a svislém směru</b> (0,266/0,088 W/(m·K)); únosnost 20 MPa, verze Light 6 MPa.",
+"note": "",
+"img": "",
+"id": "E04-09"
+},
+{
+"L": "E04",
+"s": 22,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak se nazývá vyznačený větraný prostor pod dřevostavbou?",
+"ok": "crawlspace",
+"w": [
+"instalační předstěna",
+"podkladní beton",
+"radonová drenáž"
+],
+"x": "Větraná mezera pod domem založeným nad terénem je <b>crawlspace</b>. Chrání dřevo před zemní vlhkostí i bez hydroizolace a funguje jako <b>protiradonové opatření</b>.",
+"note": "",
+"img": "crawl",
+"id": "E04-10"
+},
+{
+"L": "E04",
+"s": 23,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaký problém může přinést založení dřevostavby nad terénem?",
+"ok": "vysoká podlaha 1. NP – bezbariérovost",
+"w": [
+"dřevo je víc vystaveno zemní vlhkosti",
+"dům nejde chránit proti radonu",
+"základy jsou dražší než u desky"
+],
+"x": "Podlaha je nad terénem – <b>bezbariérový přístup</b> a vzhled domu mohou být limitující. Spodní stavba je naopak levnější.",
+"note": "",
+"img": "",
+"id": "E04-11"
+},
+{
+"L": "E05",
+"s": 7,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaká je doporučená hloubka zasklívací drážky okna pro energeticky úsporný dům?",
+"ok": "20 až 25 mm",
+"w": [
+"10 až 12 mm",
+"40 až 50 mm",
+"5 až 8 mm"
+],
+"x": "Hlubší drážka <b>20–25 mm</b> zapustí okraj skla s distančním rámečkem do rámu a zlepší ψ<sub>g</sub>.",
+"note": "",
+"img": "",
+"id": "E05-01"
+},
+{
+"L": "E05",
+"s": 7,
+"t": "tt_eub",
+"typ": "číslo",
+"q": "Kolik stupňů těsnění ve funkční spáře se požaduje u oken pro energeticky úsporné domy?",
+"ok": 3,
+"u": "",
+"rng": null,
+"x": "Požaduje se <b>3stupňové</b> těsnění funkční spáry – vysoká těsnost okna.",
+"note": "",
+"img": "",
+"id": "E05-02"
+},
+{
+"L": "E05",
+"s": 31,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Který distanční rámeček zasklení má nejhorší (nejvyšší) lineární činitel ψ?",
+"ok": "hliníkový",
+"w": [
+"Swisspacer V",
+"Super Spacer",
+"Thermix TX.N"
+],
+"x": "Hliník: ψ = <b>0,075</b> W/(m·K) – pro moderní okna nevhodný. „Teplé“ rámečky 0,031–0,046.",
+"note": "",
+"img": "",
+"id": "E05-03"
+},
+{
+"L": "E05",
+"s": 32,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Na kterých povrchových pozicích má solární trojsklo nízkoemisní povlak?",
+"ok": "na pozicích 2 a 5",
+"w": [
+"na pozicích 1 a 6",
+"na pozicích 3 a 4",
+"na pozicích 2 a 3"
+],
+"x": "Povrchy se číslují od exteriéru. Low-E povlak je <b>na pozicích 2 a 5</b> – uvnitř obou meziskelních prostorů (plněných argonem/kryptonem).",
+"note": "",
+"img": "trojsklo",
+"id": "E05-04"
+},
+{
+"L": "E05",
+"s": 34,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaké U<sub>g</sub> musí mít zasklení pro pasivní dům podle kritéria tepelné pohody?",
+"ok": "nejvýše 0,8 W/(m²·K)",
+"w": [
+"nejvýše 1,1 W/(m²·K)",
+"nejvýše 1,4 W/(m²·K)",
+"nejvýše 0,3 W/(m²·K)"
+],
+"x": "Kritérium tepelné pohody: <b>U<sub>g</sub> ≤ 0,8</b>. Energetické kritérium (rezidenční): U<sub>g</sub> − 1,6·g < 0.",
+"note": "",
+"img": "",
+"id": "E05-05"
+},
+{
+"L": "E05",
+"s": 34,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Splní trojsklo s U<sub>g</sub> = 0,7 W/(m²·K) a g = 50 % energetické kritérium U<sub>g</sub> − 1,6·g < 0?",
+"ok": "ano, vyjde −0,1",
+"w": [
+"ne, vyjde +0,1",
+"ne, vyjde +0,3",
+"ano, vyjde −0,9"
+],
+"x": "0,7 − 1,6·0,50 = 0,7 − 0,8 = <b>−0,1 < 0 → vyhovuje</b>. Zisky ze slunce převáží ztráty.",
+"note": "",
+"img": "",
+"id": "E05-06"
+},
+{
+"L": "E05",
+"s": 35,
+"t": "tt_eub",
+"typ": "číslo",
+"q": "Zasklení má světelnou propustnost LT = 60 % a celkovou propustnost energie g = 30 %. Jaká je jeho selektivita?",
+"ok": 2,
+"u": "",
+"rng": null,
+"x": "Selektivita = LT / g = 60 / 30 = <b>2</b>. Čím vyšší, tím víc světla při menších tepelných ziscích.",
+"note": "",
+"img": "",
+"id": "E05-07"
+},
+{
+"L": "E05",
+"s": 33,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč se ráno po jasné noci orosilo nové okno s trojsklem z vnější strany?",
+"ok": "vnější sklo je studené, protože okno dobře izoluje",
+"w": [
+"okno je vadné – netěsní meziskelní prostor",
+"v interiéru je příliš vysoká vlhkost vzduchu",
+"vnější sklo nemá nízkoemisní povlak na pozici 2"
+],
+"x": "Dobře izolující zasklení pouští ven málo tepla – <b>vnější tabule vychladne</b> (v noci sálá k obloze) pod rosný bod venkovního vzduchu. Je to znak kvalitního okna, ne vada.",
+"note": "",
+"img": "orosene",
+"id": "E05-08"
+},
+{
+"L": "E05",
+"s": 37,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Která norma řeší připojovací spáru a zabudování oken?",
+"ok": "ČSN 74 5077",
+"w": [
+"ČSN 73 0540-2",
+"ČSN EN ISO 9972",
+"ČSN EN 12152"
+],
+"x": "Připojovací spára se řídí <b>ČSN 74 5077</b>. ISO 9972 je měření průvzdušnosti, EN 12152 třídy průvzdušnosti LOP.",
+"note": "",
+"img": "",
+"id": "E05-09"
+},
+{
+"L": "E05",
+"s": 40,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Které osazení okna je pro energeticky úsporný dům nejvhodnější?",
+"ok": "C – v rovině tepelné izolace",
+"w": [
+"A – na vnitřním líci zdiva",
+"B – uprostřed tloušťky zdiva",
+"na poloze okna nezáleží"
+],
+"x": "Okno se osazuje <b>do roviny tepelné izolace</b> (předsazená montáž) a izolace se přetáhne přes rám – nejmenší ψ<sub>osaz</sub> a nejteplejší ostění.",
+"note": "",
+"img": "osazeni",
+"id": "E05-10"
+},
+{
+"L": "E05",
+"s": 46,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak se spojují kompozitní profily pro předsazenou montáž oken?",
+"ok": "šroubují se",
+"w": [
+"svařují se",
+"lepí se PUR pěnou",
+"nýtují se"
+],
+"x": "Kompozitní profily se <b>šroubují, nesvařují</b>. Je třeba zajistit dilataci okna.",
+"note": "",
+"img": "",
+"id": "E05-11"
+},
+{
+"L": "E05",
+"s": 47,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč se pro předsazenou montáž nedoporučují nesystémové ocelové úhelníky?",
+"ok": "chce to statika a ocel je tepelný most",
+"w": [
+"nedají se ukotvit do keramického zdiva",
+"neumožní osazení oken s trojsklem",
+"nevyrábějí se v potřebných délkách"
+],
+"x": "Ocelové úhelníky jsou <b>nesystémové</b>, vyžadují statika a ocel vede teplo – přednáška je nedoporučuje.",
+"note": "",
+"img": "",
+"id": "E05-12"
+},
+{
+"L": "E05",
+"s": 3,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaká okna se v 1. polovině 20. století osazovala do vytápěných místností?",
+"ok": "dvojitá (špaletová) dřevěná",
+"w": [
+"zdvojená dřevěná s jedním rámem",
+"plastová s izolačním dvojsklem",
+"ocelová s jednoduchým zasklením"
+],
+"x": "Vytápěné místnosti: <b>dvojitá špaletová</b> dřevěná okna; ostatní prostory jednoduše zasklená, sklepy ocelová.",
+"note": "",
+"img": "",
+"id": "E05-13"
+},
+{
+"L": "E05",
+"s": 5,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak se v minulosti řešila kondenzace na velkých chrámových oknech?",
+"ok": "ocelovým žlábkem s nádobkou na kondenzát",
+"w": [
+"vytápěním skla teplovzdušnými kamny",
+"nátěrem skla horkým lněným olejem",
+"zazděním celé spodní části okna"
+],
+"x": "Kondenzace na oknech není nový problém – v chrámech se kondenzát svedl <b>žlábkem do nádobky</b>.",
+"note": "",
+"img": "",
+"id": "E05-14"
+},
+{
+"L": "E05",
+"s": 7,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co z uvedeného patří mezi požadavky na okno pro energeticky úsporný dům?",
+"ok": "nízká pohledová výška rámu",
+"w": [
+"co nejširší rám kvůli tuhosti",
+"hliníkový distanční rámeček",
+"osazení na vnitřní líc zdiva"
+],
+"x": "Nízká pohledová výška = <b>větší podíl skla</b> (zisky, lepší U<sub>w</sub>). Dále izolovaný rám překrytý izolací, 3 těsnění, teplý rámeček.",
+"note": "",
+"img": "",
+"id": "E05-15"
+},
+{
+"L": "E06",
+"s": 5,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jakou část objemu pěnového polystyrenu EPS tvoří vzduch?",
+"ok": "95 až 98 %",
+"w": [
+"50 až 60 %",
+"80 až 85 %",
+"99,8 %"
+],
+"x": "EPS: <b>95–98 %</b> vzduchu, objemová hmotnost 10–35 kg/m³. 99,8 % vzduchu má aerogel.",
+"note": "",
+"img": "",
+"id": "E06-01"
+},
+{
+"L": "E06",
+"s": 5,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaké nadouvadlo obsahují granule při výrobě EPS?",
+"ok": "pentan",
+"w": [
+"freon",
+"oxid uhličitý",
+"argon"
+],
+"x": "Granule polystyrenu obsahují <b>pentan</b>; po ohřátí párou zvětší objem až 50×.",
+"note": "",
+"img": "",
+"id": "E06-02"
+},
+{
+"L": "E06",
+"s": 9,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Proč má šedý EPS lepší izolační vlastnosti než bílý?",
+"ok": "uhlíkové částice omezují přenos tepla sáláním",
+"w": [
+"má vyšší objemovou hmotnost a méně pórů",
+"jeho buňky jsou vyplněné argonem",
+"šedá barva lépe odráží sluneční záření"
+],
+"x": "Uhlíkové (grafitové) částice <b>omezují sálání</b> v pórech → λ asi 0,031–0,032 místo 0,037–0,039.",
+"note": "",
+"img": "",
+"id": "E06-03"
+},
+{
+"L": "E06",
+"s": 9,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Na co je třeba dát pozor při lepení šedého EPS na fasádu?",
+"ok": "desky chránit před přímým sluncem",
+"w": [
+"desky nesmí být kotveny hmoždinkami",
+"desky se lepí jen celoplošně v mrazu",
+"desky nesmí přijít do styku s omítkou"
+],
+"x": "Tmavé desky se na slunci <b>přehřívají a deformují</b> – během montáže se stíní (sítě na lešení).",
+"note": "",
+"img": "",
+"id": "E06-04"
+},
+{
+"L": "E06",
+"s": 11,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Čím se desky PIR liší od PUR?",
+"ok": "vyšší odolností proti ohni a rozměrovou stabilitou",
+"w": [
+"výrazně vyšším součinitelem tepelné vodivosti",
+"tím, že jsou zcela difúzně otevřené",
+"nižší pevností v tlaku a nasákavostí"
+],
+"x": "PIR (polyisokyanurát) má oproti PUR <b>vyšší odolnost proti ohni</b>, stabilitu rozměrů a pevnost v tlaku. λ kolem 0,022.",
+"note": "",
+"img": "",
+"id": "E06-05"
+},
+{
+"L": "E06",
+"s": 19,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Který z těchto izolantů má nejnižší součinitel tepelné vodivosti?",
+"ok": "vakuová izolace (VIP)",
+"w": [
+"aerogelová rohož",
+"fenolická pěna",
+"polyisokyanurát (PIR)"
+],
+"x": "λ: <b>VIP 0,007</b> – aerogel 0,013–0,020 – fenolická pěna 0,021 – PIR 0,022 W/(m·K).",
+"note": "",
+"img": "",
+"id": "E06-06"
+},
+{
+"L": "E06",
+"s": 19,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co nelze s deskami vakuové izolace (VIP) na stavbě dělat?",
+"ok": "řezat je ani perforovat",
+"w": [
+"lepit je na podklad",
+"použít je na balkonech a terasách",
+"pokládat je do podlah"
+],
+"x": "Porušením obalu se ztratí vakuum a λ prudce vzroste. VIP se <b>nesmí řezat ani perforovat</b> – kladou se podle kladečského plánu.",
+"note": "",
+"img": "",
+"id": "E06-07"
+},
+{
+"L": "E06",
+"s": 20,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Kde se aerogel kvůli vysoké ceně typicky uplatní?",
+"ok": "tam, kde je málo místa – ostění, parapety",
+"w": [
+"plošně na fasádách velkých bytových domů",
+"jako výplň dutin rámových dřevostaveb",
+"pod základovými deskami rodinných domů"
+],
+"x": "Aerogel (99,8 % vzduchu, λ 0,013–0,020) se dává tam, <b>kde je málo místa</b>: žaluziové boxy, ostění, parapety, potrubí.",
+"note": "",
+"img": "",
+"id": "E06-08"
+},
+{
+"L": "E06",
+"s": 16,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Z čeho se vyrábí pěnové sklo?",
+"ok": "ze střepů obalového skla",
+"w": [
+"z drcené čedičové horniny",
+"z křemenného písku a grafitu",
+"z recyklovaných PET lahví"
+],
+"x": "Pěnové sklo vzniká ze <b>střepů obalového skla</b>; je nehořlavé, pevné v tlaku a odolné proti stárnutí.",
+"note": "",
+"img": "",
+"id": "E06-09"
+},
+{
+"L": "E06",
+"s": 17,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jak se chovají desky z pěnového skla vůči vodní páře?",
+"ok": "jsou zcela parotěsné",
+"w": [
+"mají μ = 1 jako minerální vlna",
+"mají μ asi 35 jako fenolická pěna",
+"mají μ asi 20 jako PUR"
+],
+"x": "Desky z pěnoskla jsou <b>zcela parotěsné</b> (uzavřené buňky). Štěrk – zrna parotěsná, ale zásyp jako celek prodyšný.",
+"note": "",
+"img": "",
+"id": "E06-10"
+},
+{
+"L": "E06",
+"s": 21,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Na jakém principu fungují reflexní tepelné izolace?",
+"ok": "odrážejí tepelné sálání (nízká emisivita)",
+"w": [
+"omezují vedení tepla vakuem v buňkách",
+"pohlcují a ukládají sluneční záření",
+"akumulují teplo v tenké vrstvě vosku"
+],
+"x": "Většina izolací brzdí vedení; reflexní izolace jsou založeny na <b>odrazivosti tepelného sálání</b> (nízká emisivita povrchu).",
+"note": "",
+"img": "",
+"id": "E06-11"
+},
+{
+"L": "E06",
+"s": 24,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Co ukázalo měření reflexních izolací na FAST VUT?",
+"ok": "výrobky 8 a 12 mm měly téměř stejný odpor R ≈ 0,35",
+"w": [
+"odpor R rostl přímo úměrně s tloušťkou výrobku",
+"výrobek 8 mm měl stejný odpor jako 100 mm EPS",
+"výrobek 30 mm měl odpor kolem 3 m²·K/W"
+],
+"x": "Naměřeno: 8 mm R ≈ 0,34–0,35, 10 mm 0,35–0,36, 12 mm 0,34–0,35, 30 mm 0,77–0,80. Tenká reflexní fólie <b>zdaleka nenahradí</b> běžnou izolaci.",
+"note": "",
+"img": "",
+"id": "E06-12"
+},
+{
+"L": "E06",
+"s": 13,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Jaký faktor difúzního odporu μ má minerální vata?",
+"ok": "přibližně 1",
+"w": [
+"přibližně 35",
+"přibližně 50",
+"víc než 250"
+],
+"x": "Minerální vlna je difúzně otevřená, <b>μ ≈ 1</b> – skoro jako vzduch. OSB vzduchotěsnicí vrstva > 250.",
+"note": "",
+"img": "",
+"id": "E06-13"
+},
+{
+"L": "E06",
+"s": 15,
+"t": "tt_eub",
+"typ": "výběr",
+"q": "Které desky z minerální vlny se lepí celoplošně a hodí se i pro fasády s obkladem?",
+"ok": "desky s kolmým vláknem (lamely)",
+"w": [
+"desky s podélným vláknem",
+"foukaná čedičová minerální vlna",
+"skelná minerální vlna v rolích"
+],
+"x": "Desky s <b>kolmým vláknem</b> mají vyšší pevnost v tahu kolmo k rovině – celoplošné lepení, obklady, dají se ohýbat. Podélné vlákno se lepí a kotví.",
+"note": "",
+"img": "",
+"id": "E06-14"
+},
+{
+"L": "E07",
+"s": 2,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Co není důvodem pro stavbu vzduchotěsné obálky budovy?",
+"ok": "zlepšení přirozeného větrání netěsnostmi",
+"w": [
+"omezení tepelné ztráty infiltrací",
+"vyšší účinnost rekuperace tepla",
+"omezení kondenzace uvnitř konstrukcí"
+],
+"x": "Vzduchotěsnost omezuje ztráty, zvyšuje účinnost ZZT a chrání konstrukce před kondenzací. Větrat se má <b>řízeně</b>, ne netěsnostmi.",
+"note": "",
+"img": "",
+"id": "E07-01"
+},
+{
+"L": "E07",
+"s": 4,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Jakou tepelnou ztrátu infiltrací způsobí podle přednášky průvzdušnost n<sub>50</sub> = 4,5 h⁻¹?",
+"ok": "asi 26 kWh/(m²·a)",
+"w": [
+"asi 3,5 kWh/(m²·a)",
+"asi 15 kWh/(m²·a)",
+"asi 60 kWh/(m²·a)"
+],
+"x": "n<sub>50</sub> = 0,6 → asi 3,5 kWh/(m²·a); <b>n<sub>50</sub> = 4,5 → asi 26 kWh/(m²·a)</b> – víc, než je celá potřeba tepla pasivního domu (15).",
+"note": "",
+"img": "",
+"id": "E07-02"
+},
+{
+"L": "E07",
+"s": 9,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Jaká je doporučená hodnota n<sub>50,N</sub> (úroveň I) pro budovu s přirozeným nebo kombinovaným větráním?",
+"ok": "4,5 h⁻¹",
+"w": [
+"3,0 h⁻¹",
+"1,5 h⁻¹",
+"0,6 h⁻¹"
+],
+"x": "Úroveň I: přirozené <b>4,5</b> – nucené 1,5 – nucené se ZZT 1,0 – pasivní 0,6 h⁻¹. Úroveň II je přísnější (3,0 / 1,2 / 0,8 / 0,4).",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "E07-03"
+},
+{
+"L": "E07",
+"s": 9,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Jaká je doporučená hodnota n<sub>50,N</sub> (úroveň I) pro budovu s nuceným větráním se zpětným získáváním tepla (není pasivní)?",
+"ok": "1,0 h⁻¹",
+"w": [
+"1,5 h⁻¹",
+"0,6 h⁻¹",
+"4,5 h⁻¹"
+],
+"x": "Nucené větrání se ZZT: úroveň I <b>1,0</b>, úroveň II 0,8 h⁻¹. Pasivní budovy 0,6 / 0,4.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "E07-04"
+},
+{
+"L": "E07",
+"s": 11,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Lze splnění požadavku n<sub>50</sub> ≤ 0,6 h⁻¹ u pasivního domu prokázat výpočtem?",
+"ok": "ne, jen měřením",
+"w": [
+"ano, z kontroly projektové dokumentace",
+"ano, výpočtem podle TNI 73 0329",
+"ano, odhadem podle druhu konstrukcí"
+],
+"x": "Průvzdušnost pasivní budovy se ověřuje <b>pouze měřením</b> (Blower Door test). V projektu je to jen předpoklad.",
+"note": "",
+"img": "",
+"id": "E07-05"
+},
+{
+"L": "E07",
+"s": 12,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Co měří tlaková zkouška průvzdušnosti (Blower Door)?",
+"ok": "průtok vzduchu netěsnostmi při tlakovém rozdílu 50 Pa",
+"w": [
+"skutečnou výměnu vzduchu infiltrací v provozu",
+"tepelnou ztrátu budovy větráním za celý rok",
+"povrchové teploty v okolí netěsností obálky"
+],
+"x": "Tlaková metoda <b>neměří infiltraci za provozu</b> – měří průtok při uměle vyvolaném rozdílu (50 Pa). Infiltraci lze z výsledků jen odhadnout.",
+"note": "",
+"img": "",
+"id": "E07-06"
+},
+{
+"L": "E07",
+"s": 12,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Jaké podmínky jsou ideální pro měření průvzdušnosti tlakovou metodou?",
+"ok": "malý teplotní rozdíl a slabý vítr",
+"w": [
+"velký teplotní rozdíl a silný vítr",
+"mráz pod −10 °C a bezvětří",
+"déšť a vysoká vlhkost vzduchu"
+],
+"x": "Vítr a teplotní rozdíl vyvolávají vlastní tlakové rozdíly, které měření zkreslují – ideální je <b>malý ΔT a slabý vítr</b>.",
+"note": "",
+"img": "",
+"id": "E07-07"
+},
+{
+"L": "E07",
+"s": 16,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Která metoda zkoušky průvzdušnosti se hodí pro mezioperační kontrolu, kdy lze vady ještě opravit?",
+"ok": "metoda 2 – zkouška obálky budovy",
+"w": [
+"metoda 1 – budova v provozním stavu",
+"metoda 3 – zkouška pro zvláštní účel",
+"termografie bez vyvolaného podtlaku"
+],
+"x": "<b>Metoda 2</b>: utěsní se všechny záměrné otvory – testuje se obálka. Ideální v době, kdy je vzduchotěsnicí vrstva ještě přístupná.",
+"note": "",
+"img": "",
+"id": "E07-08"
+},
+{
+"L": "E07",
+"s": 20,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Z jakých rozměrů se počítá vnitřní objem V pro výpočet n<sub>50</sub>?",
+"ok": "z celkových vnitřních rozměrů",
+"w": [
+"z vnějších rozměrů budovy",
+"z obestavěného prostoru",
+"z osových rozměrů konstrukcí"
+],
+"x": "Objem pro n<sub>50</sub> = vzduch uvnitř → <b>vnitřní rozměry</b>. Pozor: plochy obálky pro U<sub>em</sub> se naopak berou z vnějších rozměrů.",
+"note": "",
+"img": "",
+"id": "E07-09"
+},
+{
+"L": "E07",
+"s": 18,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Při 50 Pa netěsnostmi proteklo 300 m³/h, vnitřní objem budovy je 500 m³. Jaká je intenzita výměny vzduchu n<sub>50</sub>?",
+"ok": "0,6 h⁻¹",
+"w": [
+"1,67 h⁻¹",
+"0,06 h⁻¹",
+"6,0 h⁻¹"
+],
+"x": "n<sub>50</sub> = V<sub>50</sub> / V = 300 / 500 = <b>0,6 h⁻¹</b> – právě limit pasivního domu.",
+"note": "",
+"img": "",
+"id": "E07-10"
+},
+{
+"L": "E07",
+"s": 25,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Co platí o měření termokamerou (IČ termografii)?",
+"ok": "povrchové teploty se dopočítávají z vyzařování",
+"w": [
+"teploty se měří přímo dotykem čidla",
+"termogram přímo udává tepelnou ztrátu",
+"funguje i bez rozdílu teplot uvnitř a venku"
+],
+"x": "Termokamera snímá záření a <b>teplotu dopočítává</b> (emisivita!). Slouží k lokalizaci vad, ne k určení tepelných ztrát.",
+"note": "",
+"img": "",
+"id": "E07-11"
+},
+{
+"L": "E07",
+"s": 23,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Která metoda hledání netěsností potřebuje rozdíl teplot mezi interiérem a exteriérem?",
+"ok": "infračervená termografie",
+"w": [
+"generátor inertního dýmu",
+"žárový anemometr",
+"cvičená dlaň měřiče"
+],
+"x": "Netěsnost je na termogramu vidět jen tehdy, když proudí <b>studenější (teplejší) vzduch</b> – je nutný teplotní rozdíl.",
+"note": "",
+"img": "",
+"id": "E07-12"
+},
+{
+"L": "E07",
+"s": 27,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Kam se v konstrukci umisťuje vzduchotěsnicí vrstva?",
+"ok": "co nejblíže interiéru",
+"w": [
+"na vnější líc za tepelnou izolaci",
+"doprostřed vrstvy tepelné izolace",
+"do větrané vzduchové mezery"
+],
+"x": "Vzduchotěsnicí vrstva obaluje celou vytápěnou zónu a sedí <b>co nejblíž interiéru</b> – plní zároveň funkci parozábrany/parobrzdy.",
+"note": "",
+"img": "",
+"id": "E07-13"
+},
+{
+"L": "E07",
+"s": 30,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Jaký faktor difúzního odporu by měla mít OSB deska použitá jako vzduchotěsnicí a parobrzdná vrstva?",
+"ok": "větší než 250",
+"w": [
+"menší než 10",
+"přibližně 1",
+"přibližně 35"
+],
+"x": "Vhodné jsou OSB s <b>μ > 250</b>; spoje pero-drážka se lepí PU lepidlem a přelepují páskami.",
+"note": "",
+"img": "",
+"id": "E07-14"
+},
+{
+"L": "E07",
+"s": 30,
+"t": "tt_vzduch",
+"typ": "číslo",
+"q": "Nad jakou teplotou se smí přelepovat spoje OSB desek vzduchotěsnicími páskami?",
+"ok": 10,
+"u": "°C",
+"rng": null,
+"x": "Pásky se lepí na čistý suchý povrch při teplotách <b>nad 10 °C</b>; namáhané spoje a rohy se penetrují.",
+"note": "",
+"img": "",
+"id": "E07-15"
+},
+{
+"L": "E07",
+"s": 33,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Co tvoří vzduchotěsnicí vrstvu u stěn ze ztraceného bednění?",
+"ok": "interiérová omítka",
+"w": [
+"betonové jádro stěny",
+"tvarovky z EPS",
+"stěrka vnějšího ETICS"
+],
+"x": "U systémů ztraceného bednění se vzduchotěsnost musí zajistit <b>vnitřní omítkou</b> (spoje tvarovek netěsní).",
+"note": "",
+"img": "",
+"id": "E07-16"
+},
+{
+"L": "E07",
+"s": 28,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Co nesmí porušit kotvy ETICS u zdiva z vápenopískových cihel?",
+"ok": "vnější stěrku tvořící vzduchotěsnicí vrstvu",
+"w": [
+"parozábranu na vnitřní straně stěny",
+"vnitřní omítku pod keramickými obklady",
+"hydroizolaci v patě obvodové stěny"
+],
+"x": "Když vzduchotěsnost tvoří <b>exteriérová stěrka</b> na zdivu, nesmí ji kotvy zateplení proděravět.",
+"note": "",
+"img": "",
+"id": "E07-17"
+},
+{
+"L": "E07",
+"s": 8,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Jakou třídu průvzdušnosti funkčních spár lehkého obvodového pláště vyžaduje ČSN 73 0540-2 u budov s výlučně nuceným větráním?",
+"ok": "LP2",
+"w": [
+"LP1",
+"LP3",
+"LP5"
+],
+"x": "Přirozené nebo kombinované větrání → LP1; <b>výlučně nucené → LP2</b>.",
+"note": "Hodnota podle ČSN 73 0540-2:2011 z přednášky – ověřit proti vydání 2025.",
+"img": "",
+"id": "E07-18"
+},
+{
+"L": "E07",
+"s": 2,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "Kde dochází v zimě u vícepodlažní budovy k exfiltraci teplého vlhkého vzduchu netěsnostmi?",
+"ok": "nahoře (A) – nad neutrální rovinou",
+"w": [
+"dole (B) – pod neutrální rovinou",
+"rovnoměrně ve všech podlažích",
+"jen v úrovni neutrální roviny"
+],
+"x": "Teplý vzduch stoupá (komínový efekt): <b>horní podlaží – exfiltrace</b>, spodní – infiltrace. Exfiltrace vlhkého vzduchu ohrožuje konstrukce kondenzací.",
+"note": "",
+"img": "infiltrace",
+"id": "E07-19"
+},
+{
+"L": "E07",
+"s": 14,
+"t": "tt_vzduch",
+"typ": "výběr",
+"q": "K čemu slouží zařízení osazené do vstupních dveří?",
+"ok": "k měření průvzdušnosti obálky (n<sub>50</sub>)",
+"w": [
+"k nucenému větrání se zpětným ziskem tepla",
+"k měření součinitele U vstupních dveří",
+"k vysoušení novostavby po omítkách"
+],
+"x": "Je to <b>Blower Door</b> – ventilátor vyvolá podtlak/přetlak (typicky 50 Pa) a z průtoku se spočítá n<sub>50</sub>.",
+"note": "",
+"img": "blower",
+"id": "E07-20"
+},
+{
+"L": "E08",
+"s": 13,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Od kterého roku musí být nové budovy veřejného sektoru budovami s nulovými emisemi (ZEB)?",
+"ok": 2028,
+"u": "",
+"rng": null,
+"x": "Podle EPBD IV: nové budovy <b>veřejného sektoru od 2028</b>, všechny ostatní nové budovy od 2030.",
+"note": "",
+"img": "",
+"id": "E08-01"
+},
+{
+"L": "E08",
+"s": 13,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Od kterého roku musí být budovami s nulovými emisemi (ZEB) všechny nové budovy?",
+"ok": 2030,
+"u": "",
+"rng": null,
+"x": "Všechny nové budovy od <b>2030</b> (veřejný sektor už od 2028).",
+"note": "",
+"img": "",
+"id": "E08-02"
+},
+{
+"L": "E08",
+"s": 8,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "O kolik musí být prahová hodnota budovy s nulovými emisemi (ZEB) přísnější než u nZEB?",
+"ok": "alespoň o 10 %",
+"w": [
+"alespoň o 20 %",
+"alespoň o 40 %",
+"alespoň o 50 %"
+],
+"x": "ZEB: spotřeba (on-site) aspoň <b>o 10 % nižší</b> než u současné nZEB, nulové emise z fosilních paliv v místě a zbytek kryt z OZE.",
+"note": "",
+"img": "",
+"id": "E08-03"
+},
+{
+"L": "E08",
+"s": 8,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co nesmí budova s nulovými emisemi (ZEB) produkovat v místě budovy?",
+"ok": "emise uhlíku z fosilních paliv",
+"w": [
+"žádný odpadní vzduch z větrání",
+"žádnou elektřinu do sítě",
+"žádné teplo pro sousední budovy"
+],
+"x": "ZEB má <b>nulové emise z fosilních paliv na místě</b> – to v praxi znamená konec plynových kotlů v nových budovách.",
+"note": "",
+"img": "",
+"id": "E08-04"
+},
+{
+"L": "E08",
+"s": 21,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jaký podíl energeticky nejhorších nerezidenčních budov musí být podle EPBD IV renovován do roku 2030?",
+"ok": "16 %",
+"w": [
+"26 %",
+"10 %",
+"50 %"
+],
+"x": "MEPS pro nerezidenční budovy: <b>16 % nejhorších do 2030</b>, 26 % nejhorších do 2033.",
+"note": "",
+"img": "",
+"id": "E08-05"
+},
+{
+"L": "E08",
+"s": 21,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Kolik procent energeticky nejhorších nerezidenčních budov má být renovováno do roku 2033?",
+"ok": 26,
+"u": "%",
+"rng": null,
+"x": "Do 2030 16 %, do <b>2033 26 %</b> nejhorších nerezidenčních budov.",
+"note": "",
+"img": "",
+"id": "E08-06"
+},
+{
+"L": "E08",
+"s": 21,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "O kolik má do roku 2035 klesnout průměrná spotřeba primární energie rezidenčních budov oproti roku 2020?",
+"ok": "o 20 až 22 %",
+"w": [
+"o 10 až 16 %",
+"o 45 až 50 %",
+"o 55 až 60 %"
+],
+"x": "Národní trajektorie: −16 % do 2030 a <b>−20 až 22 % do 2035</b>. U obytných budov tedy nejsou plošné MEPS, ale průměr fondu.",
+"note": "",
+"img": "",
+"id": "E08-07"
+},
+{
+"L": "E08",
+"s": 20,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co jsou MEPS?",
+"ok": "minimální normy náročnosti stávajících budov",
+"w": [
+"minimální požadavky na nové budovy ZEB",
+"evropský systém obchodování s emisemi",
+"metodika výpočtu uhlíkové stopy LCA"
+],
+"x": "MEPS = <b>minimum energy performance standards</b> – stávající budovy musí do určitého data nebo při prodeji, pronájmu apod. splnit požadavek, jinak je čeká renovace.",
+"note": "",
+"img": "",
+"id": "E08-08"
+},
+{
+"L": "E08",
+"s": 20,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Na jaký standard musí rozsáhlá renovace transformovat budovu od 1. 1. 2030?",
+"ok": "na budovu s nulovými emisemi (ZEB)",
+"w": [
+"na budovu s téměř nulovou spotřebou (nZEB)",
+"na pasivní dům podle TNI 73 0329",
+"na budovu energetické třídy C"
+],
+"x": "Rozsáhlá renovace: do konce 2029 na nZEB, <b>od 1. 1. 2030 na ZEB</b>.",
+"note": "",
+"img": "",
+"id": "E08-09"
+},
+{
+"L": "E08",
+"s": 20,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co je postupná rozsáhlá renovace?",
+"ok": "renovace v krocích stanovených v renovačním pasu",
+"w": [
+"renovace jen obálky budovy bez TZB",
+"renovace dokončená vždy do jednoho roku",
+"renovace jen veřejných budov nad 250 m²"
+],
+"x": "Staged deep renovation = rozsáhlá renovace v <b>co nejvíce krocích podle renovačního pasu</b>.",
+"note": "",
+"img": "",
+"id": "E08-10"
+},
+{
+"L": "E08",
+"s": 31,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Pro jaké nové budovy se má podle EPBD IV od roku 2028 počítat GWP za celý životní cyklus?",
+"ok": "nad 1 000 m²",
+"w": [
+"nad 250 m²",
+"nad 500 m²",
+"nad 2 000 m²"
+],
+"x": "GWP v průkazu: nové budovy <b>nad 1 000 m² od 2028</b>, všechny nové od 2030.",
+"note": "",
+"img": "",
+"id": "E08-11"
+},
+{
+"L": "E08",
+"s": 13,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Pro které nové budovy platí povinnost instalovat solární systémy jako první (od konce roku 2026)?",
+"ok": "veřejné a nerezidenční nad 250 m²",
+"w": [
+"všechny nové rodinné a bytové domy",
+"jen budovy s plochou nad 2 000 m²",
+"jen budovy s plochou střechou"
+],
+"x": "Nejdřív <b>veřejné a nerezidenční nad 250 m²</b>, rezidenční nové budovy a krytá parkoviště od 2030.",
+"note": "",
+"img": "",
+"id": "E08-12"
+},
+{
+"L": "E08",
+"s": 14,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Kolik dobíjecích bodů musí mít nová nerezidenční budova s více než 5 parkovacími místy?",
+"ok": "nejméně 1 na každých 5 míst",
+"w": [
+"nejméně 1 na každých 10 míst",
+"nejméně 1 na každých 20 míst",
+"nejméně 1 na celé parkoviště"
+],
+"x": "Nerezidence nad 5 míst: <b>1 dobíjecí bod na 5 míst</b>, kabeláž pro 50 % míst a kabelovody pro zbytek.",
+"note": "Druhá prezentace (EkoWATT, sl. 30) uvádí u >10 míst 1 bod / 10 míst – zřejmě stávající budovy; ověřit.",
+"img": "",
+"id": "E08-13"
+},
+{
+"L": "E08",
+"s": 15,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Kolik míst pro jízdní kola na bytovou jednotku vyžaduje EPBD IV u nových rezidenčních budov?",
+"ok": 2,
+"u": "",
+"rng": null,
+"x": "Rezidenční novostavby: <b>2 místa pro kola na byt</b>; nerezidenční 15 % průměrného (10 % návrhového) počtu uživatelů.",
+"note": "",
+"img": "",
+"id": "E08-14"
+},
+{
+"L": "E08",
+"s": 11,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Do kterého perimetru podle ČSN EN ISO 52000-1 patří elektřina ze sítě a sdílená energie z OZE?",
+"ok": "distant (vzdálený)",
+"w": [
+"on-site (na pozemku)",
+"nearby (v blízkosti)",
+"off-grid (mimo síť)"
+],
+"x": "On-site = budova a pozemek; nearby = účinné SZTE, OZE „za plotem“; <b>distant = sdílení OZE, elektřina ze sítě</b>, plyn s podílem OZE.",
+"note": "",
+"img": "",
+"id": "E08-15"
+},
+{
+"L": "E08",
+"s": 4,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co znamená princip „worst performing buildings first“?",
+"ok": "renovace se zaměří nejdřív na nejhorší budovy",
+"w": [
+"renovují se nejdřív nejstarší památky",
+"dotace dostanou nejdřív nejlepší projekty",
+"nové budovy se staví na místě nejhorších"
+],
+"x": "Renovační vlna má začít u <b>energeticky nejhorších budov</b> – tam je úspora nejvyšší.",
+"note": "",
+"img": "",
+"id": "E08-16"
+},
+{
+"L": "E08",
+"s": 29,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Jaký podíl OZE musí mít účinná soustava zásobování teplem, aby mohla krýt spotřebu ZEB?",
+"ok": "alespoň 50 %",
+"w": [
+"alespoň 20 %",
+"alespoň 80 %",
+"100 %"
+],
+"x": "Účinná SZTE: <b>50 % OZE</b>, nebo 50 % odpadního tepla, nebo 50 % jejich kombinace, nebo 80 % tepla z vysokoúčinné KVET.",
+"note": "",
+"img": "",
+"id": "E08-17"
+},
+{
+"L": "E08",
+"s": 33,
+"t": "tt_predpisy",
+"typ": "číslo",
+"q": "Po kolika letech se má aktualizovat národní plán renovace budov?",
+"ok": 5,
+"u": "let",
+"rng": null,
+"x": "Plán renovace budov se zpracovává <b>každých 5 let</b> (první návrh do konce roku 2025).",
+"note": "",
+"img": "",
+"id": "E08-18"
+},
+{
+"L": "E08",
+"s": 33,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "Co jsou jednotná kontaktní místa (one-stop-shops)?",
+"ok": "místa, kde vlastník vyřeší celou renovaci",
+"w": [
+"úřady, které vydávají stavební povolení",
+"prodejny stavebnin s energetickými poradci",
+"databáze všech PENB v České republice"
+],
+"x": "One-stop-shop má vlastníkovi <b>zařídit renovaci na klíč</b> – poradenství, projekt, financování (v přednášce třeba přes stavební spořitelny).",
+"note": "",
+"img": "",
+"id": "E08-19"
+},
+{
+"L": "E08",
+"s": 44,
+"t": "tt_predpisy",
+"typ": "výběr",
+"q": "O kolik může podle Šance pro budovy snížit CO<sub>2</sub>ekv. renovace z neúsporného na vysoký standard?",
+"ok": "až o 90 %",
+"w": [
+"až o 20 %",
+"až o 50 %",
+"až o 10 %"
+],
+"x": "Budovy tvoří u nás aspoň 34,6 % CO<sub>2</sub>ekv.; renovace z neúsporného na vysoký standard ušetří <b>až 90 %</b>.",
+"note": "",
+"img": "",
+"id": "E08-20"
+}
+]
