@@ -26,7 +26,9 @@ const LEN_MULT = {short:0.3, mid:0.5, long:0.8};
 const XP_PER_LEVEL = {short:15, mid:20, long:30};
 const MAX_LEVEL = 20;
 function mult(){ return LEN_MULT[S.settings.length]||0.5; }
-function price(slot,tier,p){ const sl=(p&&slotOf(p,slot))||SLOTMAP[slot]; return Math.max(5, Math.round(sl.items[tier-1][4]*mult()/5)*5); }
+// 17. 12. 2026 (v53): drahé věci zlevněné – část základní ceny nad 300 se počítá jen ze 40 % (varianta B; odměny beze změny)
+function priceBase(b){ return b<=300 ? b : 300+(b-300)*0.4; }
+function price(slot,tier,p){ const sl=(p&&slotOf(p,slot))||SLOTMAP[slot]; return Math.max(5, Math.round(priceBase(sl.items[tier-1][4])*mult()/5)*5); }
 function bounty(mi){ return Math.round(MONSTERS[mi].gold*mult()/10)*5; } // od v31 poloviční
 function level(p){ return Math.min(MAX_LEVEL, 1+Math.floor((p.xp||0)/(XP_PER_LEVEL[S.settings.length]||20))); }
 function xpInfo(p){ const per=XP_PER_LEVEL[S.settings.length]||20, L=level(p); if(L>=MAX_LEVEL) return {L, cur:per, per, max:true}; return {L, cur:(p.xp||0)-(L-1)*per, per}; }
