@@ -122,14 +122,14 @@ const XP_VYJ = {
   'm_slet':'Myslet je vyjmenované slovo po M.', 'f_alka':'Po F nemáme žádná vyjmenovaná slova, proto píšeme měkké i.', 'hm_z':'Hmyz je vyjmenované slovo po M.',
   'l_že':'Lyže je vyjmenované slovo po L.', 'm_nce':'Mince není vyjmenované slovo po M, proto píšeme měkké i.', 'kob_la':'Kobyla je vyjmenované slovo po B.',
   'v_soký':'Vysoký je vyjmenované slovo po V.', 'b_tva':'Bitva je od slova bít (tlouct), ne od být. Není to vyjmenované slovo, proto píšeme měkké i.',
-  'zv_k':'Zvyk je příbuzné slovo k vyjmenovanému slovu zvykat, proto y.', 'p_kat':'Pykat je vyjmenované slovo po P.',
+  'zv_k':'Zvyk je příbuzné slovo k vyjmenovanému slovu zvykat, proto y.', 'kop_to':'Kopyto je vyjmenované slovo po P.',
 };
 const XP_END = {'hra_':'hrady','plo_':'ploty','le_|d':'ledu','du_':'duby','zu_':'zuby','vů_':'vozy','nů_':'nože','le_|v':'lvi','mrá_':'mrazy','chlé_':'chleba','sní_':'sněhu',
   'ha_':'hadi','klu_':'kluci','ko_':'kosi','ry_':'ryby','hla_':'hladu','kabá_':'kabáty','no_':'nosy'};
 const XP_UU_ALT = {'d_m':'domy','k_ň':'koně','st_l':'stoly','p_l':'polovina','m_j':'moje','h_l':'hole','l_žko':'lože','v_z':'vozy','dv_r':'dvora'};
 const XP_BIG = {petr:'jméno člověka',eva:'jméno člověka',jana:'jméno člověka','tomáš':'jméno člověka',karel:'jméno člověka',lucie:'jméno člověka',ondra:'jméno člověka',
   praha:'jméno města',brno:'jméno města',ostrava:'jméno města','plzeň':'jméno města',vltava:'jméno řeky',labe:'jméno řeky','sněžka':'jméno hory','alík':'jméno psa',micka:'jméno kočky'};
-const XP_SYL = {'ko-lo':'ko-lo','má-ma':'má-ma','au-to':'au-to','pes':'pes','vlak':'vlak','hra':'hra','ban-án':'ba-nán','ko-čka':'ko-čka','slun-ce':'slun-ce',
+const XP_SYL = {'ko-lo':'ko-lo','má-ma':'má-ma','au-to':'au-to','pes':'pes','vlak':'vlak','hra':'hra','ba-nán':'ba-nán','ko-čka':'ko-čka','slun-ce':'slun-ce',
   'mo-týl':'mo-týl','zmrz-li-na':'zmrz-li-na','au-to-bus':'au-to-bus','te-le-vi-ze':'te-le-vi-ze','čo-ko-lá-da':'čo-ko-lá-da','pa-pou-šek':'pa-pou-šek','ko-lo-běž-ka':'ko-lo-běž-ka',
   'be-ru-ška':'be-ru-ška','ok-no':'ok-no','dům':'dům'};
 const XP_KIND = {oznamovací:'něco nám oznamuje (sděluje) a končí tečkou.', tázací:'na něco se ptá a končí otazníkem.',
@@ -160,8 +160,8 @@ const XP_CAT = {
   arith(pr){ const t=XP.toks(XP.plain(pr.q)); if(t.length===3 && typeof t[0]==='number' && typeof t[2]==='number') return xpOp(t[0],t[1],t[2]); return null; },
   missing(pr){ const t=XP.toks(XP.plain(pr.q)).filter(x=>x!=='-'), B=XP.b; const e=t.indexOf('='); if(e!==3) return null;
     const [x,op,y]=t, c=t[4], small=pr.cat==='missing10';
-    if(x==='?' && op==='+'){ const r=c-y; return `Hledáme číslo, ke kterému když přičteme ${y}, dostaneme ${c}.<br>${small&&r<=9?`Počítej od ${y} dál až k ${c}: ${XP.run(y,1,r)} – to je ${xpKrok(r)}.<br>`:''}Spočítáš to i odčítáním: ${c} − ${y} = ${B(r)}.<br>Zkouška: ${r} + ${y} = ${c}.`; }
-    if(y==='?' && op==='+'){ const r=c-x; return `Kolik musíme přidat k ${x}, abychom měli ${c}?<br>${small&&r<=9?`Počítej od ${x} dál až k ${c}: ${XP.run(x,1,r)} – to je ${xpKrok(r)}.<br>`:''}Spočítáš to i odčítáním: ${c} − ${x} = ${B(r)}.<br>Zkouška: ${x} + ${r} = ${c}.`; }
+    if(x==='?' && op==='+'){ const r=c-y; return `Hledáme číslo, ke kterému přičteme ${y} a dostaneme ${c}.<br>${small&&r<=9?`Počítej od ${y} dál až do ${c}: ${XP.run(y,1,r)} – to ${kus(r,'je','jsou','je')} ${xpKrok(r)}.<br>`:''}Spočítáš to i odčítáním: ${c} − ${y} = ${B(r)}.<br>Zkouška: ${r} + ${y} = ${c}.`; }
+    if(y==='?' && op==='+'){ const r=c-x; return `Kolik musíme přidat k číslu ${x}, abychom měli ${c}?<br>${small&&r<=9?`Počítej od ${x} dál až do ${c}: ${XP.run(x,1,r)} – to ${kus(r,'je','jsou','je')} ${xpKrok(r)}.<br>`:''}Spočítáš to i odčítáním: ${c} − ${x} = ${B(r)}.<br>Zkouška: ${x} + ${r} = ${c}.`; }
     if(y==='?' && op==='−'){ const r=x-c; return `Od ${x} jsme něco odebrali a zbylo ${c}. Kolik jsme odebrali?<br>${x} − ${c} = ${B(r)}.<br>Zkouška: ${x} − ${r} = ${c}.`; }
     if(x==='?' && op==='−'){ const r=c+y; return `Od neznámého čísla jsme odebrali ${y} a zbylo ${c}. Původně tedy bylo ${c} + ${y} = ${B(r)}.`; }
     return null; },
@@ -173,18 +173,19 @@ const XP_CAT = {
   order(pr){ const t=XP.toks(XP.plain(pr.q)).filter(x=>x!=='-'); return t.length>=5 ? xpOrder(t) : null; },
   rem(pr){ const t=XP.toks(XP.plain(pr.q)); if(t.length!==3) return null; const c=t[0], d=t[2], q=Math.floor(c/d), r=c%d;
     return `Hledáme, kolikrát se ${d} vejde do ${c}.<br>Počítej po ${d}: ${XP.mult(d,c)}${(q+1)*d>c?' – další by už bylo '+((q+1)*d)+', to je víc než '+c:''}.<br>Nejblíž pod ${c} je ${q*d}, to je ${q} · ${d}.<br>Do ${c} chybí ještě ${c} − ${q*d} = ${r}. To je <b>zbytek</b> (musí být menší než ${d}).<br>Výsledek: ${XP.b(q+' zbytek '+r)}.`; },
-  fractions(pr){ const m=String(pr.q).match(/<span>(\d+)<\/span><span>(\d+)<\/span><\/span>\s*z\s*(\d+)/); if(!m) return null;
+  fractions(pr){ const m=String(pr.q).match(/<span>(\d+)<\/span><span>(\d+)<\/span><\/span>\s*ze?\s*(\d+)/); if(!m) return null;
     const n=+m[1], d=+m[2], tot=+m[3], part=tot/d;
-    return `${frac(n,d)} z ${tot}: rozděl ${tot} na ${d} stejné díly – jeden díl je ${tot} : ${d} = ${part}.${n>1?`<br>Vezmeme ${n} ${kus(n,'díl','díly','dílů')}: ${n} · ${part} = ${XP.b(n*part)}.`:`<br>Jeden díl je ${XP.b(part)}.`}`; },
+    return `${frac(n,d)} ${zN(tot)}: rozděl ${tot} na ${d} ${kus(d,'stejný díl','stejné díly','stejných dílů')} – jeden díl je ${tot} : ${d} = ${part}.${n>1?`<br>Vezmeme ${n} ${kus(n,'díl','díly','dílů')}: ${n} · ${part} = ${XP.b(n*part)}.`:`<br>Jeden díl je ${XP.b(part)}.`}`; },
   round(pr){ const pl=XP.plain(pr.q), n=XP.nums(pl)[0], t=/tisíce/.test(pl)?1000:/stovky/.test(pl)?100:10;
     const place={10:'jednotek',100:'desítek',1000:'stovek'}[t], dg=Math.floor(n/(t/10))%10, down=Math.floor(n/t)*t, up=down+t, nm={10:'desítky',100:'stovky',1000:'tisíce'}[t];
+    if(n===down) return `Číslo ${fmt(n)} už je na ${nm} zaokrouhlené – zůstane stejné: ${XP.b(fmt(n))}.`;
     return `Číslo ${fmt(n)} leží mezi ${fmt(down)} a ${fmt(up)}.<br>Při zaokrouhlování na ${nm} rozhoduje číslice na místě ${place}: je to ${XP.b(dg)}.<br>${dg<5?'0, 1, 2, 3, 4 → zaokrouhlujeme dolů':'5, 6, 7, 8, 9 → zaokrouhlujeme nahoru'}: ${fmt(n)} → ${XP.b(dg<5?down:up)}.`; },
   seq(pr){ const s=XP.nums(XP.plain(pr.q).replace(/^.*?:/,'')); if(s.length<3) return null; const d=s[1]-s[0], up=d>0, k=Math.abs(d);
     const chain=s.map(fmt).join(` <span class="xpstep">${up?'+':'−'}${k}</span> `);
     return `Podívej se, jak se čísla mění: ${chain}<br>Každé další číslo je o ${k} ${up?'větší':'menší'}.<br>Proto další bude ${fmt(s[s.length-1])} ${up?'+':'−'} ${k} = ${XP.b(s[s.length-1]+d)}.`; },
   dbl(pr){ const pl=XP.plain(pr.q), n=XP.nums(pl)[0];
     if(/Polovina/.test(pl)){ const h=n/2, A=Math.floor(n/20)*20, Bq=n-A;
-      return `Polovina = rozdělíme číslo na dvě stejné části.<br>${n>=20&&A&&Bq?`Rozlož si ${n} = ${A} + ${Bq}. Polovina z ${A} je ${A/2}, polovina z ${Bq} je ${Bq/2}. ${A/2} + ${Bq/2} = ${h}.<br>`:''}Polovina z ${n} je ${XP.b(h)}, protože ${h} + ${h} = ${n}.`; }
+      return `Polovinu najdeme tak, že číslo rozdělíme na dvě stejné části.<br>${n>=20&&A&&Bq?`Rozlož si ${n} = ${A} + ${Bq}. Polovina ${zN(A)} je ${A/2}, polovina ${zN(Bq)} je ${Bq/2}. ${A/2} + ${Bq/2} = ${h}.<br>`:''}Polovina ${zN(n)} je ${XP.b(h)}, protože ${h} + ${h} = ${n}.`; }
     const t=n-n%10, u=n%10;
     return `Dvojnásobek = dvakrát totéž číslo: ${n} + ${n} = ${XP.b(2*n)}.${n>10&&u&&t?`<br>(Desítky: ${t} + ${t} = ${2*t}, jednotky: ${u} + ${u} = ${2*u}, dohromady ${2*t} + ${2*u} = ${2*n}.)`:''}`; },
   money(pr){ const pl=XP.plain(pr.q), n=XP.nums(pl), B=XP.b;
@@ -218,7 +219,7 @@ const XP_CAT = {
     const base='Malá ručička ukazuje hodiny, velká (červená) ukazuje minuty.<br>';
     if(m===0) return base+`Velká ručička je nahoře na 12 → celá hodina. Malá ručička ukazuje na ${h} → ${B(clockLabel(h,m))}.`;
     if(m===30) return base+`Velká ručička je dole na 6 → uběhla půlhodina. Malá ručička je mezi ${h} a ${nx} → je ${B(clockLabel(h,m))}.`;
-    if(m===15) return base+`Velká ručička je na 3 → uběhla čtvrthodina. Malá ručička je kousek za ${h} a míří k ${nx} → je ${B(clockLabel(h,m))}.`;
+    if(m===15) return base+`Velká ručička je na 3 → uběhla čtvrthodina. Malá ručička je kousek za ${h} a míří k číslu ${nx} → je ${B(clockLabel(h,m))}.`;
     return base+`Velká ručička je na 9 → uběhly tři čtvrtě hodiny. Malá ručička je už skoro u ${nx} → je ${B(clockLabel(h,m))}.`; },
   m_axis(pr){ const k=xpKey(pr), st=+k[2], v=+k[3], lab=st*5, base=Math.floor(v/lab)*lab, c=(v-base)/st;
     return `Číslo je napsané jen u dlouhých čárek. Každá další čárka je o ${st} víc.<br>${c===0?`Šipka ukazuje přímo na dlouhou čárku s číslem ${XP.b(v)}.`:`Šipka je ${c} ${kus(c,'čárku','čárky','čárek')} za číslem ${base}: ${base} → ${XP.run(base,st,c)}.<br>Šipka ukazuje ${XP.b(v)}.`}`; },
@@ -247,7 +248,7 @@ const XP_CAT = {
   /* ---------- čeština ---------- */
   cj_iy(pr){ const g=xpGap(pr), ans=xpOpt(pr), w=g.replace('_',ans), pre=g.split('_')[0], c=/ch$/.test(pre)?'ch':pre.slice(-1);
     if('žščřcj'.includes(c)) return `${XP.b(c)} je <b>měkká</b> souhláska – po ní píšeme měkké i: ${XP.b(w)}.<br>Měkké souhlásky: ž, š, č, ř, c, j (a ď, ť, ň).`;
-    if('dtn'.includes(c) && ans==='i') return `Tady čteme ${c} měkce (${{d:'ďi',t:'ťi',n:'ňi'}[c]}) – proto píšeme měkké i: ${XP.b(w)}.<br>Když bychom napsali y, četlo by se tvrdě (${c}y).`;
+    if('dtn'.includes(c) && ans==='i') return `Tady čteme ${c} měkce (${{d:'ďi',t:'ťi',n:'ňi'}[c]}) – proto píšeme měkké i: ${XP.b(w)}.<br>Kdybychom napsali y, četlo by se tvrdě (${c}y).`;
     return `${XP.b(c)} je <b>tvrdá</b> souhláska – po ní píšeme tvrdé y: ${XP.b(w)}.<br>Tvrdé souhlásky: h, ch, k, r, d, t, n.`; },
   cj_vyj(pr){ const g=xpGap(pr), t=XP_VYJ[g]; if(!t) return null; return `${t}<br>Správně: ${XP.b(g.replace('_',xpOpt(pr)))}.<br><span class="sub">Po obojetných souhláskách (b, f, l, m, p, s, v, z) píšeme y jen ve vyjmenovaných slovech a ve slovech příbuzných.</span>`; },
   cj_end(pr){ const g=xpGap(pr), ans=xpOpt(pr), lng=XP_END[g+'|'+ans]||XP_END[g]; if(!lng) return null;
@@ -282,7 +283,7 @@ const XP_CAT = {
     if(k[0]==='abc'){ const i=ABC.indexOf(k[1]); if(i<0) return null; const sl=ABC.slice(Math.max(0,i-2),i+3).map((x,j)=>x===ABC[i+1]?XP.b(x):x).join(' ');
       return `Zarecituj si abecedu: … ${sl} …<br>Po ${k[1]} je ${XP.b(ABC[i+1])}.${ABC[i+1]==='CH'?' (CH je v české abecedě hned za H.)':''}`; }
     if(k[0]==='syl'){ const sp=XP_SYL[k[1]]||k[1], n=sp.split('-').length;
-      return `Vytleskej slovo po slabikách: ${XP.b(sp.replace(/-/g,' – '))}.<br>Tleskneš ${n}× → ${XP.b(n)} ${kus(n,'slabika','slabiky','slabik')}.${/-[^aáeéěiíoóuúůyý-]+(-|$)|^[^aáeéěiíoóuúůyý-]+-/.test(sp)?' Pozor: písmeno L nebo R mezi souhláskami tvoří slabiku samo (jako v <b>vlk</b>).':''}`; }
+      return `Vytleskej slovo po slabikách: ${XP.b(sp.replace(/-/g,' – '))}.<br>Tleskneš ${n}× → ${XP.b(n)} ${kus(n,'slabika','slabiky','slabik')}.${/-[^aáeéěiíoóuúůyý-]+(-|$)|^[^aáeéěiíoóuúůyý-]+-/.test(sp)?' Pozor: písmeno L nebo R mezi souhláskami tvoří slabiku samo (jako ve slově <b>vlk</b>).':''}`; }
     return null; },
   cj_sort(pr){ const k=xpKey(pr), list=(k[2]||'').split(','), last=k[1]==='L'; if(list.length<2) return null;
     return `Rozhoduje první písmeno. V abecedě jdou slova takto:<br>${list.map((w,i)=>`${i+1}. <b>${w.slice(0,cjFirst(w).length)}</b>${w.slice(cjFirst(w).length)}`).join(' &nbsp; ')}<br>${last?'Poslední':'První'} je ${XP.b(last?list[list.length-1]:list[0])}.`; },

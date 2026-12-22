@@ -12,6 +12,8 @@ const MINI = [
   {id:'shop', icon:'🛒', name:'Na trhu',           rec:'high', unit:'z 6'},
   {id:'col',  icon:'🎨', name:'Omalovánky'},
 ];
+// jednotka rekordu ve správném tvaru (1 tah, 3 tahy, 5 tahů)
+const miniUnit=(g,n)=>g.unit==='tahů'?plural(+n,'tah','tahy','tahů'):g.unit==='tónů'?plural(+n,'tón','tóny','tónů'):g.unit;
 function miniLevel(p){ return Math.max(0, Math.min(3, +((p&&p.grade)||0))); }
 function miniLocked(p){ if(!p || isTest(p) || (S.settings && S.settings.miniAfter===false)) return false; return !(p.today && p.today.date===todayKey() && p.today.done); }
 function miniRec(p, id){ const m=fx(p).mini||{}; return m[id+miniLevel(p)]; }
@@ -23,7 +25,7 @@ function miniView(){
   return `<div class="top"><button class="btn sec small" data-act="hero">← Zpět</button><h1>🧩 Zvídavé minihry</h1></div>
     ${lock?`<div class="card center" style="font-size:19px">🔒 Minihry se otevřou, až splníš dnešní úkol.<div style="margin-top:10px"><button class="btn ok" data-act="play">🧮 Jdu na úkol</button></div></div>`:''}
     <div class="minigrid">${MINI.map(m=>{ const r=m.rec&&miniRec(p,m.id);
-      return `<button class="mtile ${m.soon?'soon':''}" data-mini="${m.id}" ${lock||m.soon?'disabled':''}><span class="mti">${m.icon}</span><b>${m.name}</b><small>${m.soon?'už brzy':r!=null?`rekord ${r} ${m.unit}`:'&nbsp;'}</small></button>`; }).join('')}</div>`;
+      return `<button class="mtile ${m.soon?'soon':''}" data-mini="${m.id}" ${lock||m.soon?'disabled':''}><span class="mti">${m.icon}</span><b>${m.name}</b><small>${m.soon?'už brzy':r!=null?`rekord ${r} ${miniUnit(m,r)}`:'&nbsp;'}</small></button>`; }).join('')}</div>`;
 }
 const _renderMini=render;
 render=function(){
@@ -43,7 +45,7 @@ function miniWin(el, p, id, score, msg){
   const g=MINI.find(x=>x.id===id), f=fx(p); f.mini=f.mini||{}; const k=id+miniLevel(p), old=f.mini[k];
   const better = old==null || (g.rec==='low' ? score<old : score>old); if(better){ f.mini[k]=score; save(); }
   try{ sfx('fanfare', better); confetti(better?50:25); }catch(e){}
-  const box=mk('div','mgwin',`<div style="font-size:24px;font-weight:900">${msg||'🎉 Hotovo!'}</div><div style="margin:6px 0">${score} ${g.unit}${better?' – 🏆 nový rekord!':` (rekord ${old} ${g.unit})`}</div>`);
+  const box=mk('div','mgwin',`<div style="font-size:24px;font-weight:900">${msg||'🎉 Hotovo!'}</div><div style="margin:6px 0">${score} ${miniUnit(g,score)}${better?' – 🏆 nový rekord!':` (rekord ${old} ${miniUnit(g,old)})`}</div>`);
   const row=mk('div','row'); row.style.justifyContent='center';
   const again=mk('button','btn ok','🔁 Hrát znovu'); again.onclick=()=>render(); const back=mk('button','btn sec','← Minihry'); back.onclick=()=>go({name:'mini',pid:p.id});
   row.append(again, back); box.append(row); el.append(box); box.scrollIntoView({behavior:'smooth', block:'center'});
@@ -88,7 +90,7 @@ const MINI_GAMES = {
       diffs.push({i, x:o.x, y:o.y, found:false}); }
     const panel=(arr)=>{ const d=mk('div','sdp'); arr.forEach(o=>{ if(o.gone) return; const s=mk('span','sdo',o.e); s.style.cssText=`left:${o.x}%;top:${o.y}%;font-size:${9*o.s}cqw;${o.f?'filter:'+o.f:''}`; d.append(s); }); return d; };
     const A=panel(objs), B=panel(right), t=timer(); let found=0, miss=0;
-    const info=mk('div','mginfo',`Najdi <b>${K}</b> rozdílů a klepni na ně. Nalezeno: <b id="dfn">0</b>/${K}`);
+    const info=mk('div','mginfo',`Najdi <b>${K}</b> ${plural(K,'rozdíl','rozdíly','rozdílů')} a klepni na ně. Nalezeno: <b id="dfn">0</b>/${K}`);
     const mark=(d)=>{ for(const pn of [A,B]){ const c=mk('span','sdmark'); c.style.cssText=`left:${d.x}%;top:${d.y}%`; pn.append(c); } };
     const tap=(pn)=>(ev)=>{ const r=pn.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*100, y=(ev.clientY-r.top)/r.height*100;
       const d=diffs.find(d=>!d.found && Math.abs(d.x-x)<10 && Math.abs(d.y-y)<13);
@@ -389,7 +391,7 @@ const SHOP_ROUNDS={
     return {q:`🐷 ${nm} chce <b>${it[0]} ${acc4(it)}</b> za ${kc(T)}. ${H?`V prasátku má ${kc(H)}`:'Prasátko je zatím prázdné'} a každý den si přidá ${kc(D)}.<br>Za kolik dní bude mít dost peněz?`,
       say:`${nm} chce ${acc4(it)} za ${kcS(T)}. ${H?`V prasátku má ${kcS(H)}`:'Prasátko je zatím prázdné'} a každý den si přidá ${kcS(D)}. Za kolik dní bude mít dost peněz?`,
       opts:shopOpts(days,{...C,mx:99}).filter(v=>v>0).map(v=>({h:`<b class="shpn">${v} ${dniW(v)}</b>`, ok:v===days})),
-      ex:`Chybí ${T} − ${H} = ${kc(T-H)}. Po ${D} Kč denně to je ${days} ${dniW(days)}.`}; }); },
+      ex:`Chybí ${T} − ${H} = ${kc(T-H)}. Po ${D} Kč denně to ${plural(days,'je','jsou','je')} ${days} ${dniW(days)}.`}; }); },
 };
 // předčítání v minihrách stejně jako u úkolů: na dotykovém displeji 1. klepnutí odpověď přečte, 2. ji zvolí; myší stačí najet
 const kcN = n => n+' '+plural(n,'koruna','koruny','korun');

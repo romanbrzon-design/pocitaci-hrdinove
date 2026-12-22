@@ -36,7 +36,7 @@ JS = r"""
      let m;
      if(!/desít|jednot/.test(q) && (m=q.match(/^(.*)=(.*)$/)) && q.includes('?') &&  !q.startsWith('🪙') && !/m|g|h|Kč/.test(q.replace(/min/,'m'))){ const L=m[1].replace('?',a), Rr=m[2].replace('?',a); const lv=ev(L), rv=ev(Rr); if(lv===null||rv===null) err(c,g,ez,pr,'unparsed eq'); else if(lv!==rv) err(c,g,ez,pr,'eq wrong'); continue; }
      if((m=q.match(/^🪙 (.*) = \? Kč$/))) exp=ev(m[1].replace(/ Kč/g,''));
-     else if((m=q.match(/^(\d+)\/(\d+) z (\d+)$/))) exp=(+m[1])*(+m[3])/(+m[2]);
+     else if((m=q.match(/^(\d+)\/(\d+) ze? (\d+)$/))) exp=(+m[1])*(+m[3])/(+m[2]);
      else if((m=q.match(/^Zaokrouhli ([\d ]+) na (\S+)$/))){ const n=+m[1].replace(/ /g,''); const t={desítky:10,stovky:100,tisíce:1000}[m[2]]; exp=Math.floor(n/t+0.5)*t; }
      else if((m=q.match(/^Pokračuj v řadě: (.*), \?$/))){ const s=m[1].split(', ').map(x=>+x.replace(/ /g,'')); const d=s[1]-s[0]; if(s.some((x,i)=>i&&x-s[i-1]!==d)) err(c,g,ez,pr,'seq not arithmetic'); exp=s[s.length-1]+d; if(exp<0) err(c,g,ez,pr,'seq negative'); }
      else if((m=q.match(/^Které číslo je hned (za|před) (\d+)\?$/))) exp=m[1]==='za'?+m[2]+1:m[2]-1;
@@ -44,7 +44,7 @@ JS = r"""
      else if((m=q.match(/^Obvod čtverce se stranou (\d+) cm je \? cm$/))) exp=4*m[1];
      else if((m=q.match(/^Obvod obdélníku se stranami (\d+) cm a (\d+) cm je \? cm$/))) exp=2*((+m[1])+(+m[2]));
      else if((m=q.match(/^Dvakrát (\d+)$/))||(m=q.match(/^Dvojnásobek čísla (\d+)$/))) exp=2*m[1];
-     else if((m=q.match(/^Polovina z (\d+)$/))) exp=m[1]/2;
+     else if((m=q.match(/^Polovina ze? (\d+)$/))) exp=m[1]/2;
      else if((m=q.match(/^O kolik je (\d+) (víc|méně) než (\d+)\?$/))) exp=Math.abs(m[1]-m[3]);
      else if((m=q.match(/^Kolik desítek má číslo (\d+)\?$/))) exp=Math.floor(m[1]/10);
      else if((m=q.match(/^(\d+) \S+ a (\d+) \S+ = \?$/))) exp=m[1]*10+(+m[2]);

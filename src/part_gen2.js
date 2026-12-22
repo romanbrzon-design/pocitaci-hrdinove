@@ -13,7 +13,7 @@ Object.assign(CATS, {
   }},
   double1: {grade:1, label:'Dvojnásobek a polovina (do 20)', gen(){
     if(R()<.5){ const a=ri(1,EASY?5:10); return {q:`Dvakrát ${a}`, a:2*a}; }
-    const a=ri(1,EASY?5:10); return {q:`Polovina z ${2*a}`, a:a};
+    const a=ri(1,EASY?5:10); return {q:`Polovina ${zN(2*a)}`, a:a};
   }},
   money1: {grade:1, label:'Počítání s mincemi (do 20 Kč)', gen(){
     const coins=[1,2,5,10]; const n=ri(2,EASY?2:3); let c=[];
@@ -29,7 +29,7 @@ Object.assign(CATS, {
   }},
   halfdouble2: {grade:2, label:'Dvojnásobek a polovina (do 100)', gen(){
     if(R()<.5){ const a=EASY?ri(1,10)*5:ri(6,45); return {q:`Dvojnásobek čísla ${a}`, a:2*a, small:true}; }
-    const a=EASY?ri(1,10)*5:ri(6,50); return {q:`Polovina z ${2*a}`, a:a, small:true};
+    const a=EASY?ri(1,10)*5:ri(6,50); return {q:`Polovina ${zN(2*a)}`, a:a, small:true};
   }},
   money2: {grade:2, label:'Peníze – placení a vracení', gen(){
     if(R()<.5){ const pay=pick(EASY?[20,50]:[20,50,100]), cost=EASY?ri(1,pay/5-1)*5:ri(5,pay-1); return {q:`Platíš ${pay} Kč, nákup stojí ${cost} Kč. Kolik ti vrátí?`, a:pay-cost, small:true}; }
@@ -73,7 +73,7 @@ Object.assign(CATS, {
 const WORD1 = [
   (n,x)=>{ const a=ri(2,9), b=ri(1,9); return {q:`${n} měl${x} ${a} ${kus(a,'pastelku','pastelky','pastelek')} a dostal${x} ještě ${b}. Kolik pastelek má teď?`, a:a+b}; },
   ()=>{ const a=ri(8,18), b=ri(1,7); return {q:`Na stromě sedělo ${a} ptáčků. ${kus(b,'Jeden ptáček odletěl','Odletěli '+b+' ptáčci','Odletělo '+b+' ptáčků')}. Kolik ptáčků zůstalo na stromě?`, a:a-b}; },
-  ()=>{ const a=ri(2,9), b=ri(1,9); return {q:`Na louce se pasou ${a} ${kus(a,'kravička','kravičky','kraviček')} a ${b} ${kus(b,'koník','koníci','koníků')}. Kolik zvířat je na louce?`, a:a+b}; },
+  ()=>{ const a=ri(2,9), b=ri(1,9); return {q:`Na louce se ${kus(a,'pase','pasou','pase')} ${a} ${kus(a,'kravička','kravičky','kraviček')} a ${b} ${kus(b,'koník','koníci','koníků')}. Kolik zvířat je na louce?`, a:a+b}; },
   ()=>{ const a=ri(8,15), b=ri(2,7); return {q:`Maminka upekla ${a} koláčů. Děti snědly ${b}. Kolik koláčů zbylo?`, a:a-b}; },
   ()=>{ const a=ri(3,10), b=ri(1,8); return {q:`V akváriu ${kus(a,'plave','plavou','plave')} ${a} ${kus(a,'rybička','rybičky','rybiček')}. Přikoupili jsme ještě ${b}. Kolik rybiček je teď v akváriu?`, a:a+b}; },
   (n,x)=>{ const a=ri(5,12), b=ri(1,8); return {q:`${n} má ${a} Kč a od babičky dostal${x} ${b} Kč. Kolik korun má teď?`, a:a+b}; },
@@ -91,7 +91,7 @@ const WORD2 = [
   ()=>{ const a=NUM(()=>ri(2,9)*5,()=>ri(12,45)), b=NUM(()=>ri(1,4)*5,()=>ri(8,30)); return {q:`Rohlíky stojí ${a} Kč a mléko ${b} Kč. Kolik zaplatíme za obojí?`, a:a+b}; },
   ()=>{ const n2=ri(2,EASY?5:9); return {q:`Trojkolka má 3 kola. Kolik kol ${kus(n2,'má','mají','má')} ${n2} ${kus(n2,'trojkolka','trojkolky','trojkolek')}?`, a:3*n2}; },
   ()=>{ const n2=ri(2,EASY?5:9); return {q:`Pejsek má 4 nohy. Kolik nohou ${kus(n2,'má','mají','má')} ${n2} ${kus(n2,'pejsek','pejsci','pejsků')}?`, a:4*n2}; },
-  (n,x,f)=>{ const a=ri(6,10), b=NUM(()=>ri(20,30),()=>ri(24,40)); return {q:`${n} má ${a} let. ${f?'Její':'Jeho'} táta je o ${b} let starší. Kolik let má táta?`, a:a+b}; },
+  (n,x,f)=>{ const a=ri(6,10), b=NUM(()=>ri(20,30),()=>ri(24,40)); return {q:`${NAMES3[n]||n} je ${a} let. ${f?'Její':'Jeho'} táta je o ${b} let starší. Kolik let je tátovi?`, a:a+b}; },
   (n)=>{ const a=NUM(()=>ri(10,20),()=>ri(20,60)), b=NUM(()=>ri(a-8,a-2),()=>ri(10,a-5)); return {q:`${n} má ${a} nálepek, kamarád ${b}. O kolik nálepek má ${n} víc?`, a:a-b}; },
   ()=>{ const r=ri(2,EASY?5:9), s=pick(EASY?[2,5,10]:[3,4,5,10]); return {q:`Na zahradě ${kus(r,'je','jsou','je')} ${r} ${kus(r,'řada','řady','řad')} stromků a v každé řadě ${kus(s,'je','jsou','je')} ${s} ${kus(s,'stromek','stromky','stromků')}. Kolik stromků je na zahradě?`, a:r*s}; },
   ()=>{ const a=NUM(()=>ri(20,40),()=>ri(30,80)), b=NUM(()=>ri(2,9),()=>ri(5,15)), c=NUM(()=>ri(2,9),()=>ri(5,15)); return {q:`Ve stáji bylo ${a} ovcí. Ráno ${kus(b,'vyšla','vyšly','vyšlo')} na pastvu ${b} ${kus(b,'ovce','ovce','ovcí')} a odpoledne ${kus(c,'další','další','dalších')} ${c}. Kolik ovcí zůstalo ve stáji?`, a:a-b-c}; },
@@ -144,7 +144,7 @@ Object.assign(EASY_GEN, {
 const WORD1_EASY = [
   (n,x)=>{ const a=ri(2,5), b=ri(1,4); return {q:`${n} měl${x} ${a} ${kus(a,'pastelku','pastelky','pastelek')} a dostal${x} ještě ${b}. Kolik pastelek má teď?`, a:a+b, pic:picAdd(a,b,'✏️')}; },
   ()=>{ const a=ri(5,9), b=ri(1,4); return {q:`Na stromě sedělo ${a} ptáčků. ${kus(b,'Jeden ptáček odletěl','Odletěli '+b+' ptáčci','')}. Kolik ptáčků zůstalo na stromě?`, a:a-b, pic:picSub(a,b,'🐦')}; },
-  ()=>{ const a=ri(2,5), b=ri(1,4); return {q:`Na louce se pasou ${a} ${kus(a,'kravička','kravičky','kraviček')} a ${b} ${kus(b,'koník','koníci','koníků')}. Kolik zvířat je na louce?`, a:a+b}; },
+  ()=>{ const a=ri(2,5), b=ri(1,4); return {q:`Na louce se ${kus(a,'pase','pasou','pase')} ${a} ${kus(a,'kravička','kravičky','kraviček')} a ${b} ${kus(b,'koník','koníci','koníků')}. Kolik zvířat je na louce?`, a:a+b}; },
   ()=>{ const a=ri(5,9), b=ri(1,4); return {q:`Maminka upekla ${a} koláčů. Děti snědly ${b}. Kolik koláčů zbylo?`, a:a-b}; },
   ()=>{ const a=ri(2,6), b=ri(1,4); return {q:`V akváriu ${kus(a,'plave','plavou','plave')} ${a} ${kus(a,'rybička','rybičky','rybiček')}. Přikoupili jsme ještě ${b}. Kolik rybiček je teď v akváriu?`, a:a+b}; },
   (n,x)=>{ const a=ri(2,6), b=ri(1,4); return {q:`${n} má ${a} Kč a od babičky dostal${x} ${b} Kč. Kolik korun má teď?`, a:a+b}; },

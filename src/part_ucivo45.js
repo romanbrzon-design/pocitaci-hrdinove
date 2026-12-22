@@ -46,7 +46,7 @@ const PR_TOPICS45 = {
     [4,5,'Který živočich je hmyz?','mravenec',['pavouk','stonožka','žížala'],'🐜'],[4,5,'Který pták je dravec?','káně lesní',['kos','vrabec','holub'],'🦅'],
     [4,5,'Který pták loví v noci?','sova',['vlaštovka','čáp','labuť'],'🦉'],[4,5,'Která šelma žije v našich lesích?','liška obecná',['lev','tygr','lední medvěd'],'🦊'],
     [4,5,'Které zvíře je hlodavec?','veverka',['ježek','krtek','zajíc'],'🐿️'],[4,5,'Které zvíře je hmyzožravec?','ježek',['veverka','myš','bobr'],'🦔'],
-    [4,5,'Který pták klepe zobákem do kmene a hledá hmyz?','datel (strakapoud)',['kos','čáp','vrána'],'🪵'],
+    [4,5,'Který pták klepe zobákem do kmene a hledá hmyz?','datel',['kos','čáp','vrána'],'🪵'],
     [4,5,'Které zvíře staví na řece hráze z větví?','bobr',['vydra','ježek','jezevec'],'🦫'],
   ]},
   pr_rostl4: {label:'Rostliny a houby – části rostlin, byliny a dřeviny, jedlé a jedovaté', grade:4, icon:'🌱', bank:[
@@ -65,7 +65,7 @@ const PR_TOPICS45 = {
     [4,5,'Která rostlina pálí, když se jí dotkneš?','kopřiva',['jitrocel','heřmánek','máta'],'🌿'],
     [4,5,'Která plodina je hlíza a roste pod zemí?','brambora',['rajče','okurka','paprika'],'🥔'],[4,5,'Která ovocná rostlina je keř?','rybíz',['jabloň','třešeň','hrušeň'],'🍇'],
     [4,5,'Co roznáší semena pampelišky?','vítr',['voda','krtek','ryby'],'🌬️'],[4,5,'Jak se jmenuje plod buku?','bukvice',['žalud','šiška','kaštan'],'🌰'],
-    [4,5,'Kterou částí rostlina přijímá vodu z půdy?','kořenem',['květem','plodem','listem'],'💧'],[4,5,'Kde rostlina vyrábí živiny ze světla?','v listech',['v kořenech','v semenech','v kůře'],'🍃'],
+    [4,5,'Kterou částí rostlina přijímá vodu z půdy?','kořenem',['květem','plodem','listem'],'💧'],[4,5,'Kde rostlina vyrábí živiny pomocí světla?','v listech',['v kořenech','v semenech','v kůře'],'🍃'],
   ]},
   pr_cr: {label:'Vlastivěda – Česko: kraje, města, hory, řeky a mapa', grade:4, icon:'🇨🇿', bank:[
     [4,5,'Kolik krajů má Česká republika (i s Prahou)?','14',['10','8','20'],'🗺️'],[4,5,'Které je druhé největší město Česka?','Brno',['Ostrava','Plzeň','Olomouc'],'🏙️'],
@@ -87,7 +87,7 @@ const PR_TOPICS45 = {
     [4,5,'Do kterého moře nakonec teče voda z Moravy?','do Černého moře',['do Severního moře','do Baltského moře','do Středozemního moře'],'🌊'],
     [4,5,'Kde je na mapě sever?','nahoře',['dole','vlevo','vpravo'],'🧭'],[4,5,'Kam ukazuje střelka kompasu?','na sever',['na jih','na západ','na východ'],'🧭'],
     [4,5,'Se kterým státem Česko NEsousedí?','s Maďarskem',['s Německem','s Polskem','s Rakouskem'],'🗺️'],
-    [4,5,'Se kterými státy sousedí Česko?','Německo, Polsko, Slovensko, Rakousko',['Německo, Francie, Itálie, Polsko','Maďarsko, Slovensko, Rumunsko, Polsko','Rakousko, Švýcarsko, Německo, Slovinsko'],'🗺️'],
+    [4,5,'Se kterými státy sousedí Česko?','s Německem, Polskem, Slovenskem a Rakouskem',['s Německem, Francií, Itálií a Polskem','s Maďarskem, Slovenskem, Rumunskem a Polskem','s Rakouskem, Švýcarskem, Německem a Slovinskem'],'🗺️'],
     [4,5,'Jaké barvy má česká vlajka?','bílou, červenou a modrou',['červenou a bílou','modrou a žlutou','zelenou, bílou a červenou'],'🇨🇿'],
     [4,5,'Jak se jmenuje česká hymna?','Kde domov můj',['Ach, synku, synku','Hej, Slované','Ta naše písnička česká'],'🎵'],
     [4,5,'Kdo stojí v čele kraje?','hejtman',['starosta','prezident','ministr'],'🏛️'],[4,5,'Kdo stojí v čele obce?','starosta',['hejtman','prezident','ministr'],'🏛️'],
@@ -107,7 +107,7 @@ const PR_TOPICS45 = {
     [4,5,'Který kníže je patronem české země?','svatý Václav',['Karel IV.','Jiří z Poděbrad','Boleslav I.'],'🛡️'],
     [4,5,'Jak se jmenoval první český panovnický rod?','Přemyslovci',['Lucemburkové','Habsburkové','Jagellonci'],'👑'],
     [4,5,'Kterému králi se říkalo „král železný a zlatý“?','Přemyslu Otakarovi II.',['Karlu IV.','Václavu IV.','Janu Lucemburskému'],'👑'],
-    [4,5,'Ke kterému rodu patřil Karel IV.?','k Lucemburkům',['k Přemyslovcům','k Habsburkům','k Jagellovcům'],'👑'],
+    [4,5,'Ke kterému rodu patřil Karel IV.?','k Lucemburkům',['k Přemyslovcům','k Habsburkům','k Jagelloncům'],'👑'],
     [4,5,'Ve kterém roce založil Karel IV. univerzitu v Praze?','1348',['1415','1212','1620'],'🎓'],
     [4,5,'Který hrad dal Karel IV. postavit pro korunovační klenoty?','Karlštejn',['Křivoklát','Bouzov','Špilberk'],'🏰'],
     [4,5,'Kdo byl Mistr Jan Hus?','kněz a kazatel, který kritizoval církev',['král','malíř','kupec'],'📜'],
@@ -116,7 +116,7 @@ const PR_TOPICS45 = {
     [4,5,'Kterému českému králi se říká „husitský král“?','Jiří z Poděbrad',['Karel IV.','Rudolf II.','Přemysl Otakar I.'],'👑'],
     [4,5,'Který rod vládl v našich zemích od roku 1526 skoro 400 let?','Habsburkové',['Přemyslovci','Lucemburkové','Jagellonci'],'👑'],
     [4,5,'Ve kterém roce byla bitva na Bílé hoře?','1620',['1415','1348','1918'],'⚔️'],[4,5,'Kdo je „učitel národů“?','Jan Amos Komenský',['Jan Hus','Karel IV.','Jan Žižka'],'📚'],
-    [4,5,'Který císař sídlil v Praze a sbíral umění a vědu?','Rudolf II.',['Josef II.','Karel IV.','František Josef I.'],'🔭'],
+    [4,5,'Který císař sídlil v Praze, sbíral umění a podporoval vědu?','Rudolf II.',['Josef II.','Karel IV.','František Josef I.'],'🔭'],
     [4,5,'Ve kterém městě se razily stříbrné groše?','v Kutné Hoře',['v Ostravě','ve Zlíně','v Karlových Varech'],'🪙'],
   ]},
   pr_telo5: {label:'Lidské tělo – orgány a soustavy', grade:5, icon:'🫀', bank:[
@@ -142,8 +142,8 @@ const PR_TOPICS45 = {
     [5,5,'Která planeta má výrazné prstence?','Saturn',['Mars','Merkur','Venuše'],'🪐'],[5,5,'Které planetě se říká Rudá planeta?','Mars',['Jupiter','Venuše','Neptun'],'🔴'],
     [4,5,'Kolikátá planeta od Slunce je Země?','třetí',['první','pátá','osmá'],'🌍'],[4,5,'Co je Měsíc?','přirozená družice Země',['hvězda','planeta','kometa'],'🌙'],
     [4,5,'Za jak dlouho se Země otočí kolem své osy?','za 1 den',['za 1 rok','za 1 měsíc','za 1 hodinu'],'🌍'],[4,5,'Za jak dlouho oběhne Země kolem Slunce?','za 1 rok',['za 1 den','za 1 týden','za 10 let'],'☀️'],
-    [4,5,'Proč se střídá den a noc?','Země se otáčí kolem své osy',['Slunce v noci zhasíná','Měsíc zakryje Slunce','Země oběhne Slunce'],'🌗'],
-    [5,5,'Proč se střídají roční období?','Země obíhá Slunce a má nakloněnou osu',['Slunce se v zimě zmenšuje','Měsíc zakrývá Slunce','Země se v zimě točí rychleji'],'🍂'],
+    [4,5,'Proč se střídá den a noc?','Země se otáčí kolem své osy',['Slunce v noci zhasíná','Měsíc zakryje Slunce','Země oběhne kolem Slunce'],'🌗'],
+    [5,5,'Proč se střídají roční období?','Země obíhá kolem Slunce a má nakloněnou osu',['Slunce se v zimě zmenšuje','Měsíc zakrývá Slunce','Země se v zimě točí rychleji'],'🍂'],
     [4,5,'Na které světové straně Slunce vychází?','na východě',['na západě','na severu','na jihu'],'🌅'],[4,5,'Na které světové straně Slunce zapadá?','na západě',['na východě','na severu','na jihu'],'🌇'],
     [5,5,'Kdo byl první člověk ve vesmíru?','Jurij Gagarin',['Neil Armstrong','Vladimír Remek','Isaac Newton'],'🚀'],[5,5,'Kdo jako první stanul na Měsíci?','Neil Armstrong',['Jurij Gagarin','Vladimír Remek','Galileo Galilei'],'👨‍🚀'],
     [5,5,'Kdo byl první Čech ve vesmíru?','Vladimír Remek',['Jurij Gagarin','Jan Palach','Emil Zátopek'],'🚀'],[5,5,'Jak se jmenuje naše galaxie?','Mléčná dráha',['Andromeda','Velký vůz','Sluneční soustava'],'🌌'],
@@ -152,7 +152,7 @@ const PR_TOPICS45 = {
     [5,5,'Kolik povrchu Země zhruba pokrývá voda?','asi 70 %',['asi 10 %','asi 30 %','asi 95 %'],'🌊'],[4,5,'Na kterém kontinentu leží Česko?','v Evropě',['v Asii','v Africe','v Americe'],'🌍'],
   ]},
   pr_latky: {label:'Látky, voda a vzduch, magnet, elektřina, energie', grade:5, icon:'⚡', bank:[
-    [4,5,'Ve kterých skupenstvích může být voda?','pevném, kapalném a plynném',['jen kapalném','tvrdém a měkkém','studeném a teplém'],'💧'],
+    [4,5,'Ve kterých skupenstvích může být voda?','v pevném, kapalném a plynném',['jen v kapalném','v tvrdém a měkkém','ve studeném a teplém'],'💧'],
     [4,5,'Jak se jmenuje voda v pevném skupenství?','led',['pára','rosa','mlha'],'🧊'],[4,5,'Při jaké teplotě voda vře?','100 °C',['0 °C','50 °C','37 °C'],'♨️'],
     [4,5,'Jak se jmenuje změna ledu na vodu?','tání',['tuhnutí','vypařování','var'],'🧊'],[4,5,'Jak se jmenuje změna vody na led?','tuhnutí (mrznutí)',['tání','vypařování','kapání'],'❄️'],
     [4,5,'Jak se jmenuje změna vody na páru?','vypařování',['tání','tuhnutí','zamrzání'],'♨️'],
@@ -162,9 +162,9 @@ const PR_TOPICS45 = {
     [4,5,'V jakých jednotkách měříme objem mléka?','v litrech',['v kilometrech','v gramech','v hodinách'],'🥛'],
     [5,5,'Co přitahuje magnet?','železný hřebík',['dřevěnou tužku','skleněnou kuličku','papír'],'🧲'],[5,5,'Jak se jmenují konce magnetu?','severní a jižní pól',['plus a mínus','horní a dolní','levý a pravý'],'🧲'],
     [5,5,'Které materiály dobře vedou elektrický proud?','kovy, třeba měď',['dřevo','plast','guma'],'⚡'],[5,5,'Proč jsou kabely obalené plastem?','plast nevede proud a chrání nás',['aby byly barevné','aby byly těžší','aby svítily'],'🔌'],
-    [5,5,'Která energie je obnovitelná?','energie ze slunce',['z uhlí','z ropy','ze zemního plynu'],'☀️'],[5,5,'Která surovina se těží v dolech a pálí v elektrárnách?','uhlí',['písek','žula','sůl'],'⛏️'],
+    [5,5,'Která energie je obnovitelná?','ze slunečního záření',['z uhlí','z ropy','ze zemního plynu'],'☀️'],[5,5,'Která surovina se těží v dolech a pálí v elektrárnách?','uhlí',['písek','žula','sůl'],'⛏️'],
     [5,5,'Který nerost je nejtvrdší a brousí se na šperky?','diamant',['sůl kamenná','sádrovec','tuha'],'💎'],[5,5,'Která hornina se používá na dlažební kostky?','žula',['křída','sůl','uhlí'],'🪨'],
-    [5,5,'Co se děje s většinou látek, když je zahřejeme?','zvětší svůj objem',['zmenší se','zmizí','ztěžknou'],'🌡️'],
+    [5,5,'Co udělá většina látek, když je zahřejeme?','zvětší svůj objem',['zmenší se','zmizí','ztěžkne'],'🌡️'],
     [4,5,'Co patří do žlutého kontejneru?','plasty',['sklo','papír','bioodpad'],'♻️'],[4,5,'Co patří do modrého kontejneru?','papír',['plasty','sklo','baterie'],'♻️'],
     [4,5,'Co patří do zeleného kontejneru?','sklo',['papír','plasty','oblečení'],'♻️'],[5,5,'Proč padají věci na zem?','přitahuje je Země (gravitace)',['tlačí je vítr','jsou unavené','táhne je Měsíc'],'🍎'],
   ]},
@@ -217,8 +217,8 @@ PR_TOPICS45.pr_evropa = {label:'Evropa – státy, hlavní města a EU', grade:5
 
 /* ---------- ČEŠTINA 4.–5. TŘÍDA ---------- */
 // stavba slova – [slovo, předpona, kořen] (kořen null = neptat se)
-const CJ_STAVBA = [['vyletět','vy','let'],['přiletět','při','let'],['odletět','od','let'],['přeskočit','pře','skoč'],['podepsat','pod','ps'],['nadepsat','nad','ps'],
-  ['rozbít','roz','bi'],['obejít','ob',null],['dopsat','do','ps'],['nakreslit','na','kresl'],['předložit','před','lož'],['probudit','pro','bud'],['zahrádka','za','hrad'],
+const CJ_STAVBA = [['vyletět','vy','let'],['přiletět','při','let'],['odletět','od','let'],['přeskočit','pře','skoč'],['podepsat','pode','ps'],['nadepsat','nade','ps'],
+  ['rozbít','roz','bi'],['obejít','obe',null],['dopsat','do','ps'],['nakreslit','na','kresl'],['předložit','před','lož'],['probudit','pro','bud'],['zahrádka','za','hrad'],
   ['pobřeží','po','břeh'],['vylézt','vy',null],['ubrat','u',null],['zaběhnout','za','běh'],['přeběhnout','pře','běh'],['rozkvést','roz','kvést'],['nadzemní','nad','zem'],
   ['odjet','od',null],['přivézt','při','vez'],['vynést','vy','nes'],['podmořský','pod','moř'],['předškolák','před','škol'],['zalévat','za','lév']];
 const CJ_KOREN = [['lesník','les'],['rybář','ryb'],['vodník','vod'],['domeček','dom'],['školák','škol'],['sněhulák','sněh'],['knihovna','knih'],['zahradník','hrad'],
@@ -260,7 +260,7 @@ const CJ_ZPUSOB = [['čte','oznamovací'],['psal','oznamovací'],['budeme zpíva
   ['četl by','podmiňovací'],['šel bych','podmiňovací'],['zpívali bychom','podmiňovací'],['napsala by','podmiňovací'],['hrál bys','podmiňovací'],['jeli bychom','podmiňovací']];
 // spisovné × nespisovné
 const CJ_SPIS = [['okno','vokno'],['mléko','mlíko'],['dobrý','dobrej'],['polévka','polívka'],['výlet','vejlet'],['malé auto','malý auto'],['týden','tejden'],['mýt','mejt'],
-  ['pěkný den','pěknej den'],['velké okno','velký okno'],['brambory','bambory'],['sýr','sejr'],['brýle','brejle'],['dobře','dobře jo'],['tatínek','taťka'],['nevím','nevim']];
+  ['pěkný den','pěknej den'],['velké okno','velký okno'],['brambory','bambory'],['sýr','sejr'],['brýle','brejle'],['s kluky','s klukama'],['šli bychom','šli by jsme'],['nevím','nevim']];
 // podmět a přísudek – [věta, podmět, přísudek, [další slova]]
 const CJ_ZAKLAD = [['Malý pes štěká na kočku.','pes','štěká',['malý','kočku']],['Na zahradě kvetou krásné růže.','růže','kvetou',['zahradě','krásné']],
   ['Starý dědeček čte zajímavou knihu.','dědeček','čte',['starý','knihu','zajímavou']],['Rychlý vlak projel tunelem.','vlak','projel',['rychlý','tunelem']],

@@ -201,12 +201,12 @@ function summaryView(){
 function analysisHTML(p, mi){
   const a=analyze(p,mi), m=a.m, st=a.st, M=modeOf(p), RW=M.roundsW;
   let cls, txt;
-  if(a.spare>=2){ cls='good'; txt=`💪 Máš dobrou šanci! Potřebuješ <b>${a.hits}</b> správných odpovědí a vydržíš <b>${a.rounds}</b> ${plural(a.rounds,RW[0],RW[1],RW[2])}. Můžeš udělat až ${a.spare} ${plural(a.spare,'chybu','chyby','chyb')}.`; }
-  else if(a.spare>=0){ cls='tight'; txt = a.spare===0 ? `😬 Bude to hodně těsné – nesmíš udělat ani jednu chybu! (${a.hits} zásahů, vydržíš ${a.rounds} ${plural(a.rounds,RW[0],RW[1],RW[2])})` : `😬 Těsné! Můžeš udělat jen 1 chybu. (${a.hits} zásahů, vydržíš ${a.rounds} ${plural(a.rounds,RW[0],RW[1],RW[2])})`; }
+  if(a.spare>=2){ cls='good'; txt=`💪 Máš dobrou šanci! Potřebuješ <b>${a.hits}</b> ${plural(a.hits,'správnou odpověď','správné odpovědi','správných odpovědí')} a vydržíš <b>${a.rounds}</b> ${plural(a.rounds,RW[0],RW[1],RW[2])}. Můžeš udělat až ${a.spare} ${plural(a.spare,'chybu','chyby','chyb')}.`; }
+  else if(a.spare>=0){ cls='tight'; txt = a.spare===0 ? `😬 Bude to hodně těsné – nesmíš udělat ani jednu chybu! (${a.hits} ${plural(a.hits,'zásah','zásahy','zásahů')}, vydržíš ${a.rounds} ${plural(a.rounds,RW[0],RW[1],RW[2])})` : `😬 Těsné! Můžeš udělat jen 1 chybu. (${a.hits} ${plural(a.hits,'zásah','zásahy','zásahů')}, vydržíš ${a.rounds} ${plural(a.rounds,RW[0],RW[1],RW[2])})`; }
   else {
     cls='bad';
     const atkNeed=Math.ceil(m.hp/a.rounds)+m.def;
-    txt=`⛔ Na tohle jsi zatím ${G(p,M.weakW[0],M.weakW[1])}. Potřebuješ ${a.hits} správných odpovědí, ale vydržíš jen ${a.rounds} ${plural(a.rounds,RW[0],RW[1],RW[2])} – nepovede se to ani bez chyby.`;
+    txt=`⛔ Na tohle jsi zatím ${G(p,M.weakW[0],M.weakW[1])}. Potřebuješ ${a.hits} ${plural(a.hits,'správnou odpověď','správné odpovědi','správných odpovědí')}, ale vydržíš jen ${a.rounds} ${plural(a.rounds,RW[0],RW[1],RW[2])} – nepovede se to ani bez chyby.`;
     if(st.atk<=m.def) txt+=`<br>${M.st[0][1]} ${M.st[0][0]} musí být vyšší než ${m.def}!`;
     else txt+=`<br>Pomůže vyšší ${M.st[0][1].toLowerCase()} ${M.st[0][0]} (aspoň ${atkNeed}, teď máš ${st.atk}), nebo víc ${M.st[1][0]} a ${M.st[2][0]}.`;
   }
@@ -423,7 +423,7 @@ function showChest(){
     box.innerHTML=chestSVG(kind,true);
     const lvB=r.lvBefore;
     m.querySelector('#chtxt').innerHTML = `<div style="font-size:28px">💪 +${r.xp} ${plural(r.xp,'zkušenost','zkušenosti','zkušeností')}</div>`
-      + (r.found?`<div class="muted" style="font-size:16px;margin-top:6px">V truhle byl i <b>${esc(r.found.item[0])}</b> – ten už máš, tak se proměnil ve 2 zkušenosti navíc.</div>`:'')
+      + (r.found?`<div class="muted" style="font-size:16px;margin-top:6px">V truhle byla i věc, kterou už máš (<b>${esc(r.found.item[0])}</b>), a tak se proměnila ve 2 zkušenosti navíc.</div>`:'')
       + (r.stk&&r.stk.s?`<div style="font-size:44px;margin-top:8px">${r.stk.s.e}</div><div style="font-size:18px">${r.stk.s.rare?'✨ Vzácná nálepka!':'Nálepka do alba!'}</div>${r.stk.extra?`<div class="muted" style="font-size:15px">${r.stk.extra}</div>`:''}`:'')
       + (lvB && level(p)>lvB?`<p style="font-size:20px">🎉 Nová úroveň ${level(p)}!</p>`:'');
     m.querySelector('#chbtn').innerHTML=`<button class="btn ok">Super!</button>`;

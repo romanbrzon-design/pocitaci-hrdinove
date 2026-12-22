@@ -175,7 +175,7 @@ function timedEnd(){
   d.truns=(d.truns||0)+1; const pts=d.truns<=3 ? Math.round(T.score*1.5) : 0; p.points+=pts; save(); checkChallenges(p);
   if(rec && T.score>0) confetti(50);
   view={name:'timedEnd', pid:p.id, res:{score:T.score, wrong:T.wrong, rec, pts, runs:d.truns}}; render();
-  if(readOn()) speak(`Konec! Stihl jsi ${T.score} správně.${rec?' To je nový rekord!':''}`);
+  if(readOn()) speak(`Konec! Správně: ${T.score}.${rec?' To je nový rekord!':''}`);
 }
 function timedEndView(){
   const p=prof(view.pid), r=view.res;

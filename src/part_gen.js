@@ -1,6 +1,9 @@
 /* ============ Problem generators ============ */
 const frac = (a,b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 const NAMES = [['Tonda',0],['Ema',1],['Kuba',0],['Bára',1],['Matěj',0],['Anička',1],['Vojta',0],['Klárka',1]];
+// předložka z/ze podle toho, jak se číslo čte: ze 4 (čtyř), ze 60 (šedesáti), z 20 (dvaceti)
+const zN = n => (n<10||n>=20&&n<100||n>=200&&n<1000 ? /^[3467]/ : n<20 ? /^1[3467]/ : n<200 ? /^1/ : /^$/).test(String(n)) ? `ze ${n}` : `z ${n}`;
+const NAMES3 = {Tonda:'Tondovi',Ema:'Emě',Kuba:'Kubovi','Bára':'Báře','Matěj':'Matějovi','Anička':'Aničce',Vojta:'Vojtovi','Klárka':'Klárce'}; // 3. pád
 
 const CATS = {
   // ---- 1. třída ----
@@ -98,7 +101,7 @@ const CATS = {
   fractions: {grade:4, label:'Zlomky – část z celku', gen(){
     const den=pick([2,3,4,5,10]), k=ri(2,9);
     const num = (R()<.3 && den>2) ? ri(2,den-1) : 1;
-    return {q:`${frac(num,den)} z ${den*k}`, a:num*k};
+    return {q:`${frac(num,den)} ${zN(den*k)}`, a:num*k};
   }},
   round: {grade:4, label:'Zaokrouhlování', gen(){
     const n=ri(1012,9988), t=pick([10,100,1000]);
@@ -135,7 +138,7 @@ const EASY_GEN = {
   mulext(){ const a=ri(2,9)*10, b=ri(2,5); return {q:`${a} · ${b}`, a:a*b}; },
   divext(){ const d=ri(2,5), q=ri(2,9)*10; return {q:`${d*q} : ${d}`, a:q}; },
   order(){ const a=ri(1,9), b=ri(2,5), c=ri(2,5); return R()<.5 ? {q:`${a} + ${b} · ${c}`, a:a+b*c} : {q:`(${a} + ${b}) · ${c}`, a:(a+b)*c}; },
-  fractions(){ const den=pick([2,3,4,5,10]), k=ri(2,6); return {q:`${frac(1,den)} z ${den*k}`, a:k}; },
+  fractions(){ const den=pick([2,3,4,5,10]), k=ri(2,6); return {q:`${frac(1,den)} ${zN(den*k)}`, a:k}; },
   round(){ const n=ri(101,999), t=pick([10,100]); return {q:`Zaokrouhli ${n} na ${t===10?'desítky':'stovky'}`, a:Math.round(n/t)*t, small:true}; },
   word4(){ const [n,f]=pick(NAMES), k=ri(0,2);
     if(k===0){ const p=ri(2,4), c=ri(2,9)*5, m=p*c+ri(1,9)*5; return {q:`${n} má ${m} Kč. Koupí ${p} sešity po ${c} Kč. Kolik korun ${f?'jí':'mu'} zbude?`, a:m-p*c}; }

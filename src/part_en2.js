@@ -17,7 +17,7 @@ const EN_SENT = [ // [anglicky, česky, obrázek, rámec, od ročníku]
   ['I can ride a bike.','Umím jezdit na kole.','🚴','can',3],['I can climb.','Umím šplhat.','🧗','can',3],
   ["It's a cat.",'Je to kočka.','🐱','is',2],["It's a car.",'Je to auto.','🚗','is',2],["It's an apple.",'Je to jablko.','🍎','is',2],["It's a book.",'Je to kniha.','📖','is',2],
   ['This is my mum.','To je moje maminka.','👩','my',2],['This is my dad.','To je můj tatínek.','👨','my',2],['This is my grandma.','To je moje babička.','👵','my',3],['This is my grandad.','To je můj dědeček.','👴','my',3],
-  ["I'm happy.",'Jsem veselý.','😀','feel',2],["I'm sad.",'Jsem smutný.','😢','feel',2],["I'm sleepy.",'Jsem ospalý.','😴','feel',3],["I'm sick.",'Jsem nemocný.','🤒','feel',3],
+  ["I'm happy.",'Jsem šťastný.','😀','feel',2],["I'm sad.",'Jsem smutný.','😢','feel',2],["I'm sleepy.",'Jsem ospalý.','😴','feel',3],["I'm sick.",'Jsem nemocný.','🤒','feel',3],
 ];
 function enTopicPool(k){ const t=EN_TOPICS[k], all=EN_PIC.filter(x=>t.set.has(x[0])), g=Math.max(1,CUR_GRADE);
   let p=all.filter(x=>x[3]<=g+1); if(p.length<5) p=all; return p; }

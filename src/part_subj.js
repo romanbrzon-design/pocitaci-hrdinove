@@ -23,7 +23,7 @@ const EN_PIC = [ // [english, emoji, czech, min grade]
 ];
 const EN_COLORS = [['red','#e8323c','červená'],['blue','#2f6fe0','modrá'],['green','#2fae4f','zelená'],['yellow','#f7d02c','žlutá'],['orange','#ff8c1a','oranžová'],['purple','#9b4dd6','fialová'],['pink','#ff8fc8','růžová'],['brown','#8a5a2b','hnědá'],['black','#2b2b2b','černá'],['white','#ffffff','bílá'],['grey','#9a9aa8','šedá']];
 const EN_WORDS = [ // reading: [english, czech, grade]
-  ['mother','matka',2],['father','otec',2],['sister','sestra',2],['brother','bratr',2],['friend','kamarád',2],['teacher','učitel',2],['big','velký',2],['small','malý',2],['happy','veselý',2],['sad','smutný',2],
+  ['mother','matka',2],['father','otec',2],['sister','sestra',2],['brother','bratr',2],['friend','kamarád',2],['teacher','učitel',2],['big','velký',2],['small','malý',2],['happy','šťastný',2],['sad','smutný',2],
   ['hot','horký',3],['cold','studený',3],['run','běhat',3],['swim','plavat',3],['jump','skákat',3],['eat','jíst',3],['sleep','spát',3],['read','číst',3],['write','psát',3],['sing','zpívat',3],['play','hrát si',3],['water','voda',3],
   ['Monday','pondělí',4],['Tuesday','úterý',4],['Wednesday','středa',4],['Thursday','čtvrtek',4],['Friday','pátek',4],['Saturday','sobota',4],['Sunday','neděle',4],['winter','zima',4],['summer','léto',4],['spring','jaro',4],['autumn','podzim',4],
   ['January','leden',5],['March','březen',5],['July','červenec',5],['December','prosinec',5],['beautiful','krásný',5],['strong','silný',5],['quick','rychlý',5],['slow','pomalý',5],['always','vždycky',5],['never','nikdy',5],['weather','počasí',5],['holiday','prázdniny',5],
@@ -39,7 +39,10 @@ const EN_TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eigh
 function enNum(n){ if(n<=20) return EN_NUM[n]; if(n===100) return 'one hundred'; const t=Math.floor(n/10), u=n%10; return EN_TENS[t]+(u?'-'+EN_NUM[u]:''); }
 let CUR_GRADE = 2;
 const byGrade = (arr, gi) => { const g=CUR_GRADE; const a=arr.filter(x=>x[gi]<=g); const near=a.filter(x=>x[gi]>=g-1); return (near.length>=6 && R()<.6) ? near : (a.length?a:arr); };
-function misspell(w){
+// tvary, které se jako „špatný pravopis“ nesmí nabídnout: vulgární slova a jiné správné varianty
+const EN_BADMISS = new Set(['dick','sucks','suck','hell','sod','frig','gropes','mom','mam','mommy','granddad','hallo','hullo','goodby']);
+function misspell(w){ let r, g=0; do r=misspellRaw(w); while(EN_BADMISS.has(r) && g++<40); return EN_BADMISS.has(r)?w+w.slice(-1):r; }
+function misspellRaw(w){
   const v='aeiouy'; const tries=[
     ()=>w.length>3? w.slice(0,1)+w[2]+w[1]+w.slice(3) : w+'e',
     ()=>{ const i=[...w].findIndex((c,k)=>k>0&&v.includes(c)); if(i<0) return w+'h'; const nv=pick([...v].filter(c=>c!==w[i])); return w.slice(0,i)+nv+w.slice(i+1); },
@@ -84,7 +87,7 @@ Object.assign(CATS, {
 const enPic=(e,size)=>e.startsWith('img:')?`<img class="enimg" src="${A_}${e.slice(4)}.webp" alt="" style="height:${Math.round(size*1.35)}px;max-width:${Math.round(size*1.9)}px;object-fit:contain;vertical-align:middle">`:em(e,size);
 /* ---- Slovíčka z učebnice angličtiny pro 1. třídu (lekce Intro–9) – patří do běžné zásoby; jen slova s jednoznačným obrázkem ---- */
 const EN_BOOK1 = [ // [lekce, anglicky, obrázek, česky]
-  [0,'hello','👋','ahoj'],[0,'happy','😀','veselý'],[0,'sad','😢','smutný'],[0,'sleepy','😴','ospalý'],[0,'sick','🤒','nemocný'],
+  [0,'hello','👋','ahoj'],[0,'happy','😀','šťastný'],[0,'sad','😢','smutný'],[0,'sleepy','😴','ospalý'],[0,'sick','🤒','nemocný'],
   [1,'walk','🚶','chodit'],[1,'swim','🏊','plavat'],[1,'clap','👏','tleskat'],
   [3,'pen','🖊️','pero'],[3,'pencil','✏️','tužka'],[3,'ruler','📏','pravítko'],[3,'book','📖','kniha'],[3,'bag','🎒','taška'],[3,'crayons','🖍️','pastelky'],[3,'scissors','✂️','nůžky'],
   [4,'bridge','🌉','most'],[4,'goal','🥅','branka'],
@@ -137,15 +140,15 @@ const PR_BANK = [
   [4,5,'Kolikátá planeta od Slunce je Země?','třetí',['první','pátá','desátá'],'🌍'],[4,5,'Která planeta je největší?','Jupiter',['Země','Mars','Merkur'],'🪐'],
   [4,5,'Slunce je…','hvězda',['planeta','měsíc','kometa'],'☀️'],[4,5,'Kolem čeho obíhá Měsíc?','kolem Země',['kolem Marsu','kolem Jupiteru','kolem ničeho'],'🌙'],
   [4,5,'Nejvyšší hora Česka je…','Sněžka',['Praděd','Lysá hora','Říp'],'⛰️'],[4,5,'Nejdelší řeka v Česku je…','Vltava',['Jizera','Morava','Dyje'],'🏞️'],
-  [4,5,'Co jí sova?','myši',['trávu','ovoce','listí'],'🦉'],[4,5,'Kdo je na začátku potravního řetězce?','rostliny',['lišky','sovy','vlci'],'🌾'],
-  [4,5,'Které zvíře v zimě spí zimním spánkem?','ježek',['zajíc','srnka','vrabec'],'🦔'],[4,5,'Který pták na zimu odlétá do teplých krajin?','vlaštovka',['vrabec','sýkora','kos'],'🐦'],
+  [4,5,'Co jí sova?','myši',['trávu','ovoce','listí'],'🦉'],[4,5,'Co je na začátku potravního řetězce?','rostliny',['lišky','sovy','vlci'],'🌾'],
+  [4,5,'Které zvíře v zimě spí zimním spánkem?','ježek',['zajíc','srnka','vrabec'],'🦔'],[4,5,'Který pták na zimu odlétá do teplých krajin?','vlaštovka',['vrabec','sýkora','straka'],'🐦'],
   // stromy a jejich plody (prvouka 1. třídy)
   [1,3,'Co roste na dubu?','žaludy',['kaštany','šišky','bukvice'],'🌳'],[1,3,'Kaštany rostou na stromě, kterému se správně říká…','jírovec',['dub','smrk','bříza'],'🌰'],
   [1,3,'Na kterém stromu rostou bukvice?','na buku',['na dubu','na smrku','na bříze'],'🌳'],[1,3,'Na kterém stromu rostou vlašské ořechy?','na ořešáku',['na smrku','na bříze','na lípě'],'🌳'],
   [1,3,'Na kterém stromu rostou šišky?','na smrku',['na dubu','na buku','na lípě'],'🌲'],[1,3,'Jehličnaté stromy mají místo listů…','jehličí',['trny','peří','chlupy'],'🌲'],
   [1,3,'Který z těchto stromů má jehličí?','borovice',['bříza','javor','lípa'],'🌲'],[1,3,'Který z těchto stromů má listy?','javor',['smrk','jedle','borovice'],'🍁'],
   [1,3,'Který strom má bílou kůru s černými skvrnami?','bříza',['dub','smrk','buk'],'🌳'],[1,3,'Plody javoru mají křidélka. Jak jim děti říkají?','nosánky',['žaludy','šišky','bukvice'],'🍁'],
-  [1,3,'Z květů kterého stromu se vaří čaj?','lípa',['smrk','dub','buk'],'🍵'],[1,3,'Co je plod jabloně?','jablko',['hruška','švestka','žalud'],'🍎'],
+  [1,3,'Z květů kterého stromu se vaří čaj?','lípy',['smrku','dubu','buku'],'🍵'],[1,3,'Co je plodem jabloně?','jablko',['hruška','švestka','žalud'],'🍎'],
   [1,3,'Kdy padají ze stromů kaštany a žaludy?','na podzim',['v zimě','na jaře','v létě'],'🌰'],[1,3,'Co dělají listnaté stromy na podzim?','shazují listí',['kvetou','rostou jim šišky','usnou v noře'],'🍂'],
   [1,3,'Které zvíře si na zimu schovává oříšky a žaludy?','veverka',['liška','ryba','žába'],'🐿️'],[2,4,'Který jehličnatý strom na zimu shazuje jehličí?','modřín',['smrk','borovice','jedle'],'🌲'],
 ];
@@ -156,12 +159,12 @@ CATS.pr_quiz = {grade:0, subj:'pr', label:'Přírodověda – otázky podle roč
 }};
 
 /* ---- Čeština ---- */
-const CJ_SYL = [['ko-lo',2],['má-ma',2],['au-to',2],['pes',1],['vlak',1],['hra',1],['ban-án',2],['ko-čka',2],['slun-ce',2],['mo-týl',2],['zmrz-li-na',3],['au-to-bus',3],['te-le-vi-ze',4],['čo-ko-lá-da',4],['pa-pou-šek',3],['ko-lo-běž-ka',4],['be-ru-ška',3],['ok-no',2],['dům',1]];
+const CJ_SYL = [['ko-lo',2],['má-ma',2],['au-to',2],['pes',1],['vlak',1],['hra',1],['ba-nán',2],['ko-čka',2],['slun-ce',2],['mo-týl',2],['zmrz-li-na',3],['au-to-bus',3],['te-le-vi-ze',4],['čo-ko-lá-da',4],['pa-pou-šek',3],['ko-lo-běž-ka',4],['be-ru-ška',3],['ok-no',2],['dům',1]];
 const CJ_OPP = [['velký','malý'],['den','noc'],['horký','studený'],['vysoký','nízký'],['rychlý','pomalý'],['veselý','smutný'],['starý','mladý'],['nahoře','dole'],['otevřít','zavřít'],['plný','prázdný'],['dlouhý','krátký'],['těžký','lehký'],['mokrý','suchý'],['světlo','tma'],['tlustý','tenký'],['začátek','konec']];
 const CJ_OPP_GRP = [['velký','malý','vysoký','nízký','dlouhý','krátký','tlustý','tenký','těžký','lehký'],['den','noc','světlo','tma','začátek','konec'],['horký','studený','mokrý','suchý'],['starý','mladý','rychlý','pomalý']];
 const CJ_IY_HARD = [['r_ba','y'],['k_tka','y'],['ch_ba','y'],['t_gr','y'],['kr_sa','y'],['t_ché','i'],['r_chle','y'],['ch_tat','y'],['n_tka','i'],['d_vadlo','i']];
 const CJ_IY_SOFT = [['č_stý','i'],['ž_rafa','i'],['š_pka','i'],['ř_dič','i'],['c_bule','i'],['j_tro','i'],['ž_vot','i'],['ž_dle','i'],['š_mpanz','i'],['c_tron','i']];
-const CJ_VYJ = [['b_dlet','y'],['l_st','i'],['m_š','y'],['p_vo','i'],['s_n','y'],['v_dra','y'],['z_ma','i'],['jaz_k','y'],['m_lý','i'],['p_tel','y'],['s_lný','i'],['v_dět','i'],['pl_š','y'],['l_ška','i'],['p_tlík','y'],['b_cykl','i'],['ob_čej','y'],['s_rový','y'],['m_slet','y'],['f_alka','i'],['hm_z','y'],['net_pýr','o'],['l_že','y'],['m_nce','i'],['kob_la','y'],['v_soký','y'],['b_tva','i'],['zv_k','y'],['p_kat','y'],['z_vat','í']];
+const CJ_VYJ = [['b_dlet','y'],['l_st','i'],['m_š','y'],['p_vo','i'],['s_n','y'],['v_dra','y'],['z_ma','i'],['jaz_k','y'],['m_lý','i'],['p_tel','y'],['s_lný','i'],['v_dět','i'],['pl_š','y'],['l_ška','i'],['p_tlík','y'],['b_cykl','i'],['ob_čej','y'],['s_rový','y'],['m_slet','y'],['f_alka','i'],['hm_z','y'],['net_pýr','o'],['l_že','y'],['m_nce','i'],['kob_la','y'],['v_soký','y'],['b_tva','i'],['zv_k','y'],['kop_to','y'],['z_vat','í']];
 const CJ_END = [['hra_','d','t'],['kabá_','t','d'],['hla_','d','t'],['du_','b','p'],['zu_','b','p'],['vů_','z','s'],['nů_','ž','š'],['le_','v','f'],['mrá_','z','s'],['chlé_','b','p'],['sní_','h','ch'],['ha_','d','t'],['klu_','k','g'],['no_','s','z'],['ry_','b','p']];
 const CJ_POS = [['běhat','sloveso',3],['stůl','podstatné jméno',3],['zelený','přídavné jméno',3],['kočka','podstatné jméno',3],['skákat','sloveso',3],['veselý','přídavné jméno',3],['zpívá','sloveso',3],['město','podstatné jméno',3],['velký','přídavné jméno',3],
   ['pět','číslovka',4],['já','zájmeno',4],['na','předložka',4],['a','spojka',4],['rychle','příslovce',4],['jé','citoslovce',4],['kéž','částice',5],['třetí','číslovka',4],['oni','zájmeno',4],['pod','předložka',4],['ale','spojka',4],['dnes','příslovce',4]];

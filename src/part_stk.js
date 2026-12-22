@@ -4,7 +4,7 @@
 var STK_DATA = {
  vs:{name:'Vesmír', icon:'🪐', items:[
   ['☀️','Slunce','Slunce je hvězda. Je tak obrovské, že by se do něj vešlo přes milion planet velkých jako Země.'],
-  ['🌍','Země','Země je třetí planeta od Slunce. Jednou za den se otočí kolem své osy – proto máme den a noc. Slunce oběhne jednou za rok.'],
+  ['🌍','Země','Země je třetí planeta od Slunce. Jednou za den se otočí kolem své osy – proto máme den a noc. Kolem Slunce oběhne jednou za rok.'],
   ['🌙','Měsíc','Měsíc obíhá kolem Země. Nefouká tam vítr ani neprší, takže stopy astronautů tam vydrží hodně dlouho.'],
   ['🔴','Mars','Mars je rudá planeta. Červenou barvu mu dává rezavý prach. Jezdí po něm roboti, kteří ho zkoumají.'],
   ['🪐','Saturn','Saturn má krásné prstence z ledu a kamínků. Je tak lehký, že by ve velikánské vaně s vodou plaval.'],
@@ -15,7 +15,7 @@ var STK_DATA = {
   ['👩‍🚀','Astronautka','Na vesmírné stanici se astronauti vznášejí. Spí připoutaní ve spacáku, aby jim neodplavali.'],
   ['🌌','Mléčná dráha','Naše Slunce je jen jedna z miliard hvězd v galaxii Mléčná dráha. Za tmavé noci ji uvidíš jako světlý pruh na obloze.'],
   ['🛰️','Družice','Družice obíhají kolem Země. Pomáhají předpovídat počasí, ukazují cestu v navigaci a přenášejí televizi.'],
- ], quiz:[['Která planeta je největší?','Jupiter',['Mars','Země','Měsíc']],['Co je Slunce?','hvězda',['planeta','kometa','měsíc']],['Kdo byl první člověk ve vesmíru?','Jurij Gagarin',['Karel IV.','Eiffel','Kolumbus']],['Proč máme den a noc?','Země se otáčí kolem své osy',['Slunce zhasíná','Měsíc zakrývá Slunce','mraky']]]},
+ ], quiz:[['Která planeta je největší?','Jupiter',['Mars','Země','Měsíc']],['Co je Slunce?','hvězda',['planeta','kometa','měsíc']],['Kdo byl první člověk ve vesmíru?','Jurij Gagarin',['Karel IV.','Eiffel','Kolumbus']],['Proč máme den a noc?','Země se otáčí kolem své osy',['Slunce zhasíná','Měsíc zakrývá Slunce','Slunce zakryjí mraky']]]},
  dn:{name:'Dinosauři', icon:'🦖', items:[
   ['🦖','Tyranosaurus','Tyranosaurus rex byl jeden z největších masožravců. Měl zuby velké jako banány, ale úplně krátké přední tlapky.'],
   ['🦕','Brachiosaurus','Brachiosaurus měl dlouhý krk jako žirafa a okusoval listy z vysokých stromů. Byl to býložravec.'],
@@ -26,7 +26,7 @@ var STK_DATA = {
   ['🐦','Ptáci','Vědci zjistili, že ptáci jsou potomci dinosaurů. Až uvidíš vrabce, vzpomeň si, že je to malý dinosaurus!'],
   ['🌋','Sopky','V době dinosaurů soptilo hodně sopek a na Zemi bylo tepleji než dnes. Zpočátku byly všechny pevniny spojené v jeden obří světadíl.'],
   ['☄️','Asteroid','Dinosauři vyhynuli, když na Zemi dopadl obrovský asteroid. Prach zakryl Slunce a velká zvířata to nepřežila.'],
-  ['🌿','Kapradiny','Dinosauři jedli rostliny jako kapradiny a přesličky. Tráva tehdy skoro ještě nerostla.'],
+  ['🌿','Kapradiny','Dinosauři jedli rostliny jako kapradiny a přesličky. Tráva tehdy ještě skoro nerostla.'],
   ['🔍','Paleontolog','Vědec, který hledá a zkoumá zkameněliny dinosaurů, se jmenuje paleontolog.'],
   ['🐘','Obr mezi dinosaury','Argentinosaurus byl možná nejtěžší dinosaurus vůbec – vážil víc než deset slonů.'],
  ], quiz:[['Čí potomci jsou ptáci?','dinosaurů',['ryb','koček','žab']],['Jak se jmenuje vědec, který zkoumá zkameněliny?','paleontolog',['astronaut','kuchař','lékař']],['Co jedl Brachiosaurus?','listy ze stromů',['maso','ryby','trávu z louky']],['Z čeho se dinosauři líhli?','z vajec',['z pupenů','z kamenů','nelíhli se']]]},
@@ -43,7 +43,7 @@ var STK_DATA = {
   ['🐞','Beruška','Beruška je malý brouk, který sní spoustu mšic. Proto ji mají zahrádkáři rádi.'],
   ['🐺','Vlk','Vlci se do našich hor vrátili. Žijí ve smečkách a dorozumívají se vytím.'],
   ['🐻','Medvěd','Medvěd hnědý občas přijde do Beskyd ze Slovenska. V zimě spí v brlohu a jí skoro všechno – i med a borůvky.'],
- ], quiz:[['Jak se jmenují mláďata divokého prasete?','selata',['koťata','štěňata','telata']],['Co dělá ježek v zimě?','spí zimním spánkem',['létá na jih','staví hnízdo','plave v rybníce']],['Co se jelenovi stane každý rok?','opadnou mu parohy',['změní barvu','naroste mu ocas','začne létat']],['Kdo se vylíhne z žabích vajíček?','pulci',['kuřátka','housenky','rybičky']]]},
+ ], quiz:[['Jak se jmenují mláďata divokého prasete?','selata',['koťata','štěňata','telata']],['Co dělá ježek v zimě?','spí zimním spánkem',['létá na jih','staví hnízdo','plave v rybníce']],['Co se jelenovi stane každý rok?','opadnou mu parohy',['změní barvu','naroste mu ocas','začne létat']],['Kdo se vylíhne ze žabích vajíček?','pulci',['kuřátka','housenky','rybičky']]]},
  tl:{name:'Lidské tělo', icon:'❤️', items:[
   ['❤️','Srdce','Srdce je sval velký asi jako tvoje pěst. Pumpuje krev do celého těla a nikdy neodpočívá.'],
   ['🧠','Mozek','Mozek řídí celé tělo. Přemýšlí, pamatuje si a pracuje i ve spánku.'],
@@ -68,9 +68,9 @@ var STK_DATA = {
   ['🎵','Hymna','Česká hymna se jmenuje Kde domov můj. Zpívá se při slavnostech i sportovních zápasech.'],
   ['🇨🇿','Vlajka','Česká vlajka je bílo-červená s modrým klínem.'],
   ['🦁','Lev ve znaku','Ve státním znaku Česka je dvouocasý lev. Je symbolem odvahy a síly.'],
-  ['🌲','Šumava','Šumava jsou velké lesy na jihozápadě Čech. Žijí tam rysi a pramení tam Vltava.'],
+  ['🌲','Šumava','Šumava je pohoří s velkými lesy na jihozápadě Čech. Žijí tam rysi a pramení tam Vltava.'],
   ['⛪','Brno','Brno je druhé největší město Česka. Zvony na katedrále na Petrově odbíjejí poledne už v jedenáct hodin.'],
-  ['🐟','Kapr','Na Vánoce se u nás tradičně jí kapr. Chovají se v rybnících – nejvíc jich je v jižních Čechách.'],
+  ['🐟','Kapr','Na Vánoce se u nás tradičně jí kapr. Kapři se chovají v rybnících – nejvíc jich je v jižních Čechách.'],
  ], quiz:[['Která hora je nejvyšší v Česku?','Sněžka',['Říp','Petřín','Mount Everest']],['Kdo nechal postavit Karlštejn?','Karel IV.',['Jurij Gagarin','Eiffel','paleontolog']],['Jak se jmenuje česká hymna?','Kde domov můj',['Ach synku, synku','Skákal pes','Holka modrooká']],['Která řeka je nejdelší v Česku?','Vltava',['Nil','Dunaj','Svitava']]]},
  sv:{name:'Svět', icon:'🌍', items:[
   ['🗺️','Světadíly','Na Zemi je sedm světadílů: Evropa, Asie, Afrika, Severní a Jižní Amerika, Austrálie a Antarktida.'],
@@ -149,7 +149,7 @@ albumView=function(){
       <div class="puzzle" style="--bg:url(${A_}stkset_${set.id}.webp), ${SET_BG[set.id]}">${pieces}</div>
       ${done?(qz?`<div class="muted" style="margin-top:6px">🧠 Kvíz splněn: ${qz}/3</div>`:`<button class="btn ok small" data-quiz="${set.id}" style="margin-top:8px">🧠 Kvíz o sadě (až +15 ⭐)</button>`):''}</div>`; }).join('');
   return `<div class="top"><button class="btn sec small" data-act="hero">← ${esc(p.name)}</button><h1>📒 Album nálepek</h1><span class="pill">${stickerCount(p)}/${STK_TOTAL}</span></div>
-    <div class="card"><b style="font-size:19px">${rk.name}</b> · přečteno ${rk.n} kartiček${rk.next?` · do hodnosti ${rk.next[1]} zbývá ${rk.next[0]-rk.n}`:' · nejvyšší hodnost!'}
+    <div class="card"><b style="font-size:19px">${rk.name}</b> · ${plural(rk.n,'přečtena','přečteny','přečteno')} ${rk.n} ${plural(rk.n,'kartička','kartičky','kartiček')}${rk.next?` · do hodnosti ${rk.next[1]} ${plural(rk.next[0]-rk.n,'zbývá','zbývají','zbývá')} ${rk.next[0]-rk.n}`:' · nejvyšší hodnost!'}
     <div class="muted">Klikni na nálepku a dozvíš se zajímavost. Každá nálepka odkryje kousek obrázku – složíš celý? Za hotový obrázek ⭐ 50, zlatá truhla a kvíz.</div></div>
     <div class="albgrid">${sets}</div>`;
 };
@@ -165,7 +165,7 @@ function quizOpen(setId){
       setTimeout(()=>{ i++; if(i<3) draw(); else finishQ(); }, good?900:1800); }));
   };
   const finishQ=()=>{ fx(p).quiz[setId]=ok; p.points+=ok*5; save(); if(ok===3) confetti(50);
-    m.innerHTML=`<div class="card center"><div style="font-size:60px">${ok===3?'🏆':'🧠'}</div><h2>${ok} ze 3 správně</h2><p style="font-size:18px">+${ok*10} ⭐</p><button class="btn gold" id="qok">Hotovo</button></div>`;
+    m.innerHTML=`<div class="card center"><div style="font-size:60px">${ok===3?'🏆':'🧠'}</div><h2>${ok} ze 3 správně</h2><p style="font-size:18px">+${ok*5} ⭐</p><button class="btn gold" id="qok">Hotovo</button></div>`;
     m.querySelector('#qok').onclick=()=>{ m.remove(); render(); }; };
   draw(); document.body.appendChild(m);
 }
