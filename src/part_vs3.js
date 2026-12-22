@@ -6,7 +6,7 @@ const VS_TZBFOTO = {"TP-03w": ["Kai Kemmann", "CC BY-SA 4.0"], "TP-04w": ["Norbe
 function vsPic(vp){ if(!vp) return '';
   if(vp[0]==='foto'){ const f=VS_FOTO[vp[1]]||[]; return `<div class="vspic foto"><img src="${A_}vs/${vp[1]}.webp" alt=""><small>Foto: ${f[0]}, ${f[1]}, Wikimedia Commons</small></div>`; }
   if(vp[0]==='tzbfoto'){ const f=VS_TZBFOTO[vp[1]]||VS_TZBFOTO[vp[1]+'w']; // starší uložený úkol odkazuje na původní obrázek
-    if(!f) return `<p><i>Obrázek byl z této otázky odebrán.</i></p>`;
+    if(!f){ const n=vsOf(vp[1]); return n && n.vp && n.vp[0]!=='tzbfoto' ? vsPic(n.vp) : `<p><i>Obrázek byl z této otázky odebrán.</i></p>`; }
     return `<div class="vspic foto tzb"><img src="${A_}vs/tzb/${vp[1].replace(/w?$/,'w')}.webp" alt=""><small>Foto: ${f[0]}, ${f[1]}, Wikimedia Commons (výřez)</small></div>`; }
   return `<div class="vspic ${vp[0]}">${VI[vp[0]](...vp.slice(1))}</div>`; }
 (function(){

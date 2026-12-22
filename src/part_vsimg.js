@@ -111,6 +111,68 @@ function detail(){const O=[];const z=(x,y,w,h)=>O.push(area(x,y,w,h,FILL.zemina,
   const lb=(x1,y1,x2,y2,t,a)=>ln(x1,y1,x2,y2,'style="stroke-width:1"')+`<circle cx="${x2}" cy="${y2}" r="2" fill="${K}"/>`+tx(x1+(a==='end'?-4:4),y1+4,t,`text-anchor="${a}" style="font-size:11px"`);
   O.push(lb(124,112,169,112,'min. vata 50','end'),lb(240,112,189,112,'keramická tvarovka 150','start'));
   return svg(415,300,O.join(''));}
-return {srafa,strecha,zaklad,krov,schpud,schrez,podlaha,detail};
+/* ---- TZB (v59) – vlastní schémata místo obrázků z přednášek: plynový spotřebič A/B/C, redukční ventil, přerušovací nádrž ---- */
+const AIR='#2b6fb8', WALL='#dcc9a0', STEEL='#eef0f2', BRASS='#e9cf8a', W1='#8fc3ec', W2='#cfe7f8';
+const arw=(d,c,w=3)=>{ // lomená čára se šipkou na konci: [[x,y],…]
+  const n=d.length,[x,y]=d[n-1],[u,v]=d[n-2],a=Math.atan2(y-v,x-u),L=w*3.1,q=.5, b=[x-L*.7*Math.cos(a),y-L*.7*Math.sin(a)];
+  return `<polyline points="${d.slice(0,-1).concat([b]).map(p=>p.map(t=>+t.toFixed(1)).join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`+pl([[x,y],[x-L*Math.cos(a-q),y-L*Math.sin(a-q)],[x-L*Math.cos(a+q),y-L*Math.sin(a+q)]],c,c,1); };
+const flame=(x,y,h=16)=>`<path d="M${x} ${y-h}C${x+h*.55} ${y-h*.5} ${x+h*.45} ${y} ${x} ${y}C${x-h*.45} ${y} ${x-h*.55} ${y-h*.5} ${x} ${y-h}Z" fill="#f59a1c" stroke="#b9560c" stroke-width="1.2"/><path d="M${x} ${y-h*.5}C${x+h*.24} ${y-h*.25} ${x+h*.2} ${y} ${x} ${y}C${x-h*.2} ${y} ${x-h*.24} ${y-h*.25} ${x} ${y-h*.5}Z" fill="#ffe27a"/>`;
+const lbl=(x,y,t,c=K,a='start')=>tx(x,y,t,`text-anchor="${a}" style="fill:${c}"`);
+function tzbSpotr(t){
+  const room=rc(84,30,242,142,WALL)+rc(94,40,222,122,'#fffaf0');            // stěny a místnost, vlevo je venku
+  if(t==='A') return svg(340,180,room
+    +rc(178,112,62,50,STEEL)+rc(186,128,46,26,'#fff')+ln(186,121,232,121)+rc(184,106,50,6,'#6b6f75')
+    +flame(196,106,14)+flame(222,106,14)
+    +arw([[106,146],[156,146],[156,116],[176,109]],AIR)+arw([[312,146],[262,146],[262,116],[242,109]],AIR)
+    +arw([[196,86],[196,64],[158,60]],H)+arw([[222,86],[222,64],[260,60]],H)
+    +lbl(102,138,'vzduch',AIR)+lbl(314,138,'vzduch',AIR,'end')+lbl(209,55,'spaliny',H,'middle')+lbl(42,104,'venku',K,'middle'));
+  if(t==='B') return svg(340,180,room
+    +rc(268,6,34,156,WALL)+rc(276,3,18,159,'#fff')                           // komín přes strop
+    +rc(82,138,14,14,'#fffaf0','#fffaf0',0)+ln(84,138,94,138)+ln(84,152,94,152) // otvor pro přívod vzduchu
+    +rc(178,92,46,56,STEEL)+rc(186,122,30,26,'#fff')+flame(201,145,17)
+    +pl([[182,84],[220,84],[210,70],[192,70]],STEEL)+ln(186,84,186,92)+ln(216,84,216,92) // přerušovač tahu s mezerou
+    +pl([[196,70],[196,54],[277,54],[277,64],[206,64],[206,70]],STEEL)
+    +arw([[60,145],[166,145],[184,140]],AIR)+arw([[148,88],[176,88]],AIR,2.4)
+    +arw([[201,118],[201,59],[285,59],[285,10]],H)
+    +lbl(105,134,'vzduch',AIR)+lbl(188,62,'spaliny',H,'end')+lbl(40,104,'venku',K,'middle')+lbl(262,116,'komín',K,'middle" transform="rotate(-90 262 116)'));
+  return svg(340,180,room
+    +rc(150,58,62,84,STEEL)+rc(157,66,48,68,'#fff',K,1.8)+flame(181,130,18)  // uzavřená komora
+    +pl([[60,76],[157,76],[157,104],[60,104]],'#dcebf8')+pl([[46,84],[168,84],[168,96],[46,96]],'#fbe0da')
+    +arw([[52,80],[64,80],[120,80]],AIR,2.4)+arw([[52,100],[64,100],[120,100]],AIR,2.4)+arw([[181,108],[181,90],[24,90]],H)
+    +lbl(42,68,'vzduch',AIR,'middle')+lbl(38,122,'spaliny',H,'middle')+lbl(40,150,'venku',K,'middle')+lbl(268,96,'uzavřená',K,'middle')+lbl(268,112,'komora',K,'middle')+ln(236,100,208,100,'stroke-dasharray="3 2.5"'));
+}
+function tzbReduk(){
+  const body=pl([[30,106],[96,106],[110,94],[104,94],[104,80],[122,80],[122,18],[218,18],[218,80],[236,80],[236,94],[230,94],[244,106],[310,106],[310,154],[232,154],[218,172],[122,172],[108,154],[30,154]],BRASS);
+  const hi=pl([[30,114],[124,114],[124,134],[208,134],[208,164],[128,164],[114,146],[30,146]],W1,'none',0)+rc(154,124,32,11,W1,'none',0);
+  const lo=pl([[132,86],[212,86],[222,93],[238,114],[310,114],[310,146],[216,146],[216,126],[132,126]],W2,'none',0)+rc(154,120,32,8,W2,'none',0);
+  const wall=pl([[124,88],[132,88],[132,126],[154,126],[154,134],[124,134]],BRASS)+pl([[186,126],[216,126],[216,164],[208,164],[208,134],[186,134]],BRASS);
+  let z=`M152 78`; for(let i=1;i<=9;i++) z+=` L${i%2?188:152} ${(78-i*4.6).toFixed(1)}`;
+  return svg(340,190,body+hi+lo+wall+rc(130,26,80,60,'#fff')
+    +`<path d="M109 87H126Q136 93 147 86H193Q204 93 214 87H231" fill="none" stroke="#33373d" stroke-width="5" stroke-linecap="round"/>`
+    +rc(144,79,52,5,'#9aa1a9')+`<path d="${z}" fill="none" stroke="#59616b" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`+rc(146,31,48,5,'#9aa1a9')
+    +rc(166,8,8,23,'#9aa1a9')+rc(157,3,26,7,'#9aa1a9')
+    +rc(167,88,6,52,'#9aa1a9',K,1.2)+pl([[150,152],[190,152],[182,140],[158,140]],'#9aa1a9')
+    +arw([[38,130],[92,130]],'#174f8a',3.4)+arw([[250,130],[304,130]],'#174f8a',3.4)
+    +lbl(60,98,'vyšší tlak',K,'middle')+lbl(282,98,'nižší tlak',K,'middle')
+    +lbl(250,40,'pružina')+ln(247,36,192,52,'stroke-dasharray="3 2.5"')+lbl(250,64,'membrána')+ln(247,62,224,82,'stroke-dasharray="3 2.5"')+lbl(24,50,'stavěcí')+lbl(24,65,'šroub')+ln(74,48,163,20,'stroke-dasharray="3 2.5"'));
+}
+function tzbNadrz(){
+  const y=104; // hladina
+  return svg(340,158,'<g transform="translate(0,-36)">'+
+    rc(104,52,132,122,'#dfe3e7')+rc(112,60,116,106,'#fff')+rc(112,y,116,166-y,W1,'none',0)+`<path d="M112 ${y}H228" stroke="${AIR}" stroke-width="2"/>`
+    +rc(98,46,144,8,'#c3c9cf')
+    // přívod s plovákovým ventilem, ústí nad hladinou
+    +rc(6,68,120,10,W2)+rc(124,64,16,18,BRASS)+rc(128,82,8,7,BRASS)+`<path d="M132 91V${y-1}" stroke="${AIR}" stroke-width="3" stroke-dasharray="4 3"/>`
+    +`<path d="M140 73L188 ${y-8}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`+`<circle cx="196" cy="${y-2}" r="12" fill="${H}" stroke="${K}" stroke-width="1.8"/>`
+    +arw([[14,73],[92,73]],'#174f8a',2.6)
+    // přepad: vývod nad hladinou, volný výtok do nálevky
+    +pl([[226,88],[266,88],[266,128],[256,128],[256,98],[226,98]],STEEL)+pl([[247,140],[275,140],[266,152],[266,186],[256,186],[256,152]],STEEL)
+    +arw([[261,112],[261,137]],AIR,2.2)
+    // sání čerpadla
+    +rc(62,146,52,10,W1)+rc(6,146,34,10,W1)+`<circle cx="50" cy="151" r="15" fill="#f3d37c" stroke="${K}" stroke-width="1.8"/>`+pl([[58,142],[58,160],[39,151]],'#fffdf6')
+    +arw([[34,151],[8,151]],'#174f8a',2.6)
+    +lbl(8,60,'z vodovodu')+lbl(8,182,'čerpadlo')+lbl(272,94,'přepad')+lbl(280,150,'do kana-')+lbl(280,165,'lizace')+lbl(170,146,'volná hladina','#174f8a','middle')+'</g>');
+}
+return {tzbSpotr,tzbReduk,tzbNadrz,srafa,strecha,zaklad,krov,schpud,schrez,podlaha,detail};
 })();
 
