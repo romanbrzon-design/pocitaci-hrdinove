@@ -60,19 +60,47 @@ function albumView(){
 /* ---- 7) chytré opakování chyb ---- */
 var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex','vp'];
 function revId(pr){ return pr.key||String(pr.q); }
+// v60 (Roman 22. 12. 2026): chybná otázka se vrátí jen do první správné odpovědi. Jakmile ji hráč v opakování (nebo kdekoli jinde
+// napoprvé) zodpoví správně, z opakování zmizí a je zase jen mezi náhodnými. Dřív bylo potřeba 2× správně s odstupem 4 dnů.
+function sameQ(a, b){ return revId(a)===revId(b) || dispKey(a)===dispKey(b); }
+function reviewClear(p, pr){ const f=fx(p); if(pr && f.rev.length) f.rev=f.rev.filter(r=>!(r.id===revId(pr) || sameQ(r.pr, pr))); }
 function reviewTrack(p, pr, ok, firstTry){
   try{ vsTrack(p, pr, ok, firstTry); }catch(e){}
-  if(!pr || isTest(p)&&false) return;
-  const f=fx(p), id=revId(pr), k=todayKey(); let it=f.rev.find(r=>r.id===id);
-  if(!ok){ // chyba – zařadit / vrátit na začátek
-    if(!it){ const c={}; REV_KEYS.forEach(x=>{ if(pr[x]!==undefined) c[x]=pr[x]; }); it={id, pr:c, n:0}; f.rev.push(it); }
-    it.n=0; it.due=addDays(k, 1); it.miss=(it.miss||0)+1;
-    while(f.rev.length>40) f.rev.shift();
-  } else if(pr.review && it && firstTry){ it.n=(it.n||0)+1; if(it.n>=2) f.rev=f.rev.filter(r=>r!==it); else it.due=addDays(k, 4); }
+  if(!pr) return;
+  const f=fx(p), id=revId(pr), k=todayKey();
+  if(ok){ if(pr.review || firstTry) reviewClear(p, pr); return; }
+  let it=f.rev.find(r=>r.id===id || sameQ(r.pr, pr)); // chyba – zařadit na zítra
+  if(!it){ const c={}; REV_KEYS.forEach(x=>{ if(pr[x]!==undefined) c[x]=pr[x]; }); it={id, pr:c, n:0}; f.rev.push(it); }
+  it.n=0; it.due=addDays(k, 1); it.miss=(it.miss||0)+1;
+  while(f.rev.length>40) f.rev.shift();
 }
+// úklid fronty: pryč s tím, co už hráč jednou zvládl (i podle starých pravidel), s dvojníky a s vypnutými otázkami
+function reviewClean(p){
+  const f=fx(p), vsk=r=>r.pr && r.pr.vs && r.pr.vs!=='calc' && r.pr.vs!=='detail' ? r.pr.vs : null, out=[];
+  for(const r of f.rev){ const k=vsk(r);
+    if(r.n>=1){ if(k && !(f.vsOk||[]).includes(k)) f.vsOk=(f.vsOk||[]).concat(k); continue; }
+    if(k){ const x=vsOf(k); if(!x || x.off || (f.vsOk||[]).includes(k)) continue; }
+    if(out.some(o=>o.id===r.id || sameQ(o.pr, r.pr))) continue;
+    out.push(r); }
+  f.rev=out;
+}
+// otázka VŠ se bere vždy v aktuálním znění a s nově zamíchanými možnostmi
+function reviewProb(r){ const x=r.pr.vs && vsOf(r.pr.vs);
+  return Object.assign(x ? vsMake(x.pool?Object.assign({},x,{c:[x.c[0],...pickN(x.pool,3)]}):x) : Object.assign({}, r.pr), {cat:r.pr.cat, review:true}); }
 function injectReview(p, t){
+  reviewClean(p);
   const k=t.date, due=fx(p).rev.filter(r=>r.due<=k).slice(0,3);
-  due.forEach((r,i)=>{ const pos=Math.min(t.problems.length-1, 1+i*3); t.problems[pos]=Object.assign({}, r.pr, {review:true}); });
+  due.forEach((r,i)=>{ const q=reviewProb(r), j=t.problems.findIndex(x=>x && sameQ(x, r.pr)); // otázka už v sadě je → jen ji označit, ať tam není dvakrát
+    if(j>=0){ t.problems[j]=q; return; }
+    let pos=Math.min(t.problems.length-1, 1+i*3); if(t.problems[pos].review) pos=t.problems.findIndex(x=>!x.review);
+    if(pos>=0) t.problems[pos]=q; });
+}
+// rozpracovaná sada ze starší verze: opakování, které už je splněné, se vymění za novou otázku
+function reviewFixToday(p, t){
+  reviewClean(p); const f=fx(p);
+  for(let i=t.idx+(t.tries?1:0); i<t.problems.length; i++){ const pr=t.problems[i];
+    if(!pr || !pr.review || f.rev.some(r=>r.id===revId(pr) || sameQ(r.pr, pr))) continue;
+    const n=genDaily(p, t.date+'r'+i, 1)[0]; if(n && !t.problems.some(x=>x && sameQ(x, n))) t.problems[i]=n; else delete pr.review; }
 }
 
 /* ---- 1) kolo štěstí ---- */
@@ -272,7 +300,7 @@ function reportHTML(){
       ${subj?`<div class="muted" style="margin-top:4px">${subj}</div>`:''}
       <div style="margin-top:4px">${weak.length?`⚠️ <b>S čím má potíže:</b> ${weak.join(', ')}`:'✅ Žádné opakované potíže.'}</div>
       ${topicTableHTML(p)}
-      ${fx(p).rev.length?`<div class="muted" style="font-size:14px">🔁 Na opakování čeká ${fx(p).rev.length} ${plural(fx(p).rev.length,'úloha','úlohy','úloh')} – hra je bude dávat znovu, dokud je nezvládne.</div>`:''}</div>`; }).join('') || '<p>Zatím žádní hrdinové.</p>';
+      ${fx(p).rev.length?`<div class="muted" style="font-size:14px">🔁 Na opakování čeká ${fx(p).rev.length} ${plural(fx(p).rev.length,'úloha','úlohy','úloh')} – každá se vrátí jen do první správné odpovědi.</div>`:''}</div>`; }).join('') || '<p>Zatím žádní hrdinové.</p>';
 }
 
 /* ---- úvodní průvodce ---- */
@@ -310,7 +338,7 @@ answer=function(val){
   try{ if(firstTry && pr && !pr.review) catTrack(p, pr.cat, ok); reviewTrack(p, pr, ok, firstTry); if(ok && firstTry && Math.random()<0.05) setTimeout(()=>dropSticker(p),500); save(); }catch(e){}
 };
 const _battleAnswer=battleAnswer;
-battleAnswer=function(val){ try{ if(!busy && view.b && view.b.pr){ catTrack(prof(view.pid), view.b.pr.cat, isCorrect(view.b.pr,val)); } }catch(e){} return _battleAnswer(val); };
+battleAnswer=function(val){ try{ if(!busy && view.b && view.b.pr){ const bp=prof(view.pid), ok=isCorrect(view.b.pr,val); catTrack(bp, view.b.pr.cat, ok); if(ok) reviewClear(bp, view.b.pr); } }catch(e){} return _battleAnswer(val); };
 const _finish=finish;
 finish=function(t){
   const p=prof(view.pid), practice=!!view.practice, perfect=t.res.every(r=>r===2);
@@ -322,7 +350,8 @@ finish=function(t){
   }catch(e){}
 };
 const _ensureToday=ensureToday;
-ensureToday=function(p){ const before=p.today; const t=_ensureToday(p); if(t!==before && !t.revDone){ try{ injectReview(p,t); }catch(e){} t.revDone=1; save(); } return t; };
+ensureToday=function(p){ const before=p.today; const t=_ensureToday(p); if(t!==before && !t.revDone){ try{ injectReview(p,t); }catch(e){} t.revDone=2; save(); }
+  else if(t && !t.done && t.revDone!==2){ try{ reviewFixToday(p,t); }catch(e){} t.revDone=2; save(); } return t; };
 const _probHTML=probHTML;
 probHTML=function(pr){ return (pr&&pr.review?'<div class="revtag">🔁 Opakování – minule to nevyšlo, zkus to teď!</div>':'')+_probHTML(pr); };
 const _act=act;

@@ -90,7 +90,7 @@ function vsPick(t){ const full=VS_Q.filter(x=>x.t===t&&!x.off), p=VS_P; let pool
   // všechno už bylo: přednost mají otázky zodpovězené nejdávněji
   const at=new Map((f.vsSh||[]).map((k,i)=>[k,i])); c=c.slice().sort((x,y)=>(at.get(x.k)||0)-(at.get(y.k)||0));
   return pick(c.slice(0, Math.max(1, Math.ceil(c.length/2)))); }
-function vsTrack(p, pr, ok, firstTry){ if(!p || !pr || !pr.vs || pr.vs==='detail' || pr.review) return; const f=p.fx=p.fx||{}, k=pr.vs;
+function vsTrack(p, pr, ok, firstTry){ if(!p || !pr || !pr.vs || pr.vs==='detail') return; const f=p.fx=p.fx||{}, k=pr.vs;
   f.vsSh=(f.vsSh||[]).filter(x=>x!==k).concat(k); if(f.vsSh.length>900) f.vsSh=f.vsSh.slice(-900);
   if(ok && firstTry){ if(!(f.vsOk||[]).includes(k)) f.vsOk=(f.vsOk||[]).concat(k); }
   else if(!ok) f.vsOk=(f.vsOk||[]).filter(x=>x!==k); }
