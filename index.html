@@ -946,7 +946,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v56';
+const BUILD='chytrolinci-v57';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
@@ -3219,17 +3219,11 @@ function itemIcon(p, slot, tier){
 const PET_ACC_IMG = {toy:1,pbed:1,collar:1,phat:1,shoes:1,outfit:1,friend:1}, HOME_IMG = {bed:1,rug:1,wall:1,lamp:1,curtain:1,plant:1,hpet:1};
 const _petSVG_old = petSVG;
 const USE_PET_IMG = true; // zapne se, až budou doplňky zvířátek z Gemini
-// kotevní body zvířátek (zlomky šířky/výšky obrázku): x hlavy, temeno, šířka hlavy, krk, šířka krku, nohy y, nohy x, šířka nohou
-const PET_ANCH = {
- cat_0:[.45,.10,.75,0.57,.45,.95,.42,.45], cat_1:[.42,.08,.60,0.45,.40,.95,.42,.40], dog_0:[.50,.08,.80,0.55,.45,.95,.48,.45], dog_1:[.45,.05,.70,0.45,.42,.95,.45,.45],
- bunny_0:[.50,.30,.80,.62,.50,.95,.50,.50], bunny_1:[.47,.30,.70,.58,.45,.96,.47,.48], pony_0:[.45,.12,.55,0.6,.35,.92,.45,.45], pony_1:[.45,.07,.50,0.5,.30,.95,.45,.45],
- rat_0:[.47,.12,.55,0.52,.35,.86,.45,.40], rat_1:[.42,.10,.50,0.48,.35,.86,.42,.40], hamster_0:[.50,.08,.85,.52,.70,.95,.50,.55], hamster_1:[.50,.07,.85,.48,.70,.95,.50,.55],
- fox_0:[.45,.10,.70,.55,.40,.95,.42,.42], fox_1:[.42,.08,.60,.45,.35,.96,.40,.40], panda_0:[.50,.08,.75,0.52,.60,.90,.50,.60], panda_1:[.50,.06,.70,0.46,.55,.90,.50,.60],
- owl_0:[.50,.05,.80,0.48,.60,.95,.50,.50], owl_1:[.50,.05,.70,0.43,.60,.95,.50,.50], dragon_0:[.50,.10,.55,0.5,.35,.95,.50,.45], dragon_1:[.50,.10,.50,.42,.30,.90,.50,.45]};
-// přední tlapky a tělo zvířátek: [střed levé, střed pravé, šířka tlapky, spodek tlapek, levý a pravý okraj těla v 70 %] – ověřeno na zvětšených výřezech
-const PET_PAW={"cat_0":[.315,.563,.17,.997,.131,.757],"dog_0":[.338,.649,.17,.997,.191,.947],"bunny_0":[.371,.613,.17,.997,.183,.812],"pony_0":[.302,.517,.14,.997,.177,.65],"rat_0":[.22,.69,.17,.91,.144,.796],"hamster_0":[.18,.82,.17,.997,.036,.976],"fox_0":[.326,.553,.13,.997,.198,.687],"panda_0":[.17,.83,.16,.997,.139,.861],"owl_0":[.3,.68,.17,.994,.016,.98],"dragon_0":[.37,.61,.16,.997,.287,.707],
- "cat_1":[.3,.57,.17,.935,.1,.78],"dog_1":[.252,.575,.17,.998,.066,.77],"bunny_1":[.349,.593,.18,.998,.128,.826],"pony_1":[.297,.523,.145,.998,.113,.709],"rat_1":[.16,.69,.16,.9,.031,.779],"hamster_1":[.17,.81,.165,.998,.011,.986],"fox_1":[.3,.523,.13,.995,.135,.69],"panda_1":[.184,.808,.17,.998,.09,.906],"owl_1":[.29,.69,.18,.998,.04,.955],"dragon_1":[.365,.6,.16,.91,.188,.791]};
-const PET_SHOE_DIM={1:[111,159,1],2:[110,159,1],3:[158,158,.66],4:[112,160,1],5:[113,163,1]}; // [šířka, výška, podíl samotné boty na šířce] jedné botičky pshN
+// čepice: [střed hlavy x, temeno mezi ušima y, šířka čepice] – zlomky šířky/výšky obrázku zvířátka
+const PET_ANCH = {cat_0:[.445,.075,.46],cat_1:[.43,.075,.40],dog_0:[.495,.01,.48],dog_1:[.42,.012,.38],bunny_0:[.49,.275,.44],bunny_1:[.475,.26,.41],pony_0:[.41,.06,.44],pony_1:[.405,.05,.37],
+ rat_0:[.465,.085,.43],rat_1:[.40,.075,.38],hamster_0:[.505,.045,.50],hamster_1:[.50,.05,.47],fox_0:[.445,.135,.43],fox_1:[.415,.112,.37],panda_0:[.505,.035,.50],panda_1:[.50,.04,.45],
+ owl_0:[.50,.025,.50],owl_1:[.50,.045,.47],dragon_0:[.495,.115,.42],dragon_1:[.49,.10,.37]};
+const HAT_FIT={1:[151/180,.50,.95],2:[.75,.46,1.05],3:[.75,.38,1],4:[115/180,.66,1.05],5:[131/180,.42,.92],6:[151/180,.33,1.05],7:[142/180,.42,.95]}; // [výška : šířka, kolik výšky je pod temenem, násobek šířky]
 const PET_DIM = {cat_0:[251,360],cat_1:[230,420],dog_0:[283,360],dog_1:[274,420],bunny_0:[186,360],bunny_1:[195,420],pony_0:[260,360],pony_1:[265,420],rat_0:[250,360],rat_1:[258,420],hamster_0:[248,360],hamster_1:[279,420],fox_0:[262,360],fox_1:[260,420],panda_0:[280,360],panda_1:[299,420],owl_0:[246,360],owl_1:[247,420],dragon_0:[300,360],dragon_1:[282,420]};
 const ov=(src,l,t,w,z,extra='')=>`<img class="ov" src="${A_}${src}.webp" alt="" style="left:${(l*100).toFixed(1)}%;top:${(t*100).toFixed(1)}%;width:${(w*100).toFixed(1)}%;z-index:${z};${extra}">`;
 const ovb=(src,l,b,w,z,extra='')=>`<img class="ov" src="${A_}${src}.webp" alt="" style="left:${(l*100).toFixed(1)}%;bottom:${(b*100).toFixed(1)}%;width:${(w*100).toFixed(1)}%;z-index:${z};${extra}">`;
@@ -3237,28 +3231,26 @@ const ovc=(col,src,l,t,w,z,extra='')=>col?tintImg(src,'__all',{all:col},`class="
 const ovbc=(col,src,l,b,w,z,extra='')=>col?tintImg(src,'__all',{all:col},`class="ov" style="left:${(l*100).toFixed(1)}%;bottom:${(b*100).toFixed(1)}%;width:${(w*100).toFixed(1)}%;z-index:${z};${extra}"`):ovb(src,l,b,w,z,extra);
 if(USE_PET_IMG) petSVG = function(p, opts={}){ const pl=p.look||{};
   const sp=p.species||'cat', st = opts.stage!==undefined ? opts.stage : petStage(p), k=sp+'_'+(st>=2?1:0);
-  const [hx,ht,hw,ny,nw,fy,fx,fw]=PET_ANCH[k]||PET_ANCH.cat_0, [W,H]=PET_DIM[k]||[250,360];
+  const [hx,ht,hw]=PET_ANCH[k]||PET_ANCH.cat_0, [W,H]=PET_DIM[k]||[250,360];
   const e=p.eq||{}, sc=[0.62,0.76,0.86,0.98][st];
   const ar=W/H; // poměr obrázku
   let wrap=`<img class="main" src="${A_}pet_${k}.webp" alt="" style="z-index:3">`;
-  // vše v % šířky (left,width) a výšky (top) obalu zvířátka
-  // pláštíky (hrdinský i královský) vlají za zády a vykukují po obou stranách
-  { const pp=PET_PAW[k], half=pp?Math.min(hx-pp[4],pp[5]-hx):hw*.55;
-    if(e.outfit===3){ const w=half*2*1.62; wrap+=ovc(pl.p_outfit,'pa_outfit3', hx-w/2, ny-.07, w, 1); }
-    if(e.outfit===5){ const w=half*2*1.62; wrap+=ovc(pl.p_outfit,'pa_outfit5', hx-w/2, ny-.07, w, 1); } }
-  if(e.outfit===2||e.outfit===4){ const w=nw*1.7; wrap+=ovc(pl.p_outfit,'pa_outfit'+e.outfit, hx-w/2, ny-.03, w, 4); }
-  if(e.collar && e.outfit!==1){ const w=Math.min(.6,nw*1.05); wrap+=ovc(pl.p_collar,'pa_collarf'+e.collar, hx-w/2, ny-.035, w, 5); }
-  if(e.outfit===1){ const w=Math.min(.6,nw*1.15); wrap+=ovc(pl.p_outfit,'pa_outfit1', hx-w/2, ny-w*ar*1.19*.15, w, 5); }
-  const pw=PET_PAW[k];
-  if(e.shoes && pw && PET_SHOE_DIM[e.shoes]){ const [sw,sh,bf]=PET_SHOE_DIM[e.shoes], w=pw[2]*1.3/bf, h=w*ar*sh/sw;
-    for(const [cxp,flip] of [[pw[0],1],[pw[1],0]]) wrap+=ovc(pl.p_shoes,'psh'+e.shoes, cxp-w/2, pw[3]-h*.97, w, 6, flip?'transform:scaleX(-1)':''); }
-  else if(e.shoes){ const w=fw*.85; wrap+=ovc(pl.p_shoes,'pa_shoes'+e.shoes, fx-w/2, fy-w*ar*.9*.8, w, 6); }
-  if(e.phat){ const w=hw*.5; wrap+=ovc(pl.p_phat,'pa_phat'+e.phat, hx-w/2, ht-w*ar*.78*.72, w, 6); }
+  // v57: obojky, oblečky a botičky jsou vyrobené na míru každému zvířátku (tools/petfit) – průhledná vrstva přes celý obrázek,
+  // vrstvy „b“ (plášť za zády) a boty mají plátno o 25 % širší na každou stranu
+  const fit=(col,n,z,wide)=>ovc(col,'pf_'+k+'_'+n, wide?-.25:0, 0, wide?1.5:1, z);
+  if(e.outfit===3||e.outfit===5) wrap+=fit(pl.p_outfit,'outfit'+e.outfit+'b',1,1);
+  if(e.outfit) wrap+=fit(pl.p_outfit,'outfit'+e.outfit,4);
+  if(e.collar && e.outfit!==1) wrap+=fit(pl.p_collar,'collar'+e.collar,5);
+  if(e.shoes) wrap+=fit(pl.p_shoes,'shoes'+e.shoes,6,1);
+  let hatTop=0; // o kolik čepice přečnívá nad obrázek (zvířátko se pak o kousek zmenší, aby ji nahoře neuřízl rámeček)
+  if(e.phat){ const i=e.phat, w=hw*HAT_FIT[i][2], h=w*ar*HAT_FIT[i][0], y=ht+h*HAT_FIT[i][1]-h; // dolní okraj čepice leží kousek pod temenem
+    if(i===4) wrap+=ovc(pl.p_phat,'pa_phat4b', hx-w/2, y, w, 2); // zadní půlka věnečku je schovaná za hlavou
+    wrap+=ovc(pl.p_phat,'pa_phat'+(i===4?'4f':i), hx-w/2, y, w, 6); hatTop=Math.max(0,-y); }
   let out='';
   if(e.pbed) out+=ovbc(pl.p_pbed,'pa_pbed'+e.pbed, .12, 0, .76, 0);
   if(e.toy) out+=ovbc(pl.p_toy,'pa_toy'+e.toy, opts.flip?.02:.74, .02, .2, 4);
   if(e.friend) out+=ov('pa_friend'+e.friend, opts.flip?.72:.04, .04, .2, 4, 'animation:flut 2.6s ease-in-out infinite');
-  const h=(sc*(e.pbed?.84:.94)*100).toFixed(1);
+  const h=(Math.min(sc*(e.pbed?.84:.94), (e.pbed?.89:.96)/(1+hatTop))*100).toFixed(1);
   return `<div class="av petav ${opts.glow?'glow':''}">${out}<div class="petwrap" style="height:${h}%;aspect-ratio:${W}/${H};bottom:${e.pbed?10:3}%;${opts.flip?'transform:translateX(-50%) scaleX(-1)':''}"><div class="petanim">${wrap}</div></div></div>`;
 };
 
