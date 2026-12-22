@@ -78,7 +78,7 @@ function vsMake(x){
    celé zodpovězené správně, balíček tématu se zamíchá znovu. VS_P = hrdina, pro kterého se právě generuje (genDaily, souboj). */
 /*    VS_EX = povinně vynechat (dnešní sada, otázky už vybrané do téže sady), VS_EX2 = raději vynechat (nedávné souboje). */
 let VS_EX = null, VS_EX2 = null;
-function vsPick(t){ const full=VS_Q.filter(x=>x.t===t), p=VS_P; let pool=full;
+function vsPick(t){ const full=VS_Q.filter(x=>x.t===t&&!x.off), p=VS_P; let pool=full;
   if(VS_EX && VS_EX.size){ const pe=full.filter(x=>!VS_EX.has(x.k)); if(pe.length) pool=pe; }
   if(VS_EX2 && VS_EX2.size){ const pe=pool.filter(x=>!VS_EX2.has(x.k)); if(pe.length) pool=pe; }
   if(!p) return pick(pool);
