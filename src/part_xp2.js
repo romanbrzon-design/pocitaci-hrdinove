@@ -29,8 +29,8 @@ const EN_GRAM_RULE = {
   cats:'Když je věcí víc, přidáme <b>-s</b>: cat → cats.', mice:'Některá slova mají nepravidelné množné číslo: mouse → <b>mice</b>.' };
 const EN_QW_RULE = {What:'<b>What</b> = co / jaký', Where:'<b>Where</b> = kde', Who:'<b>Who</b> = kdo', How:'<b>How</b> = jak (How old = kolik je ti let, How many = kolik)', When:'<b>When</b> = kdy'};
 Object.assign(XP_CAT, {
-  prfact(pr){ const k=xpKey(pr); if(k[0]==='cap'){ const c=PR_CAPITALS.find(x=>x[0]===k[1]); return c&&`Hlavní město státu ${c[0]} ${c[2]} je ${XP.b(c[1])}.<br>V hlavním městě většinou sídlí vláda a parlament státu.`; }
-    if(k[0]==='cap2'){ const c=PR_CAPITALS.find(x=>x[1]===k[1]); return c&&`${c[1]} je hlavní město státu ${XP.b(c[0])} ${c[2]}.`; }
+  prfact(pr){ const k=xpKey(pr); if(k[0]==='cap'){ const c=PR_CAPITALS.find(x=>x[0]===k[1]); return c&&`Hlavní město státu ${c[0]} ${c[2]} se jmenuje ${XP.b(c[1])}.<br>V hlavním městě většinou sídlí vláda a parlament státu.`; }
+    if(k[0]==='cap2'){ const c=PR_CAPITALS.find(x=>x[1]===k[1]); return c&&`${c[1]} – tak se jmenuje hlavní město státu ${XP.b(c[0])} ${c[2]}.`; }
     const t=XP_PRF[XP.plain(pr.say||pr.q)] || XP_PRF[XP.plain(pr.q)]; return t || `Správná odpověď je ${XP.b(xpRight(pr))}. Zapamatuj si ji – příště to dáš! 💪`; },
   enword(pr){ const k=xpKey(pr); const w=k[1]; if(!w) return null; return xpEnWord(w, k[0]==='enw'); },
   encolor(pr){ const w=xpKey(pr)[1]; const c=EN_COLORS.find(x=>x[0]===w); return c&&`${XP.b(w)} = ${XP.b(c[2])} <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${c[1]};border:2px solid #2b2340;vertical-align:middle"></span>.<br>Pusť si slovo ještě jednou 🔊.`; },
@@ -75,7 +75,7 @@ Object.assign(XP_CAT, {
   shapes0(pr){ const n=(XP.plain(pr.q).match(/Najdi (.+)/)||[])[1]; const D={KRUH:'je kulatý jako kolo a nemá žádné rohy', ČTVEREC:'má 4 rohy a všechny 4 strany stejně dlouhé', TROJÚHELNÍK:'má 3 rohy a 3 strany', OBDÉLNÍK:'má 4 rohy, 2 strany dlouhé a 2 krátké', HVĚZDU:'má ostré cípy jako hvězdička na nebi', SRDÍČKO:'má nahoře dvě kulaté boulky a dole špičku'};
     const k=(n||'').trim(); return D[k]?`${k==='HVĚZDU'?'Hvězda':cap(k.toLowerCase())} ${D[k]}.`:null; },
   count0(pr){ const k=xpKey(pr), m=/^(.+?)(\d+)$/u.exec(k[1]||''); if(!m) return null; const n=+m[2];
-    return `Ukazuj prstem na každý obrázek a počítej nahlas: ${Array.from({length:n},(_,i)=>i+1).join(', ')}.<br>Je jich ${XP.b(n)}.`; },
+    return `Ukazuj prstem na každý obrázek a počítej nahlas: ${Array.from({length:n},(_,i)=>i+1).join(', ')}.<br>${kus(n,'Je tu','Jsou tu','Je jich tu')} ${XP.b(n)}.`; },
   more0(pr){ const k=xpKey(pr), a=parseInt((k[1]||'').replace(/^\D+/u,'')), m=/^(\d+)(true|false)$/.exec(k[2]||''); if(!m||isNaN(a)) return null; const b=+m[1], more=m[2]==='true';
     return `Spočítej obě skupiny: první má ${XP.b(a)}, druhá ${XP.b(b)}.<br>${Math.max(a,b)} je víc než ${Math.min(a,b)}, takže ${more?'víc':'méně'} je ${(more?a>b:a<b)?'v první':'ve druhé'} skupině.`; },
   odd0(pr){ const E=(pr.options||[]).map(o=>xpEmo(o)[0]); const odd=E[pr.a], g=k=>Object.keys(GROUPS0).find(n=>GROUPS0[n].includes(k)); const rest=E.filter((x,i)=>i!==pr.a), GP={ovoce:'je ovoce', zvířátka:'jsou zvířátka', doprava:'jsou dopravní prostředky', oblečení:'je oblečení', hračky:'jsou hračky'}, GN={ovoce:'ovoce', zvířátka:'zvířátka', doprava:'dopravní prostředky', oblečení:'oblečení', hračky:'hračky'};

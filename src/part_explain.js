@@ -132,7 +132,7 @@ const XP_BIG = {petr:'jméno člověka',eva:'jméno člověka',jana:'jméno člo
 const XP_SYL = {'ko-lo':'ko-lo','má-ma':'má-ma','au-to':'au-to','pes':'pes','vlak':'vlak','hra':'hra','ba-nán':'ba-nán','ko-čka':'ko-čka','slun-ce':'slun-ce',
   'mo-týl':'mo-týl','zmrz-li-na':'zmrz-li-na','au-to-bus':'au-to-bus','te-le-vi-ze':'te-le-vi-ze','čo-ko-lá-da':'čo-ko-lá-da','pa-pou-šek':'pa-pou-šek','ko-lo-běž-ka':'ko-lo-běž-ka',
   'be-ru-ška':'be-ru-ška','ok-no':'ok-no','dům':'dům'};
-const XP_KIND = {oznamovací:'něco nám oznamuje (sděluje) a končí tečkou.', tázací:'na něco se ptá a končí otazníkem.',
+const XP_KIND = {oznamovací:'něco nám oznamuje (sděluje) a končí tečkou.', tázací:'se na něco ptá a končí otazníkem.',
   rozkazovací:'někomu něco přikazuje nebo ho o něco žádá a končí vykřičníkem.', přací:'vyjadřuje přání (často začíná slovem „kéž“ nebo „ať“) a končí vykřičníkem.'};
 const XP_TO = {mužský:'ten', ženský:'ta', střední:'to'};
 const XP_VS = {'Pes štěká na kočku.':['štěká'],'Maminka peče dort.':['peče'],'Na louce rostou květiny.':['rostou'],'Děti si hrají na hřišti.':['hrají'],

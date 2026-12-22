@@ -210,7 +210,7 @@ PR_TOPICS45.pr_evropa = {label:'Evropa – státy, hlavní města a EU', grade:5
   for(const [k,t] of Object.entries(PR_TOPICS45)) reg(k,t, k==='pr_evropa' ? {p:.7, gen(){
     const c=pick(PR_CAPITALS), dir=R()<.6, others=pickN(PR_CAPITALS.filter(x=>x!==c),3), opts=shuffle([c,...others]);
     if(dir) return choice(`Jaké je hlavní město <b>${c[3]}</b>?`, `Jaké je hlavní město ${c[3]}?`, opts.map(o=>txt(o[1])), opts.indexOf(c), em(c[2],60), 'cap|'+c[0]);
-    return choice(`Ve kterém státě je hlavní město <b>${c[1]}</b>?`, `Ve kterém státě je hlavní město ${c[1]}?`, opts.map(o=>txt(o[0])), opts.indexOf(c), em('🗺️',60), 'cap2|'+c[1]); }} : null);
+    return choice(`Který stát má hlavní město <b>${c[1]}</b>?`, `Který stát má hlavní město ${c[1]}?`, opts.map(o=>txt(o[0])), opts.indexOf(c), em('🗺️',60), 'cap2|'+c[1]); }} : null);
   // mix „pr_quiz“ dostane nové otázky taky
   const seen=new Set(PR_BANK.map(r=>r[2]+'|'+r[3])); for(const t of Object.values(PR_TOPICS45)) for(const r of t.bank){ const kk=r[2]+'|'+r[3]; if(!seen.has(kk)){ seen.add(kk); PR_BANK.push(r); } }
 })();
