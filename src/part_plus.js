@@ -143,8 +143,9 @@ async function plusRestore(loud){
 }
 
 /* ---- stav ze serveru: zapnuto? má rodina Plus? ---- */
+let _plusAt=0;
 async function plusRefresh(){
-  if(!HAS_GAS) return;
+  if(!HAS_GAS || Date.now()-_plusAt<15*60000) return; _plusAt=Date.now(); // stačí jednou za čtvrt hodiny
   let r=null; try{ r=await gas('plusStatus',{}); }catch(e){ return; }
   if(!r || !r.plus) return;                       // starší server bez Plus → nic neměnit
   const before=JSON.stringify([PLUS.on,PLUS.active]);

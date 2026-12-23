@@ -13,7 +13,17 @@ const bodyOf=p=>{ const o=p.ts; delete p.ts; const j=JSON.stringify(p); if(o!==u
 // časové razítko u profilu, jehož obsah se změnil – podle něj pull nepřepíše novější místní postup starší verzí ze serveru
 function stampDirty(){ if(!pulledOnce) return; const now=Date.now();
   for(const p of S.profiles){ const j=bodyOf(p); if(shadow[p.id]!==j){ shadow[p.id]=j; p.ts=now; } } }
-function dirtyItems(){ const items={};
+// pojistka velikosti: nad 42 000 znaků zkrátit to, bez čeho se hra obejde (fronta opakování, stará historie, paměť už viděných otázek).
+// Body, zkušenosti, výbava, nálepky ani zvládnuté otázky se nikdy nezkracují.
+const SAFE_CHARS=42000;
+function shrinkProfile(p){
+  const big=()=>JSON.stringify(p).length>SAFE_CHARS; if(!p || p.deleted || !big()) return;
+  const keep=(o,n)=>{ const ks=Object.keys(o||{}).sort(); while(ks.length>n) delete o[ks.shift()]; };
+  const steps=[()=>reviewClean(p), ()=>{ p.seen=(p.seen||[]).slice(-250); }, ()=>revTrim(fx(p),9000), ()=>keep(p.history,60), ()=>keep(fx(p).days,45),
+    ()=>{ if(p.fx.vsSh) p.fx.vsSh=p.fx.vsSh.slice(-500); }, ()=>revTrim(fx(p),4000), ()=>keep(p.history,35), ()=>{ p.seen=p.seen.slice(-120); }];
+  for(const st of steps){ try{ st(); }catch(e){} if(!big()) return; }
+}
+function dirtyItems(){ const items={}; S.profiles.forEach(shrinkProfile);
   const sj=JSON.stringify(S.settings); if(lastSent.settings!==sj) items.settings=sj;
   for(const p of S.profiles){ const j=JSON.stringify(p); if(lastSent[p.id]!==j) items[p.id]=j; }
   return items; }
@@ -32,6 +42,7 @@ async function flush(){
     if(!pulledOnce){ writing=false; return; } // nejdřív načíst stav ze serveru – jinak by staré zařízení přepsalo novější postup
     const items=dirtyItems();
     if(Object.keys(items).length){ const res=await gas('saveItems', items); Object.assign(lastSent, items);
+      if(res && res.failed) for(const k of res.failed) delete lastSent[k];
       // server odmítl starší kopii hrdiny (má u sebe víc postupu) → převzít serverovou verzi
       if(res && res.rejected && res.rejected.length){ for(const k of res.rejected) delete lastSent[k]; setTimeout(()=>pull(true), 50); } }
     syncState='cloud';
@@ -72,7 +83,7 @@ function logResult(p, h){
     wrong:(h.wrongCats||[]).map(c=>CATS[c]?CATS[c].label:c).join(', ')}).catch(()=>{});
 }
 // refresh while someone (parent) watches the overview
-setInterval(()=>{ if(document.querySelector('.modal')) return; if(view.name==='home' || (view.name==='parent' && parentOk && parentTab==='history')) pull(true); }, 30000);
+setInterval(()=>{ if(document.hidden || document.querySelector('.modal')) return; if(view.name==='home' || (view.name==='parent' && parentOk && parentTab==='history')) pull(true); }, 60000);
 function updateSyncNote(){ const el=$('#syncnote'); if(!el) return;
   el.textContent = syncState==='cloud' ? '☁️ Uloženo online – výsledky vidí rodič odkudkoliv.' :
                    syncState==='loading' ? '⏳ Načítám postup…' :

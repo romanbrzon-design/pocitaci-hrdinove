@@ -946,7 +946,7 @@ function dispKey(pr){ const st=x=>String(x==null?'':x).replace(/<[^>]+>/g,'').re
 function qKey(pr){ return hashStr(dispKey(pr)) % 1000000007; }
 function remember(p, prs){ if(!p || !p.id) return; p.seen=(p.seen||[]).concat(prs.map(qKey)); if(p.seen.length>SEEN_MAX) p.seen=p.seen.slice(-SEEN_MAX); }
 // verze sestavení (doplní build.sh podle názvu cache v sw.js)
-const BUILD='chytrolinci-v60';
+const BUILD='chytrolinci-v61';
 
 /* ============ Předškoláci: obrázkové otázky s výběrem ============ */
 const gl = g => +g===0 ? 'Předškolák' : +g===6 ? 'Vysoká škola (stavební)' : g+'. třída';
@@ -3559,7 +3559,17 @@ const bodyOf=p=>{ const o=p.ts; delete p.ts; const j=JSON.stringify(p); if(o!==u
 // časové razítko u profilu, jehož obsah se změnil – podle něj pull nepřepíše novější místní postup starší verzí ze serveru
 function stampDirty(){ if(!pulledOnce) return; const now=Date.now();
   for(const p of S.profiles){ const j=bodyOf(p); if(shadow[p.id]!==j){ shadow[p.id]=j; p.ts=now; } } }
-function dirtyItems(){ const items={};
+// pojistka velikosti: nad 42 000 znaků zkrátit to, bez čeho se hra obejde (fronta opakování, stará historie, paměť už viděných otázek).
+// Body, zkušenosti, výbava, nálepky ani zvládnuté otázky se nikdy nezkracují.
+const SAFE_CHARS=42000;
+function shrinkProfile(p){
+  const big=()=>JSON.stringify(p).length>SAFE_CHARS; if(!p || p.deleted || !big()) return;
+  const keep=(o,n)=>{ const ks=Object.keys(o||{}).sort(); while(ks.length>n) delete o[ks.shift()]; };
+  const steps=[()=>reviewClean(p), ()=>{ p.seen=(p.seen||[]).slice(-250); }, ()=>revTrim(fx(p),9000), ()=>keep(p.history,60), ()=>keep(fx(p).days,45),
+    ()=>{ if(p.fx.vsSh) p.fx.vsSh=p.fx.vsSh.slice(-500); }, ()=>revTrim(fx(p),4000), ()=>keep(p.history,35), ()=>{ p.seen=p.seen.slice(-120); }];
+  for(const st of steps){ try{ st(); }catch(e){} if(!big()) return; }
+}
+function dirtyItems(){ const items={}; S.profiles.forEach(shrinkProfile);
   const sj=JSON.stringify(S.settings); if(lastSent.settings!==sj) items.settings=sj;
   for(const p of S.profiles){ const j=JSON.stringify(p); if(lastSent[p.id]!==j) items[p.id]=j; }
   return items; }
@@ -3578,6 +3588,7 @@ async function flush(){
     if(!pulledOnce){ writing=false; return; } // nejdřív načíst stav ze serveru – jinak by staré zařízení přepsalo novější postup
     const items=dirtyItems();
     if(Object.keys(items).length){ const res=await gas('saveItems', items); Object.assign(lastSent, items);
+      if(res && res.failed) for(const k of res.failed) delete lastSent[k];
       // server odmítl starší kopii hrdiny (má u sebe víc postupu) → převzít serverovou verzi
       if(res && res.rejected && res.rejected.length){ for(const k of res.rejected) delete lastSent[k]; setTimeout(()=>pull(true), 50); } }
     syncState='cloud';
@@ -3618,7 +3629,7 @@ function logResult(p, h){
     wrong:(h.wrongCats||[]).map(c=>CATS[c]?CATS[c].label:c).join(', ')}).catch(()=>{});
 }
 // refresh while someone (parent) watches the overview
-setInterval(()=>{ if(document.querySelector('.modal')) return; if(view.name==='home' || (view.name==='parent' && parentOk && parentTab==='history')) pull(true); }, 30000);
+setInterval(()=>{ if(document.hidden || document.querySelector('.modal')) return; if(view.name==='home' || (view.name==='parent' && parentOk && parentTab==='history')) pull(true); }, 60000);
 function updateSyncNote(){ const el=$('#syncnote'); if(!el) return;
   el.textContent = syncState==='cloud' ? '☁️ Uloženo online – výsledky vidí rodič odkudkoliv.' :
                    syncState==='loading' ? '⏳ Načítám postup…' :
@@ -3722,10 +3733,10 @@ function homeView(){
       <div class="hero ${p.mode==='home'?'roomthumb':''}">${avatarSVG(p,{glow:p.beaten>REWARD_AT})}</div>
       <h2>${esc(p.name)}</h2>
       <div class="sub">${gl(p.grade)} · úroveň ${level(p)} · ⭐ ${p.points}</div>
-      <div class="sub">${modeOf(p).icon} ${p.beaten>=FOE_N?'🌟 Legenda!':p.beaten>REWARD_AT?modeOf(p).doneShort+` · ${p.beaten}/${FOE_N}`:`${modeOf(p).progW}: ${p.beaten}/${FOE_N}`}</div>
+      <div class="sub">${modeOf(p).icon} ${p.beaten>=FOE_N?'🌟 Legenda!':p.beaten>REWARD_AT?modeOf(p).doneShort+` · ${p.beaten}/${foeMax(p)}`:`${modeOf(p).progW}: ${p.beaten}/${foeMax(p)}`}</div>
       <div class="status ${t&&t.done?'done':''}">${status}</div></div>`;}).join('');
   const fame = hs.length>1 ? `<h3>🏆 Síň slávy</h3><div class="card"><table class="fame">${hs.slice().sort((a,b)=>(b.beaten-a.beaten)||((b.xp||0)-(a.xp||0))).map((p,i)=>
-      `<tr><td style="width:36px">${['🥇','🥈','🥉'][i]||(i+1)+'.'}</td><td>${esc(p.name)} <span class="muted">${gs(p.grade)}</span></td><td>${modeOf(p).icon} ${p.beaten}/${FOE_N}</td><td>úroveň ${level(p)}</td></tr>`).join('')}</table></div>` : '';
+      `<tr><td style="width:36px">${['🥇','🥈','🥉'][i]||(i+1)+'.'}</td><td>${esc(p.name)} <span class="muted">${gs(p.grade)}</span></td><td>${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</td><td>úroveň ${level(p)}</td></tr>`).join('')}</table></div>` : '';
   return `<div class="top"><h1>🧠 Chytrolínci</h1><div class="row" style="gap:6px"><button class="btn sec small" data-act="intro">❓ Jak hrát</button><button class="btn sec small" data-act="parent">👨‍👩‍👦 Rodič</button></div></div>
     <p class="muted" style="margin-top:0">Vyber svého hrdinu, nebo si vytvoř nového.</p>
     <div class="grid3">${cards}<div class="card profile newhero" data-act="create"><b>＋</b>Nový hrdina</div></div>
@@ -3962,7 +3973,7 @@ function heroEditHTML(p){
     <div class="field"><label>Co procvičovat (⭐ = probírá se v tomto ročníku a pololetí podle učebnic, % = úspěšnost napoprvé). Změna platí od zítřka, nebo hned po „Vygenerovat dnešek znovu“.</label>${cats}</div>
     <div class="row"><button class="btn ok small" data-act="saveprofile">Uložit</button><button class="btn sec small" data-act="defcats">⭐ Podle ročníku a pololetí</button><button class="btn sec small" data-act="regen">Vygenerovat dnešek znovu</button></div>
   </div><div>
-    <div class="card center" style="padding:10px"><div class="stage">${avatarSVG(p)}</div><div>⭐ ${p.points} · úroveň ${level(p)} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</div></div>
+    <div class="card center" style="padding:10px"><div class="stage">${avatarSVG(p)}</div><div>⭐ ${p.points} · úroveň ${level(p)} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</div></div>
     <div class="field"><label>Přidat / ubrat body (např. bonus za úkol)</label><div class="row"><input type="number" id="p-bonus" value="20" style="width:110px"><button class="btn small" data-act="bonus">Připsat</button></div></div>
     <div class="row" style="margin-top:8px">
       ${p.beaten>REWARD_AT && !p.rewardClaimed ? `<button class="btn gold small" data-act="claimed">🎁 Odměna předána</button>`:''}
@@ -4011,14 +4022,14 @@ function parentView(){
       <p class="muted" style="font-size:13px;margin-top:10px">🤖 Hra vznikla s pomocí umělé inteligence (kód a texty Claude, obrázky Google Gemini). Úlohy jsou předem připravené – děti s žádnou AI nekomunikují.</p>`;
   } else if(parentTab==='heroes'){
     const hs=heroes(); if(!parentHero || !prof(parentHero) || prof(parentHero).deleted) parentHero = hs[0] && hs[0].id;
-    body = hs.length ? `<div class="field"><label>Hrdina</label><select id="p-sel">${hs.map(p=>`<option value="${p.id}" ${p.id===parentHero?'selected':''}>${esc(p.name)} (${gs(p.grade)}, ${modeOf(p).icon} ${p.beaten}/${FOE_N})</option>`).join('')}</select></div>${heroEditHTML(prof(parentHero))}` : '<p>Zatím žádní hrdinové.</p>';
+    body = hs.length ? `<div class="field"><label>Hrdina</label><select id="p-sel">${hs.map(p=>`<option value="${p.id}" ${p.id===parentHero?'selected':''}>${esc(p.name)} (${gs(p.grade)}, ${modeOf(p).icon} ${p.beaten}/${foeMax(p)})</option>`).join('')}</select></div>${heroEditHTML(prof(parentHero))}` : '<p>Zatím žádní hrdinové.</p>';
   } else if(parentTab==='report'){
     body=reportHTML();
   } else if(parentTab==='history'){
     body = heroes().map(p=>{
       const keys=Object.keys(p.history||{}).sort().reverse().slice(0,21);
       const rows=keys.map(k=>{const h=p.history[k]; return `<tr><td>${k.split('-').reverse().join('. ')}</td><td>${h.c}/${h.n}</td><td>+${h.pts}</td><td class="muted" style="font-size:13px">${(h.wrongCats||[]).map(c=>CATS[c]?CATS[c].label:c).join(', ')}</td></tr>`;}).join('');
-      return `<h3>${esc(p.name)} <span class="muted" style="font-size:15px">· ${gl(p.grade)} · správně celkem ${p.totalCorrect} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</span></h3>${rows?`<table class="hist"><tr><th>Den</th><th>Správně</th><th>Body</th><th>Kde chyboval</th></tr>${rows}</table>`:'<p class="muted">Zatím žádné dokončené dny.</p>'}`;}).join('');
+      return `<h3>${esc(p.name)} <span class="muted" style="font-size:15px">· ${gl(p.grade)} · správně celkem ${p.totalCorrect} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</span></h3>${rows?`<table class="hist"><tr><th>Den</th><th>Správně</th><th>Body</th><th>Kde chyboval</th></tr>${rows}</table>`:'<p class="muted">Zatím žádné dokončené dny.</p>'}`;}).join('');
   } else if(parentTab==='test'){
     body=`<p>Vyzkoušejte si hru sami. Testovací hrdina se ukládá jen v tomto prohlížeči, nezobrazuje se dětem a nic neposílá do výsledků. V testu máte tlačítka na přidání bodů, úrovní a odemčení všech výzev.</p>
       <div class="row"><div class="field"><label>Ročník příkladů</label><select id="t-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${(TEST?TEST.grade:2)==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>
@@ -4425,10 +4436,16 @@ function albumView(){
 
 /* ---- 7) chytré opakování chyb ---- */
 var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex','vp'];
-function revId(pr){ return pr.key||String(pr.q); }
+// v61 (23. 12. 2026): buňka v Google tabulce unese nejvýš 50 000 znaků. U pevné otázky VŠ stačí uložit její klíč (znění se stejně bere aktuální),
+// fronta opakování má kromě 40 kusů i strop na velikost.
+const REV_MAX=40, REV_CHARS=14000;
+function vsFixed(pr){ return !!(pr && pr.vs && pr.vs!=='calc' && pr.vs!=='detail'); }
+function revSlim(pr){ const c={}; (vsFixed(pr)?['vs','cat','key']:REV_KEYS).forEach(x=>{ if(pr[x]!==undefined) c[x]=pr[x]; }); return c; }
+function revTrim(f, chars=REV_CHARS){ while(f.rev.length>REV_MAX) f.rev.shift(); while(f.rev.length>1 && JSON.stringify(f.rev).length>chars) f.rev.shift(); }
+function revId(pr){ return vsFixed(pr) ? 'vs|'+pr.vs : pr.key||String(pr.q); }
 // v60 (Roman 22. 12. 2026): chybná otázka se vrátí jen do první správné odpovědi. Jakmile ji hráč v opakování (nebo kdekoli jinde
 // napoprvé) zodpoví správně, z opakování zmizí a je zase jen mezi náhodnými. Dřív bylo potřeba 2× správně s odstupem 4 dnů.
-function sameQ(a, b){ return revId(a)===revId(b) || dispKey(a)===dispKey(b); }
+function sameQ(a, b){ if(vsFixed(a)||vsFixed(b)) return vsFixed(a) && vsFixed(b) && a.vs===b.vs; return revId(a)===revId(b) || dispKey(a)===dispKey(b); }
 function reviewClear(p, pr){ const f=fx(p); if(pr && f.rev.length) f.rev=f.rev.filter(r=>!(r.id===revId(pr) || sameQ(r.pr, pr))); }
 function reviewTrack(p, pr, ok, firstTry){
   try{ vsTrack(p, pr, ok, firstTry); }catch(e){}
@@ -4436,9 +4453,9 @@ function reviewTrack(p, pr, ok, firstTry){
   const f=fx(p), id=revId(pr), k=todayKey();
   if(ok){ if(pr.review || firstTry) reviewClear(p, pr); return; }
   let it=f.rev.find(r=>r.id===id || sameQ(r.pr, pr)); // chyba – zařadit na zítra
-  if(!it){ const c={}; REV_KEYS.forEach(x=>{ if(pr[x]!==undefined) c[x]=pr[x]; }); it={id, pr:c, n:0}; f.rev.push(it); }
+  if(!it){ it={id, pr:revSlim(pr), n:0}; f.rev.push(it); }
   it.n=0; it.due=addDays(k, 1); it.miss=(it.miss||0)+1;
-  while(f.rev.length>40) f.rev.shift();
+  revTrim(f);
 }
 // úklid fronty: pryč s tím, co už hráč jednou zvládl (i podle starých pravidel), s dvojníky a s vypnutými otázkami
 function reviewClean(p){
@@ -4447,8 +4464,9 @@ function reviewClean(p){
     if(r.n>=1){ if(k && !(f.vsOk||[]).includes(k)) f.vsOk=(f.vsOk||[]).concat(k); continue; }
     if(k){ const x=vsOf(k); if(!x || x.off || (f.vsOk||[]).includes(k)) continue; }
     if(out.some(o=>o.id===r.id || sameQ(o.pr, r.pr))) continue;
+    if(k) r.pr=revSlim(r.pr);
     out.push(r); }
-  f.rev=out;
+  f.rev=out; revTrim(f);
 }
 // otázka VŠ se bere vždy v aktuálním znění a s nově zamíchanými možnostmi
 function reviewProb(r){ const x=r.pr.vs && vsOf(r.pr.vs);
@@ -4661,7 +4679,7 @@ function reportHTML(){
     weakCats(p,1).forEach(c=>cats[c]=(cats[c]||0)+5); const weak=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([c])=>CATS[c]?CATS[c].label:c);
     const subj=Object.entries(s.subj).map(([k,v])=>`${SUBJECTS[k]?SUBJECTS[k].icon+' '+SUBJECTS[k].name:k}: ${v[0]}/${v[1]} (${Math.round(v[0]/v[1]*100)} %)`).join(' · ');
     const d=(a,b)=>a===b?'':` <span class="${a>b?'up':'down'}">(${a>b?'▲':'▼'} ${Math.abs(a-b)})</span>`;
-    return `<div class="rep"><h3 style="margin:6px 0">${esc(p.name)} <span class="muted" style="font-size:14px">· ${gl(p.grade)} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</span></h3>
+    return `<div class="rep"><h3 style="margin:6px 0">${esc(p.name)} <span class="muted" style="font-size:14px">· ${gl(p.grade)} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</span></h3>
       <div class="repgrid"><div><b>${s.days}</b> ${plural(s.days,'den','dny','dní')} s úkolem${d(s.days,o.days)}</div><div><b>${s.c}</b> správně z ${s.n}${d(s.c,o.c)}</div><div>úspěšnost <b>${pc} %</b>${o.n?` (minule ${opc} %)`:''}</div><div>🔥 série ${streakAlive(p)?p.streak:0} · 📒 ${stickerCount(p)}/${STK_TOTAL} · ⏱️ rekord ${fx(p).tbestAll||0}</div></div>
       ${subj?`<div class="muted" style="margin-top:4px">${subj}</div>`:''}
       <div style="margin-top:4px">${weak.length?`⚠️ <b>S čím má potíže:</b> ${weak.join(', ')}`:'✅ Žádné opakované potíže.'}</div>
@@ -6095,7 +6113,7 @@ function familyView(){
 async function famNew(){
   view.fst='⏳ Zakládám rodinu…'; render();
   for(let i=0;i<5;i++){ const c=newFamilyCode(); try{ FAMILY=c; const j=await gas('create',{}); if(j && j.ok){ setFamily(c);
-    S=emptyState(); TEST=null; lsSet('ph-test',null); pulledOnce=true; saveLocal(); flush(); view={name:'home'}; render(); setTimeout(()=>{ introOpen(true); famShow(true); },300); return; } }catch(e){} }
+    S=emptyState(); S.settings.lg=0; TEST=null; lsSet('ph-test',null); pulledOnce=true; saveLocal(); flush(); view={name:'home'}; render(); setTimeout(()=>{ introOpen(true); famShow(true); },300); return; } }catch(e){} }
   FAMILY=''; view.fst='⚠️ Nepodařilo se spojit se serverem. Zkuste to prosím znovu.'; render();
 }
 async function famJoin(){
@@ -6180,7 +6198,7 @@ function emailReportHTML(){
       <h3 style="margin:0 0 6px">${E(p.name)} <span style="font-weight:normal;color:#7a6448;font-size:14px">· ${gl(p.grade)}</span></h3>
       <div>📅 <b>${s.days}</b> ${plural(s.days,'den','dny','dní')} s úkolem${o.days!==s.days?` (minulý týden ${o.days})`:''}</div>
       <div>✅ <b>${s.c}</b> správně z ${s.n} – úspěšnost <b>${pc} %</b>${o.n?` (minulý týden ${opc} %)`:''}</div>
-      <div>🔥 série ${streakAlive(p)?p.streak:0} ${plural(streakAlive(p)?p.streak:0,'den','dny','dní')} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</div>
+      <div>🔥 série ${streakAlive(p)?p.streak:0} ${plural(streakAlive(p)?p.streak:0,'den','dny','dní')} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</div>
       ${subj?`<div style="margin-top:4px">${subj}</div>`:''}
       <div style="margin-top:6px">${weak.length?`⚠️ <b>Potřebuje procvičit:</b> ${weak.map(E).join(', ')}`:(s.n?'👍 Žádné téma pod 75 %.':'')}</div>
       ${s.n?'':`<div style="margin-top:6px;color:#a8322a">Tento týden zatím ${p.gender==='f'?'nehrála':'nehrál'}.</div>`}
@@ -6209,7 +6227,7 @@ function wishHTML(){
   const em = wishDraft.email || repCfg().email || '';
   const L=wishSent().slice(-5).reverse();
   return `<h3 style="margin:0 0 6px">💡 Kniha přání</h3>
-    <p style="margin:0 0 10px">Co byste ve hře rádi doplnili nebo vylepšili? Chybí vám nějaké učivo, našli jste chybu v otázce, nebo máte nápad na novou hru? Napište nám – každé přání si přečteme a podle vašich nápadů budeme Chytrolínky vylepšovat.</p>
+    <p style="margin:0 0 10px">Co byste ve hře rádi doplnili nebo vylepšili? Chybí vám nějaké učivo, našli jste chybu v otázce, nebo máte nápad na novou hru? Napište nám – každé přání si přečteme a podle vašich nápadů budeme Chytrolínce vylepšovat.</p>
     <div class="field"><label>O co jde?</label><select id="w-kind">${WISH_KINDS.map(([k,l])=>`<option value="${k}" ${wishDraft.kind===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>Vaše přání</label><textarea id="w-text" maxlength="3000" rows="6" placeholder="Např.: Do 3. třídy bych přidal(a) převody jednotek času… / V otázce o … je chyba…" style="width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;box-sizing:border-box">${esc(wishDraft.text)}</textarea></div>
     <div class="field"><label>Váš e-mail pro odpověď (nepovinné)</label><input type="email" id="w-email" placeholder="vas@email.cz" value="${esc(em)}"></div>
@@ -6468,6 +6486,42 @@ const _renderLim=render; render=function(){
   if(p && view.name==='hero' && limOn()){ const st=limState(p); if(st.left!==Infinity && !st.sleep){ const top=$('#app .top'); if(top){ const m=Math.max(1,Math.ceil(st.left/60)); const s=document.createElement('span'); s.className='pill limpill'; s.textContent=`⏰ ${m} min`; s.title='Dnes zbývá na hraní'; top.appendChild(s); } } }
   return r;
 };
+/* ============ 🐉 Legendární soupeři 11–15 – zatím „připravujeme“ (v61, 23. 12. 2026) ============
+   Rodina založená od v61 má v nastavení lg=0 → dobrodružství končí 10. soupeřem a velkou odměnou, 11–15 jsou zamčení s oknem „připravujeme“.
+   Rodiny založené dřív lg nemají → nic se jim nemění. Odemčení: smazat lg (nebo lg=1) v nastavení rodiny, později koupě Plus.
+   Zájem rodičů se posílá přes Knihu přání (list „Přání“ + e-mail), aby bylo vidět, jestli se vyplatí placená verze. */
+const LEGEND_WISH='Máme zájem o pokračování s legendárními soupeři 11–15.';
+function legendLocked(p){ return !(p && isTest(p)) && S.settings.lg===0 && !(PLUS && PLUS.active); }
+function foeMax(p){ return legendLocked(p) ? REWARD_AT+1 : FOE_N; }
+function legendInfo(){
+  document.querySelectorAll('.modal.legm').forEach(m=>m.remove());
+  const m=document.createElement('div'); m.className='modal legm';
+  m.innerHTML=`<div class="card center" style="max-width:440px"><div style="font-size:46px">🐉</div><h3>Pokračování připravujeme!</h3>
+    <p style="font-size:18px">Pět legendárních soupeřů se teprve chystá. Zatím můžeš dál plnit úkoly, sbírat nálepky, vylepšovat výbavu a hrát minihry.</p>
+    <p class="muted" style="font-size:15px">Chcete pokračování? Rodič nám může dát vědět – podle zájmu ho dokončíme.</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" id="lgp">👨‍👩‍👦 Pro rodiče: máme zájem</button><button class="btn sec" id="lgx">Zavřít</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#lgx').onclick=()=>m.remove();
+  m.querySelector('#lgp').onclick=()=>{ m.remove(); wishDraft.kind='idea'; if(!wishDraft.text.trim()) wishDraft.text=LEGEND_WISH; parentOk=false; parentTab='wish'; go({name:'parent'}); };
+  try{ if(readOn()) speak('Pokračování připravujeme. Zatím můžeš dál plnit úkoly, sbírat nálepky a hrát minihry.'); }catch(e){}
+}
+const _startBattleLg=startBattle; startBattle=function(mi){ if(mi>REWARD_AT && legendLocked(prof(view.pid))){ legendInfo(); return; } return _startBattleLg(mi); };
+const _heroViewLg=heroView; heroView=function(){ const p=prof(view.pid); let h=_heroViewLg(); if(!p || !legendLocked(p) || p.beaten<=REWARD_AT) return h;
+  const M=modeOf(p), n=foesOf(p)[p.beaten]; return n ? h.replace(`${M.mapTitle} – další: ${n.name}`, `${M.mapTitle} (${M.doneShort})`) : h; };
+const _mapViewLg=mapView; mapView=function(){ const p=prof(view.pid); if(!p || !legendLocked(p)) return _mapViewLg();
+  if(view.sel>REWARD_AT) view.sel=null;
+  const M=modeOf(p); return _mapViewLg().replace(M.goal, `${M.goal.split(' Pak ')[0]} Pokračování s legendárními soupeři 11–15 připravujeme.`); };
+const _battleEndLg=battleEndView; battleEndView=function(){ const p=prof(view.pid), h=_battleEndLg(); if(!p || !legendLocked(p) || !view.e || view.e.mi!==REWARD_AT) return h;
+  return h.replace(' A pokračuj – čeká tě ještě 5 legendárních výzev!',' Dál tě čekají denní úkoly, nálepky a minihry.').replace(`<p>Odemklo se další: <b>${foesOf(p)[REWARD_AT+1].name}</b> 🔓</p>`,''); };
+const _createViewLg=createView; createView=function(){ const h=_createViewLg(); return legendLocked(null) ? h.replace(' a pak i legendární obludy','') : h; };
+const _parentViewLg=parentView; parentView=function(){ const h=_parentViewLg(); return legendLocked(null) ? h.replace('<div class="field"><label>Odměna za legendární konec','<div class="field" style="display:none"><label>Odměna za legendární konec') : h; };
+const _renderLg=render; render=function(){ _renderLg.apply(this, arguments);
+  if(view.name!=='map') return; const p=prof(view.pid); if(!p || !legendLocked(p)) return;
+  document.querySelectorAll('.mcard').forEach(c=>{ const n=parseInt((c.querySelector('.num')||{}).textContent,10); if(!(n-1>REWARD_AT)) return;
+    c.classList.add('locked'); c.classList.remove('next'); c.removeAttribute('data-sel'); c.style.cursor='pointer';
+    const bd=c.querySelector('.badge'); if(bd) bd.textContent='🔒'; else c.insertAdjacentHTML('afterbegin','<span class="badge">🔒</span>');
+    const nm=c.querySelector('b'); if(nm) nm.textContent='???'; const s=c.querySelector('.sub'); if(s) s.textContent='Připravujeme';
+    c.onclick=ev=>{ ev.stopPropagation(); legendInfo(); }; }); };
 /* ============ ⭐ Chytrolínci Plus (placené rozšíření přes Google Play) ============
    ZDARMA: matematika, úroveň hrdiny do 10, soupeři 1–10 (včetně velké odměny), výbava do 5. stupně, všechna pozadí.
    PLUS:   čeština, angličtina, přírodověda, úrovně 11–20, legendární soupeři 11–15, výbava od 6. stupně, minihry.
@@ -6613,8 +6667,9 @@ async function plusRestore(loud){
 }
 
 /* ---- stav ze serveru: zapnuto? má rodina Plus? ---- */
+let _plusAt=0;
 async function plusRefresh(){
-  if(!HAS_GAS) return;
+  if(!HAS_GAS || Date.now()-_plusAt<15*60000) return; _plusAt=Date.now(); // stačí jednou za čtvrt hodiny
   let r=null; try{ r=await gas('plusStatus',{}); }catch(e){ return; }
   if(!r || !r.plus) return;                       // starší server bez Plus → nic neměnit
   const before=JSON.stringify([PLUS.on,PLUS.active]);

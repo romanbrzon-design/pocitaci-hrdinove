@@ -75,10 +75,10 @@ function homeView(){
       <div class="hero ${p.mode==='home'?'roomthumb':''}">${avatarSVG(p,{glow:p.beaten>REWARD_AT})}</div>
       <h2>${esc(p.name)}</h2>
       <div class="sub">${gl(p.grade)} · úroveň ${level(p)} · ⭐ ${p.points}</div>
-      <div class="sub">${modeOf(p).icon} ${p.beaten>=FOE_N?'🌟 Legenda!':p.beaten>REWARD_AT?modeOf(p).doneShort+` · ${p.beaten}/${FOE_N}`:`${modeOf(p).progW}: ${p.beaten}/${FOE_N}`}</div>
+      <div class="sub">${modeOf(p).icon} ${p.beaten>=FOE_N?'🌟 Legenda!':p.beaten>REWARD_AT?modeOf(p).doneShort+` · ${p.beaten}/${foeMax(p)}`:`${modeOf(p).progW}: ${p.beaten}/${foeMax(p)}`}</div>
       <div class="status ${t&&t.done?'done':''}">${status}</div></div>`;}).join('');
   const fame = hs.length>1 ? `<h3>🏆 Síň slávy</h3><div class="card"><table class="fame">${hs.slice().sort((a,b)=>(b.beaten-a.beaten)||((b.xp||0)-(a.xp||0))).map((p,i)=>
-      `<tr><td style="width:36px">${['🥇','🥈','🥉'][i]||(i+1)+'.'}</td><td>${esc(p.name)} <span class="muted">${gs(p.grade)}</span></td><td>${modeOf(p).icon} ${p.beaten}/${FOE_N}</td><td>úroveň ${level(p)}</td></tr>`).join('')}</table></div>` : '';
+      `<tr><td style="width:36px">${['🥇','🥈','🥉'][i]||(i+1)+'.'}</td><td>${esc(p.name)} <span class="muted">${gs(p.grade)}</span></td><td>${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</td><td>úroveň ${level(p)}</td></tr>`).join('')}</table></div>` : '';
   return `<div class="top"><h1>🧠 Chytrolínci</h1><div class="row" style="gap:6px"><button class="btn sec small" data-act="intro">❓ Jak hrát</button><button class="btn sec small" data-act="parent">👨‍👩‍👦 Rodič</button></div></div>
     <p class="muted" style="margin-top:0">Vyber svého hrdinu, nebo si vytvoř nového.</p>
     <div class="grid3">${cards}<div class="card profile newhero" data-act="create"><b>＋</b>Nový hrdina</div></div>
@@ -315,7 +315,7 @@ function heroEditHTML(p){
     <div class="field"><label>Co procvičovat (⭐ = probírá se v tomto ročníku a pololetí podle učebnic, % = úspěšnost napoprvé). Změna platí od zítřka, nebo hned po „Vygenerovat dnešek znovu“.</label>${cats}</div>
     <div class="row"><button class="btn ok small" data-act="saveprofile">Uložit</button><button class="btn sec small" data-act="defcats">⭐ Podle ročníku a pololetí</button><button class="btn sec small" data-act="regen">Vygenerovat dnešek znovu</button></div>
   </div><div>
-    <div class="card center" style="padding:10px"><div class="stage">${avatarSVG(p)}</div><div>⭐ ${p.points} · úroveň ${level(p)} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</div></div>
+    <div class="card center" style="padding:10px"><div class="stage">${avatarSVG(p)}</div><div>⭐ ${p.points} · úroveň ${level(p)} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</div></div>
     <div class="field"><label>Přidat / ubrat body (např. bonus za úkol)</label><div class="row"><input type="number" id="p-bonus" value="20" style="width:110px"><button class="btn small" data-act="bonus">Připsat</button></div></div>
     <div class="row" style="margin-top:8px">
       ${p.beaten>REWARD_AT && !p.rewardClaimed ? `<button class="btn gold small" data-act="claimed">🎁 Odměna předána</button>`:''}
@@ -364,14 +364,14 @@ function parentView(){
       <p class="muted" style="font-size:13px;margin-top:10px">🤖 Hra vznikla s pomocí umělé inteligence (kód a texty Claude, obrázky Google Gemini). Úlohy jsou předem připravené – děti s žádnou AI nekomunikují.</p>`;
   } else if(parentTab==='heroes'){
     const hs=heroes(); if(!parentHero || !prof(parentHero) || prof(parentHero).deleted) parentHero = hs[0] && hs[0].id;
-    body = hs.length ? `<div class="field"><label>Hrdina</label><select id="p-sel">${hs.map(p=>`<option value="${p.id}" ${p.id===parentHero?'selected':''}>${esc(p.name)} (${gs(p.grade)}, ${modeOf(p).icon} ${p.beaten}/${FOE_N})</option>`).join('')}</select></div>${heroEditHTML(prof(parentHero))}` : '<p>Zatím žádní hrdinové.</p>';
+    body = hs.length ? `<div class="field"><label>Hrdina</label><select id="p-sel">${hs.map(p=>`<option value="${p.id}" ${p.id===parentHero?'selected':''}>${esc(p.name)} (${gs(p.grade)}, ${modeOf(p).icon} ${p.beaten}/${foeMax(p)})</option>`).join('')}</select></div>${heroEditHTML(prof(parentHero))}` : '<p>Zatím žádní hrdinové.</p>';
   } else if(parentTab==='report'){
     body=reportHTML();
   } else if(parentTab==='history'){
     body = heroes().map(p=>{
       const keys=Object.keys(p.history||{}).sort().reverse().slice(0,21);
       const rows=keys.map(k=>{const h=p.history[k]; return `<tr><td>${k.split('-').reverse().join('. ')}</td><td>${h.c}/${h.n}</td><td>+${h.pts}</td><td class="muted" style="font-size:13px">${(h.wrongCats||[]).map(c=>CATS[c]?CATS[c].label:c).join(', ')}</td></tr>`;}).join('');
-      return `<h3>${esc(p.name)} <span class="muted" style="font-size:15px">· ${gl(p.grade)} · správně celkem ${p.totalCorrect} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</span></h3>${rows?`<table class="hist"><tr><th>Den</th><th>Správně</th><th>Body</th><th>Kde chyboval</th></tr>${rows}</table>`:'<p class="muted">Zatím žádné dokončené dny.</p>'}`;}).join('');
+      return `<h3>${esc(p.name)} <span class="muted" style="font-size:15px">· ${gl(p.grade)} · správně celkem ${p.totalCorrect} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</span></h3>${rows?`<table class="hist"><tr><th>Den</th><th>Správně</th><th>Body</th><th>Kde chyboval</th></tr>${rows}</table>`:'<p class="muted">Zatím žádné dokončené dny.</p>'}`;}).join('');
   } else if(parentTab==='test'){
     body=`<p>Vyzkoušejte si hru sami. Testovací hrdina se ukládá jen v tomto prohlížeči, nezobrazuje se dětem a nic neposílá do výsledků. V testu máte tlačítka na přidání bodů, úrovní a odemčení všech výzev.</p>
       <div class="row"><div class="field"><label>Ročník příkladů</label><select id="t-grade">${[0,1,2,3,4,5,6].map(g=>`<option value="${g}" ${(TEST?TEST.grade:2)==g?'selected':''}>${gl(g)}</option>`).join('')}</select></div>

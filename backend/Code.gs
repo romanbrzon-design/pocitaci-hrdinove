@@ -29,13 +29,8 @@ function doPost(e) {
   const fam = fam_(body.family);
   if (body.action === 'create') return json_(create_(fam));
   if (body.action === 'plusStatus') return json_(plusStatus_(fam));
-  if (!fam) {
-    // starší verze aplikace bez rodinného kódu → původní rodina
-    if (body.action === 'save') saveItems_(legacy_(), body.items || {});
-    else if (body.action === 'log') logResult_(legacy_(), body.result || {});
-    return json_({ ok: true });
-  }
-  if (body.action === 'save') return json_({ ok: true, rejected: saveItems_(fam, body.items || {}) });
+  if (!fam) return json_({ ok: false, error: 'nofamily' }); // v7: bez rodinného kódu se nic neukládá (dřív se to připsalo původní rodině)
+  if (body.action === 'save') { const r = saveItems_(fam, body.items || {}); return json_({ ok: true, rejected: r.rejected, failed: r.failed }); }
   else if (body.action === 'log') logResult_(fam, body.result || {});
   else if (body.action === 'backups') return json_({ ok: true, list: backups_(fam, String(body.id || '')) });
   else if (body.action === 'restore') return json_(restore_(fam, String(body.id || ''), +body.row || 0));
@@ -54,10 +49,14 @@ function sheet_(name) {
   return ss.getSheetByName(name) || ss.insertSheet(name);
 }
 function fam_(f) { return String(f || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); }
+// Vlastnosti skriptu mají denní limit čtení (50 000) → kód původní rodiny se čte nejvýš jednou za spuštění
+var LEGACY_ = null;
 function legacy_() {
+  if (LEGACY_) return LEGACY_;
   const pr = PropertiesService.getScriptProperties();
   let c = pr.getProperty('LEGACY_CODE');
   if (!c) { c = newCode_(); pr.setProperty('LEGACY_CODE', c); }
+  LEGACY_ = c;
   return c;
 }
 function newCode_() {
@@ -74,21 +73,30 @@ function mine_(fam, rowKey) {
   return rowKey.indexOf(pre) === 0 ? rowKey.slice(pre.length) : null;
 }
 
+// ---- v7 (23. 12. 2026): čte se jen sloupec s klíči a pak řádky dané rodiny, ne celá tabulka ----
+// Dlouhá data: buňka unese nejvýš 50 000 znaků → prvních CELL znaků je ve sloupci B, zbytek ve sloupci D (list _zaloha: D a E).
+const CELL = 45000;
+function keysOf_(sh, col) { const n = sh.getLastRow(); return n < 1 ? [] : sh.getRange(1, col, n, 1).getValues().map(function (r) { return String(r[0]); }); }
+function readData_(sh, row) { const r = sh.getRange(row, 1, 1, 4).getValues()[0]; return String(r[1]) + String(r[3] === undefined || r[3] === null ? '' : r[3]); }
+function writeData_(sh, row, json) {
+  const rg = sh.getRange(row, 2, 1, 3);
+  rg.setNumberFormats([['@', 'd. M. yyyy H:mm:ss', '@']]);
+  rg.setValues([[json.slice(0, CELL), new Date(), json.slice(CELL)]]);
+}
 function loadAll_(fam) {
-  const values = sheet_('_data').getDataRange().getValues();
-  const out = { settings: null, profiles: {} };
-  values.forEach(function (r) {
-    const k = mine_(fam, r[0]); if (!k) return;
-    if (k === 'settings') out.settings = String(r[1]);
-    else out.profiles[k] = String(r[1]);
+  const sh = sheet_('_data'), out = { settings: null, profiles: {} };
+  keysOf_(sh, 1).forEach(function (key, i) {
+    const k = mine_(fam, key); if (!k) return;
+    const json = readData_(sh, i + 1);
+    if (k === 'settings') out.settings = json; else out.profiles[k] = json;
   });
   return out;
 }
 
 // starší zařízení se přihlásí k původní rodině, pokud zná id některého jejího hrdiny
-// (jen pro přechod ze starší verze; vypnete nastavením vlastnosti skriptu CLAIM_OPEN = no)
+// (jen pro přechod ze starší verze; od v7 zavřeno, dočasně otevřete vlastností skriptu CLAIM_OPEN = yes)
 function claim_(id, name) {
-  if (PropertiesService.getScriptProperties().getProperty('CLAIM_OPEN') === 'no') return '';
+  if (PropertiesService.getScriptProperties().getProperty('CLAIM_OPEN') !== 'yes') return '';
   if (!id || !name || id.indexOf('|') >= 0) return '';
   const vals = sheet_('_data').getDataRange().getValues();
   for (let i = 0; i < vals.length; i++) {
@@ -100,7 +108,7 @@ function claim_(id, name) {
 
 function create_(fam) {
   if (!fam || fam.length < 6 || fam === legacy_()) return { ok: false };
-  const keys = sheet_('_data').getRange('A:A').getValues().map(function (r) { return String(r[0]); });
+  const keys = keysOf_(sheet_('_data'), 1);
   if (keys.some(function (k) { return k.indexOf(fam + '|') === 0; })) return { ok: false, exists: true };
   return { ok: true };
 }
@@ -115,77 +123,109 @@ function progress_(j) {
 }
 function backup_(full, json, why) {
   const sh = sheet_('_zaloha');
-  if (sh.getLastRow() === 0) { sh.appendRow(['Kdy', 'Klíč', 'Důvod', 'Data']); sh.setFrozenRows(1); sh.getRange('D:D').setNumberFormat('@'); }
-  sh.appendRow([new Date(), full, why, json]);
+  if (sh.getLastRow() === 0) { sh.appendRow(['Kdy', 'Klíč', 'Důvod', 'Data', 'Data – pokračování']); sh.setFrozenRows(1); sh.getRange('D:E').setNumberFormat('@'); }
+  json = String(json);
+  sh.appendRow([new Date(), full, why, json.slice(0, CELL), json.slice(CELL)]);
 }
+// Každý hrdina se zapisuje zvlášť: když se jeden nepovede, ostatním to nevadí. Vrací i seznam nepovedených (hra je pošle znovu).
 function saveItems_(fam, items) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  const rejected = [];
+  lock.waitLock(20000);
+  const rejected = [], failed = [];
   try {
-    const sh = sheet_('_data');
-    sh.getRange('B:B').setNumberFormat('@');
-    const vals = sh.getDataRange().getValues();
-    const keys = vals.map(function (r) { return String(r[0]); });
-    const cache = CacheService.getScriptCache();
+    const sh = sheet_('_data'), keys = keysOf_(sh, 1), cache = CacheService.getScriptCache();
     Object.keys(items).forEach(function (k) {
       if (String(k).indexOf('|') >= 0) return;
-      const full = key_(fam, k), i = keys.indexOf(full);
-      if (i < 0) { sh.appendRow([full, items[k], new Date()]); keys.push(full); return; }
-      const old = String(vals[i][1] || '');
-      if (old === items[k]) return;
-      if (k !== 'settings') {
-        const o = progress_(old), n = progress_(items[k]);
-        if (o && n && !n.del && n.season <= o.season && (n.xp < o.xp || n.tc < o.tc || (n.xp === o.xp && n.tc === o.tc && o.ts && n.ts < o.ts))) {
-          backup_(full, items[k], 'zamítnuto: starší kopie (' + n.name + ' xp ' + n.xp + ' < ' + o.name + ' xp ' + o.xp + ')');
-          rejected.push(k); return;
+      try {
+        const json = String(items[k]), full = key_(fam, k), i = keys.indexOf(full);
+        if (i < 0) { sh.appendRow([full, '', new Date()]); keys.push(full); writeData_(sh, keys.length, json); return; }
+        const old = readData_(sh, i + 1);
+        if (old === json) return;
+        if (k !== 'settings') {
+          const o = progress_(old), n = progress_(json);
+          if (o && n && !n.del && n.season <= o.season && (n.xp < o.xp || n.tc < o.tc || (n.xp === o.xp && n.tc === o.tc && o.ts && n.ts < o.ts))) {
+            if (!cache.get('rj|' + full)) { // stejné staré zařízení se ptá opakovaně – stačí jedna záloha za hodinu
+              backup_(full, json, 'zamítnuto: starší kopie (' + n.name + ' xp ' + n.xp + ' < ' + o.name + ' xp ' + o.xp + ')'); cache.put('rj|' + full, '1', 3600); }
+            rejected.push(k); return;
+          }
+          if (o && !cache.get('bk|' + full)) { backup_(full, old, 'průběžná záloha'); cache.put('bk|' + full, '1', 21600); } // nejvýš jednou za 6 hodin
         }
-        if (!cache.get('bk|' + full)) { backup_(full, old, 'průběžná záloha'); cache.put('bk|' + full, '1', 3600); }
-      }
-      sh.getRange(i + 1, 2, 1, 2).setValues([[items[k], new Date()]]);
+        writeData_(sh, i + 1, json);
+      } catch (e) { failed.push(k); console.error('Uložení ' + fam + '|' + k + ' (' + String(items[k]).length + ' znaků): ' + e); }
     });
   } finally {
     lock.releaseLock();
   }
-  return rejected;
+  return { rejected: rejected, failed: failed };
 }
 // seznam záloh hrdiny pro rodičovskou sekci (bez samotných dat – jen přehled)
 function backups_(fam, id) {
   const sh = SpreadsheetApp.getActive().getSheetByName('_zaloha'); if (!sh) return [];
-  const full = key_(fam, id), out = [];
-  sh.getDataRange().getValues().forEach(function (r, i) {
-    if (i === 0 || String(r[1]) !== full) return;
-    const p = progress_(String(r[3])); if (!p) return;
-    out.push({ row: i + 1, when: Utilities.formatDate(new Date(r[0]), 'Europe/Prague', 'd. M. yyyy H:mm'), why: String(r[2]), name: p.name, xp: p.xp, tc: p.tc });
+  const full = key_(fam, id), rows = [];
+  keysOf_(sh, 2).forEach(function (k, i) { if (i > 0 && k === full) rows.push(i + 1); });
+  const out = [];
+  rows.slice(-30).forEach(function (row) {
+    const r = sh.getRange(row, 1, 1, 5).getValues()[0], p = progress_(String(r[3]) + String(r[4] || '')); if (!p) return;
+    out.push({ row: row, when: Utilities.formatDate(new Date(r[0]), 'Europe/Prague', 'd. M. yyyy H:mm'), why: String(r[2]), name: p.name, xp: p.xp, tc: p.tc });
   });
-  return out.slice(-30).reverse();
+  return out.reverse();
+}
+// Úklid záloh – ve výchozím stavu VYPNUTÝ. Zapnutí: jednou spustit zapnoutUklidZaloh; pak běží sám denně ve 3 ráno (z tydenniZpravy).
+function zapnoutUklidZaloh() { PropertiesService.getScriptProperties().setProperty('UKLID_ZALOH', '1'); return 'Úklid starých záloh zapnutý.'; }
+// U každého hrdiny zůstane všechno za poslední 3 dny,
+// potom jedna záloha na den a nic staršího než 45 dní; poslední 3 zálohy každého hrdiny zůstanou vždy.
+function uklidZaloh() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('_zaloha'); if (!sh || sh.getLastRow() < 3) return 'Není co uklízet.';
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const v = sh.getRange(1, 1, sh.getLastRow(), 2).getValues(), now = Date.now(), DAY = 864e5, seen = {}, cnt = {}, del = [];
+    for (let i = v.length - 1; i >= 1; i--) {
+      const k = String(v[i][1]), t = new Date(v[i][0]).getTime(); cnt[k] = (cnt[k] || 0) + 1;
+      if (!(t > 0) || cnt[k] <= 3 || now - t < 3 * DAY) continue;
+      const d = k + '|' + Utilities.formatDate(new Date(t), 'Europe/Prague', 'yyyy-MM-dd');
+      if (now - t > 45 * DAY || seen[d]) del.push(i + 1); else seen[d] = 1;
+    }
+    delRows_(sh, del); // del je od největšího řádku
+    return 'Smazáno ' + del.length + ' starých záloh, zbývá ' + (sh.getLastRow() - 1) + '.';
+  } finally { lock.releaseLock(); }
+}
+// smaže řádky zadané sestupně, souvislé úseky najednou
+function delRows_(sh, desc) {
+  if (!desc.length) return;
+  if (sh.getMaxRows() - sh.getFrozenRows() <= desc.length) sh.insertRowAfter(sh.getMaxRows()); // Tabulky nedovolí smazat všechny neukotvené řádky
+  let i = 0;
+  while (i < desc.length) { let j = i; while (j + 1 < desc.length && desc[j + 1] === desc[j] - 1) j++; sh.deleteRows(desc[j], j - i + 1); i = j + 1; }
 }
 // obnovení hrdiny ze zálohy (řádek listu _zaloha musí patřit stejné rodině a hrdinovi)
 function restore_(fam, id, row) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(20000);
   try {
-    const bk = SpreadsheetApp.getActive().getSheetByName('_zaloha'); if (!bk) return { ok: false };
-    const r = bk.getRange(row, 1, 1, 4).getValues()[0], full = key_(fam, id);
+    const bk = SpreadsheetApp.getActive().getSheetByName('_zaloha'); if (!bk || row < 2 || row > bk.getLastRow()) return { ok: false };
+    const r = bk.getRange(row, 1, 1, 5).getValues()[0], full = key_(fam, id);
     if (String(r[1]) !== full) return { ok: false };
-    const sh = sheet_('_data'), keys = sh.getDataRange().getValues().map(function (x) { return String(x[0]); });
-    const i = keys.indexOf(full);
-    const p = JSON.parse(String(r[3])); p.ts = Date.now();
+    const sh = sheet_('_data'), keys = keysOf_(sh, 1), i = keys.indexOf(full);
+    const p = JSON.parse(String(r[3]) + String(r[4] || '')); p.ts = Date.now();
     const json = JSON.stringify(p);
-    if (i >= 0) { backup_(full, String(sh.getRange(i + 1, 2).getValue()), 'před obnovením'); sh.getRange(i + 1, 2, 1, 2).setValues([[json, new Date()]]); }
-    else sh.appendRow([full, json, new Date()]);
+    if (i >= 0) { backup_(full, readData_(sh, i + 1), 'před obnovením'); writeData_(sh, i + 1, json); }
+    else { sh.appendRow([full, '', new Date()]); writeData_(sh, sh.getLastRow(), json); }
     return { ok: true, profile: json };
   } finally { lock.releaseLock(); }
 }
 
+// Smazání rodiny = opravdu všechno: hrdinové, výsledky, zálohy, e-mail a týdenní zprávy, přání.
+// (List _plus zůstává – doklad o nákupu, jen kód rodiny a číslo objednávky.)
 function deleteFamily_(fam) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(20000);
   try {
-    const sh = sheet_('_data'), vals = sh.getDataRange().getValues();
-    for (let i = vals.length - 1; i >= 0; i--) if (mine_(fam, vals[i][0]) !== null) sh.deleteRow(i + 1);
-    const lg = sheet_('Výsledky'), lv = lg.getDataRange().getValues();
-    for (let i = lv.length - 1; i >= 1; i--) if (String(lv[i][8] || '') === fam) lg.deleteRow(i + 1);
+    const wipe = function (name, col, test) {
+      const sh = SpreadsheetApp.getActive().getSheetByName(name); if (!sh) return;
+      const del = []; keysOf_(sh, col).forEach(function (k, i) { if (test(k)) del.unshift(i + 1); });
+      delRows_(sh, del);
+    };
+    const own = function (k) { return mine_(fam, k) !== null; }, same = function (k) { return k === fam; };
+    wipe('_data', 1, own); wipe('_zaloha', 2, own); wipe('Výsledky', 9, same); wipe('_zpravy', 1, same); wipe('Přání', 2, same);
   } finally {
     lock.releaseLock();
   }
@@ -269,6 +309,7 @@ function tydenniZpravy() {
   const today = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
   const d = new Date(now.getTime()); d.setDate(d.getDate() - (dow - 1));
   const week = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
+  if (hour === 3 && PropertiesService.getScriptProperties().getProperty('UKLID_ZALOH') === '1') { try { uklidZaloh(); } catch (e) { console.error('Úklid záloh: ' + e); } }
   if (hour < 19) return;
   const sh = sheet_('_zpravy'), vals = sh.getDataRange().getValues();
   for (let r = 1; r < vals.length; r++) {
@@ -410,7 +451,7 @@ function vypnoutPlus() { PropertiesService.getScriptProperties().deleteProperty(
 function darovatPlusMojiRodine() { plusSheet_().appendRow([new Date(), '44G7FN', 'dárek (vlastní rodina)', '', '', '', 'aktivní']); return 'Rodina 44G7FN má Plus.'; }
 // věrnost: všem rodinám, které hru už používají, dát Plus zdarma (spustit těsně před zapnutím Plus)
 function darovatPlusVsemSoucasnym() {
-  const keys = sheet_('_data').getRange('A:A').getValues().map(function (r) { return String(r[0]); });
+  const keys = keysOf_(sheet_('_data'), 1);
   const fams = {}; keys.forEach(function (k) { const i = k.indexOf('|'); if (i > 0) fams[k.slice(0, i)] = 1; });
   const have = {}; plusRows_().forEach(function (r) { have[fam_(r[1])] = 1; });
   let n = 0; Object.keys(fams).forEach(function (f) { if (!have[f] && f !== 'TEST') { plusSheet_().appendRow([new Date(), f, 'věrnost (hráli před spuštěním Plus)', '', '', '', 'aktivní']); n++; } });

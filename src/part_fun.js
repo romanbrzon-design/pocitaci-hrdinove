@@ -59,10 +59,16 @@ function albumView(){
 
 /* ---- 7) chytré opakování chyb ---- */
 var REV_KEYS=['q','type','a','options','say','lang','pic','key','cat','word','small','noAuto','sayOnly','vs','unit','acc','any','wide','ex','vp'];
-function revId(pr){ return pr.key||String(pr.q); }
+// v61 (23. 12. 2026): buňka v Google tabulce unese nejvýš 50 000 znaků. U pevné otázky VŠ stačí uložit její klíč (znění se stejně bere aktuální),
+// fronta opakování má kromě 40 kusů i strop na velikost.
+const REV_MAX=40, REV_CHARS=14000;
+function vsFixed(pr){ return !!(pr && pr.vs && pr.vs!=='calc' && pr.vs!=='detail'); }
+function revSlim(pr){ const c={}; (vsFixed(pr)?['vs','cat','key']:REV_KEYS).forEach(x=>{ if(pr[x]!==undefined) c[x]=pr[x]; }); return c; }
+function revTrim(f, chars=REV_CHARS){ while(f.rev.length>REV_MAX) f.rev.shift(); while(f.rev.length>1 && JSON.stringify(f.rev).length>chars) f.rev.shift(); }
+function revId(pr){ return vsFixed(pr) ? 'vs|'+pr.vs : pr.key||String(pr.q); }
 // v60 (Roman 22. 12. 2026): chybná otázka se vrátí jen do první správné odpovědi. Jakmile ji hráč v opakování (nebo kdekoli jinde
 // napoprvé) zodpoví správně, z opakování zmizí a je zase jen mezi náhodnými. Dřív bylo potřeba 2× správně s odstupem 4 dnů.
-function sameQ(a, b){ return revId(a)===revId(b) || dispKey(a)===dispKey(b); }
+function sameQ(a, b){ if(vsFixed(a)||vsFixed(b)) return vsFixed(a) && vsFixed(b) && a.vs===b.vs; return revId(a)===revId(b) || dispKey(a)===dispKey(b); }
 function reviewClear(p, pr){ const f=fx(p); if(pr && f.rev.length) f.rev=f.rev.filter(r=>!(r.id===revId(pr) || sameQ(r.pr, pr))); }
 function reviewTrack(p, pr, ok, firstTry){
   try{ vsTrack(p, pr, ok, firstTry); }catch(e){}
@@ -70,9 +76,9 @@ function reviewTrack(p, pr, ok, firstTry){
   const f=fx(p), id=revId(pr), k=todayKey();
   if(ok){ if(pr.review || firstTry) reviewClear(p, pr); return; }
   let it=f.rev.find(r=>r.id===id || sameQ(r.pr, pr)); // chyba – zařadit na zítra
-  if(!it){ const c={}; REV_KEYS.forEach(x=>{ if(pr[x]!==undefined) c[x]=pr[x]; }); it={id, pr:c, n:0}; f.rev.push(it); }
+  if(!it){ it={id, pr:revSlim(pr), n:0}; f.rev.push(it); }
   it.n=0; it.due=addDays(k, 1); it.miss=(it.miss||0)+1;
-  while(f.rev.length>40) f.rev.shift();
+  revTrim(f);
 }
 // úklid fronty: pryč s tím, co už hráč jednou zvládl (i podle starých pravidel), s dvojníky a s vypnutými otázkami
 function reviewClean(p){
@@ -81,8 +87,9 @@ function reviewClean(p){
     if(r.n>=1){ if(k && !(f.vsOk||[]).includes(k)) f.vsOk=(f.vsOk||[]).concat(k); continue; }
     if(k){ const x=vsOf(k); if(!x || x.off || (f.vsOk||[]).includes(k)) continue; }
     if(out.some(o=>o.id===r.id || sameQ(o.pr, r.pr))) continue;
+    if(k) r.pr=revSlim(r.pr);
     out.push(r); }
-  f.rev=out;
+  f.rev=out; revTrim(f);
 }
 // otázka VŠ se bere vždy v aktuálním znění a s nově zamíchanými možnostmi
 function reviewProb(r){ const x=r.pr.vs && vsOf(r.pr.vs);
@@ -295,7 +302,7 @@ function reportHTML(){
     weakCats(p,1).forEach(c=>cats[c]=(cats[c]||0)+5); const weak=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([c])=>CATS[c]?CATS[c].label:c);
     const subj=Object.entries(s.subj).map(([k,v])=>`${SUBJECTS[k]?SUBJECTS[k].icon+' '+SUBJECTS[k].name:k}: ${v[0]}/${v[1]} (${Math.round(v[0]/v[1]*100)} %)`).join(' · ');
     const d=(a,b)=>a===b?'':` <span class="${a>b?'up':'down'}">(${a>b?'▲':'▼'} ${Math.abs(a-b)})</span>`;
-    return `<div class="rep"><h3 style="margin:6px 0">${esc(p.name)} <span class="muted" style="font-size:14px">· ${gl(p.grade)} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</span></h3>
+    return `<div class="rep"><h3 style="margin:6px 0">${esc(p.name)} <span class="muted" style="font-size:14px">· ${gl(p.grade)} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</span></h3>
       <div class="repgrid"><div><b>${s.days}</b> ${plural(s.days,'den','dny','dní')} s úkolem${d(s.days,o.days)}</div><div><b>${s.c}</b> správně z ${s.n}${d(s.c,o.c)}</div><div>úspěšnost <b>${pc} %</b>${o.n?` (minule ${opc} %)`:''}</div><div>🔥 série ${streakAlive(p)?p.streak:0} · 📒 ${stickerCount(p)}/${STK_TOTAL} · ⏱️ rekord ${fx(p).tbestAll||0}</div></div>
       ${subj?`<div class="muted" style="margin-top:4px">${subj}</div>`:''}
       <div style="margin-top:4px">${weak.length?`⚠️ <b>S čím má potíže:</b> ${weak.join(', ')}`:'✅ Žádné opakované potíže.'}</div>

@@ -41,7 +41,7 @@ function familyView(){
 async function famNew(){
   view.fst='⏳ Zakládám rodinu…'; render();
   for(let i=0;i<5;i++){ const c=newFamilyCode(); try{ FAMILY=c; const j=await gas('create',{}); if(j && j.ok){ setFamily(c);
-    S=emptyState(); TEST=null; lsSet('ph-test',null); pulledOnce=true; saveLocal(); flush(); view={name:'home'}; render(); setTimeout(()=>{ introOpen(true); famShow(true); },300); return; } }catch(e){} }
+    S=emptyState(); S.settings.lg=0; TEST=null; lsSet('ph-test',null); pulledOnce=true; saveLocal(); flush(); view={name:'home'}; render(); setTimeout(()=>{ introOpen(true); famShow(true); },300); return; } }catch(e){} }
   FAMILY=''; view.fst='⚠️ Nepodařilo se spojit se serverem. Zkuste to prosím znovu.'; render();
 }
 async function famJoin(){
@@ -126,7 +126,7 @@ function emailReportHTML(){
       <h3 style="margin:0 0 6px">${E(p.name)} <span style="font-weight:normal;color:#7a6448;font-size:14px">· ${gl(p.grade)}</span></h3>
       <div>📅 <b>${s.days}</b> ${plural(s.days,'den','dny','dní')} s úkolem${o.days!==s.days?` (minulý týden ${o.days})`:''}</div>
       <div>✅ <b>${s.c}</b> správně z ${s.n} – úspěšnost <b>${pc} %</b>${o.n?` (minulý týden ${opc} %)`:''}</div>
-      <div>🔥 série ${streakAlive(p)?p.streak:0} ${plural(streakAlive(p)?p.streak:0,'den','dny','dní')} · ${modeOf(p).icon} ${p.beaten}/${FOE_N}</div>
+      <div>🔥 série ${streakAlive(p)?p.streak:0} ${plural(streakAlive(p)?p.streak:0,'den','dny','dní')} · ${modeOf(p).icon} ${p.beaten}/${foeMax(p)}</div>
       ${subj?`<div style="margin-top:4px">${subj}</div>`:''}
       <div style="margin-top:6px">${weak.length?`⚠️ <b>Potřebuje procvičit:</b> ${weak.map(E).join(', ')}`:(s.n?'👍 Žádné téma pod 75 %.':'')}</div>
       ${s.n?'':`<div style="margin-top:6px;color:#a8322a">Tento týden zatím ${p.gender==='f'?'nehrála':'nehrál'}.</div>`}
@@ -155,7 +155,7 @@ function wishHTML(){
   const em = wishDraft.email || repCfg().email || '';
   const L=wishSent().slice(-5).reverse();
   return `<h3 style="margin:0 0 6px">💡 Kniha přání</h3>
-    <p style="margin:0 0 10px">Co byste ve hře rádi doplnili nebo vylepšili? Chybí vám nějaké učivo, našli jste chybu v otázce, nebo máte nápad na novou hru? Napište nám – každé přání si přečteme a podle vašich nápadů budeme Chytrolínky vylepšovat.</p>
+    <p style="margin:0 0 10px">Co byste ve hře rádi doplnili nebo vylepšili? Chybí vám nějaké učivo, našli jste chybu v otázce, nebo máte nápad na novou hru? Napište nám – každé přání si přečteme a podle vašich nápadů budeme Chytrolínce vylepšovat.</p>
     <div class="field"><label>O co jde?</label><select id="w-kind">${WISH_KINDS.map(([k,l])=>`<option value="${k}" ${wishDraft.kind===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>Vaše přání</label><textarea id="w-text" maxlength="3000" rows="6" placeholder="Např.: Do 3. třídy bych přidal(a) převody jednotek času… / V otázce o … je chyba…" style="width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;box-sizing:border-box">${esc(wishDraft.text)}</textarea></div>
     <div class="field"><label>Váš e-mail pro odpověď (nepovinné)</label><input type="email" id="w-email" placeholder="vas@email.cz" value="${esc(em)}"></div>
