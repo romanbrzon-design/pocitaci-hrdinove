@@ -2,7 +2,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 /* ============ Rodinný kód – každá rodina vidí jen svá data ============ */
 function emptyState(){ const s=defaultState(); s.profiles=[]; s.settings.reward='Odměna podle domluvy s rodiči'; return s; }
 var FAMILY = lsGet('ph-family') || '';
-function setFamily(c){ FAMILY=c; lsSet('ph-family', c); }
+function setFamily(c){ FAMILY=c; famGone=false; lsSet('ph-family', c); }
 gas = async function(fn, arg){
   if(fn==='loadAll'){ const r=await fetch(BACKEND+'?f='+encodeURIComponent(FAMILY)+'&t='+Date.now()); if(!r.ok) throw new Error(r.status); const j=await r.json(); if(j && j.error) throw new Error(j.error); return j; }
   const body = fn==='saveItems' ? {action:'save', items:arg} : fn==='logResult' ? {action:'log', result:arg} : Object.assign({action:fn}, arg||{});
@@ -40,7 +40,7 @@ function familyView(){
 }
 async function famNew(){
   view.fst='⏳ Zakládám rodinu…'; render();
-  for(let i=0;i<5;i++){ const c=newFamilyCode(); try{ FAMILY=c; const j=await gas('create',{}); if(j && j.ok){ setFamily(c);
+  for(let i=0;i<5;i++){ if(i) await new Promise(r=>setTimeout(r,1000*i+Math.random()*1500)); const c=newFamilyCode(); try{ FAMILY=c; const j=await gas('create',{}); if(j && j.ok){ setFamily(c);
     S=emptyState(); S.settings.lg=0; TEST=null; lsSet('ph-test',null); pulledOnce=true; saveLocal(); flush(); view={name:'home'}; render(); setTimeout(()=>{ introOpen(true); famShow(true); },300); return; } }catch(e){} }
   FAMILY=''; view.fst='⚠️ Nepodařilo se spojit se serverem. Zkuste to prosím znovu.'; render();
 }
@@ -51,6 +51,26 @@ async function famJoin(){
     if(r && !r.error){ setFamily(c); S=emptyState(); saveLocal(); view={name:'home'}; await pull(true); toast('✅ Připojeno k rodině'); return; }
     view.fst='❌ Rodina s tímto kódem neexistuje. Zkontrolujte kód.'; }catch(e){ view.fst='⚠️ Nepodařilo se spojit se serverem.'; }
   render();
+}
+// v62: rodina dostala nový kód → zadá se tady a postup v zařízení zůstane (spojí se s tím na serveru)
+function famRekeyBox(msg){
+  document.querySelectorAll('#frk').forEach(x=>x.remove());
+  const m=document.createElement('div'); m.className='modal'; m.id='frk';
+  m.innerHTML=`<div class="card center" style="max-width:440px"><h2>🔑 Rodinný kód se změnil</h2><p>${msg||'Zavolej rodiče, ať sem zadá nový rodinný kód. Všechno, co máš, zůstane.'}</p>
+    <input type="text" id="frkc" maxlength="12" autocomplete="off" style="text-transform:uppercase;text-align:center;font-size:24px;letter-spacing:4px;max-width:240px;margin:6px auto;display:block">
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ok" id="frko">Potvrdit</button><button class="btn sec" id="frkn">Později</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#frkn').onclick=()=>m.remove();
+  m.querySelector('#frko').onclick=()=>famRekey(fam_c(m.querySelector('#frkc').value));
+}
+async function famRekey(c){
+  if(c.length<6){ famRekeyBox('Rodinný kód má 6 znaků.'); return; }
+  let r=null; try{ r=await fetch(BACKEND+'?f='+c+'&t='+Date.now()).then(x=>x.json()); }catch(e){ famRekeyBox('Nepodařilo se spojit se serverem. Zkuste to prosím znovu.'); return; }
+  if(!r || r.error){ famRekeyBox('Tento kód neexistuje. Zkontrolujte ho prosím.'); return; }
+  const srv=r.profiles||{}, mine=heroes().filter(p=>!isTest(p)); // kód cizí rodiny: hrdiny z tohoto zařízení do ní nemíchat
+  if(mine.length && !mine.some(p=>srv[p.id])){ famRekeyBox('Tento kód patří jiné rodině.'); return; }
+  setFamily(c); for(const k of Object.keys(lastSent)) delete lastSent[k];
+  document.querySelectorAll('#frk').forEach(x=>x.remove()); await pull(true); toast('✅ Nový kód platí, postup zůstal');
 }
 function fam_c(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12); }
 function famShow(first){
@@ -73,7 +93,7 @@ act=function(a){
 const _renderF=render;
 render=function(){
   if(view.name==='family'){ $('#app').innerHTML=familyView(); bind(); try{ addReaders(); }catch(e){} const i=$('#famcode'); if(i) i.onkeydown=e=>{ if(e.key==='Enter') famJoin(); }; return; }
-  _renderF();
+  _renderF(); syncSoon();
   if(view.name==='parent' && parentOk && parentTab==='settings' && HAS_GAS && FAMILY){
     const c=document.querySelector('#app .card:last-of-type') || document.querySelector('#app .card');
     const box=document.createElement('div'); box.className='card'; box.style.marginTop='14px';
@@ -138,6 +158,27 @@ function emailReportHTML(){
   return h;
 }
 let _repPushed=0;
+// v62: nová adresa se ověřuje kódem z e-mailu, teprve pak na ni chodí zprávy
+function repCodeBox(msg){
+  document.querySelectorAll('#repcm').forEach(x=>x.remove());
+  const m=document.createElement('div'); m.className='modal'; m.id='repcm';
+  m.innerHTML=`<div class="card center" style="max-width:440px"><h2>📧 Ověření e-mailu</h2><p>${msg||`Na adresu <b>${esc(repCfg().email||'')}</b> jsme poslali šestimístný kód. Opište ho sem.`}</p>
+    <input type="text" id="repcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="text-align:center;font-size:26px;letter-spacing:6px;max-width:220px;margin:6px auto;display:block">
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ok" id="repcok">Ověřit</button><button class="btn sec" id="repcno">Později</button></div>
+    <p style="margin:10px 0 0"><button class="btn sec small" id="repcre">Poslat kód znovu</button></p></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#repcno').onclick=()=>m.remove();
+  m.querySelector('#repcre').onclick=async()=>{ repAnswer(await repSend({resend:true})); };
+  m.querySelector('#repcok').onclick=async()=>{ const c=m.querySelector('#repcode').value.replace(/\D/g,''); if(c.length!==6){ toast('Kód má 6 číslic'); return; } repAnswer(await repSend({code:c}), true); };
+}
+function repAnswer(j, zadan){
+  if(j && j.verify){ repCodeBox(); return; }
+  if(j && j.error==='code'){ repCodeBox('Kód nesouhlasí. Zkuste ho opsat znovu, nebo si nechte poslat nový.'); return; }
+  document.querySelectorAll('#repcm').forEach(x=>x.remove());
+  if(j && j.error==='busy'){ toast('Kód teď nejde poslat, zkuste to prosím zítra.'); return; }
+  if(zadan) toast(j && j.ok ? '✅ E-mail ověřený, zprávy budou chodit' : 'Ověření se nepovedlo, zkuste to později');
+}
+async function repSend(extra){ const r=repCfg(); try{ return await gas('report', Object.assign({email:r.email, day:r.day||6, html:emailReportHTML(), week:weekStart()}, extra)); }catch(e){ return null; } }
 async function pushReport(now, force){
   const r=repCfg(); if(!HAS_GAS || !FAMILY) return null;
   if(!r.on || !r.email){ if(force) try{ await gas('report',{email:''}); }catch(e){} return null; }

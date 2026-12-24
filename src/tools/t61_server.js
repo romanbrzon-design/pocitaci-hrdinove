@@ -12,7 +12,7 @@ function mkSheet(name){ const sh={name, rows:[], frozen:0, max:1000,
       getValue:()=>g.getValues()[0][0], setValue:v=>g.setValues([[v]]),
       setValues:vs=>{ vs.forEach(x=>x.forEach(v=>{ if(typeof v==='string' && v.length>LIMIT) throw new Error('Your input contains more than the maximum of 50000 characters in a single cell.'); })); if(vs.length!==nr||vs[0].length!==nc) throw new Error('rozměr'); vs.forEach((x,i)=>{ while(sh.rows.length<r+i) sh.rows.push([]); x.forEach((v,j)=>{ sh.rows[r-1+i][c-1+j]=v; }); }); return g; },
       setNumberFormat:()=>g, setNumberFormats:()=>g, setFontWeight:()=>g }; return g; } }; return sh; }
-function env(file){ const sheets={}, props={LEGACY_CODE:'44G7FN'}, cache={}; const mails=[];
+function env(file){ const sheets={}, props={LEGACY_CODE:'TESTAA'}, cache={}; const mails=[];
   const ss={ getSheetByName:n=>sheets[n]||null, insertSheet:n=>sheets[n]=mkSheet(n) };
   const ctx={ console, Date, JSON, Math, String, Object, Array, isNaN,
     SpreadsheetApp:{getActive:()=>ss}, LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
@@ -33,13 +33,15 @@ if(mode==='serve'){ const E=env(file); http.createServer((q,r)=>{ let b=''; q.on
 const ok=(c,t)=>{ console.log((c?'✅ ':'❌ ')+t); if(!c) process.exitCode=1; };
 const hero=(id,xp,len,extra={})=>JSON.stringify(Object.assign({id,name:'H'+id,xp,totalCorrect:xp,ts:Date.now(),season:1,pad:'ž'.repeat(len)},extra));
 const E=env(file);
+// od v8 smí ukládat jen založená rodina → každou zkušební rodinu nejdřív založit
+const post0=E.post; E.post=b=>{ if(b.action==='save' && b.family && b.family!=='TESTAA') post0({family:b.family,action:'create'}); return post0(b); };
 let r=E.post({family:'AAAAAA',action:'save',items:{settings:'{"pin":"1"}',h1:hero('h1',5,100),h2:hero('h2',5,100)}}); ok(r.ok&&!r.rejected.length,'nová rodina uložena');
 r=E.post({family:'AAAAAA',action:'save',items:{h1:hero('h1',9,56000),h2:hero('h2',9,100)}});
 let g=E.get({f:'AAAAAA'}); ok(g.profiles&&JSON.parse(g.profiles.h1||'{}').xp===9,'hrdina s 56 000 znaky se uloží a přečte celý'); ok(g.profiles&&JSON.parse(g.profiles.h2).xp===9,'sourozenec velkého hrdiny se uloží taky');
 r=E.post({family:'AAAAAA',action:'save',items:{h1:hero('h1',10,200)}}); g=E.get({f:'AAAAAA'}); ok(JSON.parse(g.profiles.h1).xp===10,'po zmenšení nezůstane starý konec dat');
 r=E.post({family:'AAAAAA',action:'save',items:{h1:hero('h1',2,50)}}); ok(r.rejected[0]==='h1','starší kopie je odmítnutá');
 const n0=E.sheets['_data'].rows.length; r=E.post({action:'save',items:{cizi:hero('cizi',1,10)}}); ok(E.sheets['_data'].rows.length===n0,'bez rodinného kódu se nic nezapíše k původní rodině');
-r=E.post({family:'44G7FN',action:'save',items:{p4:hero('p4',7,10)}}); g=E.get({f:'44G7FN'}); ok(g.profiles.p4&&!g.profiles['AAAAAA|h1'],'původní rodina vidí jen své hrdiny');
+r=E.post({family:'TESTAA',action:'save',items:{p4:hero('p4',7,10)}}); g=E.get({f:'TESTAA'}); ok(g.profiles.p4&&!g.profiles['AAAAAA|h1'],'původní rodina vidí jen své hrdiny');
 r=E.post({family:'AAAAAA',action:'backups',id:'h1'}); ok(r.list.length>=2,'zálohy: '+r.list.length);
 r=E.post({family:'AAAAAA',action:'restore',id:'h1',row:r.list.find(x=>x.xp===9||x.xp===5).row}); ok(r.ok,'obnovení ze zálohy');
 E.post({family:'AAAAAA',action:'report',email:'a@b.cz',day:6,week:'x',html:'<p>x</p>'}); E.post({family:'AAAAAA',action:'wish',kind:'idea',text:'ahoj ahoj',email:'a@b.cz'}); E.post({family:'AAAAAA',action:'log',result:{date:'2026-12-23',name:'H',grade:2,c:1,n:1,pts:1,wrong:''}});

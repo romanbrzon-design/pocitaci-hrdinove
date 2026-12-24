@@ -677,8 +677,8 @@ function act(a){
     { const em=($('#s-repemail')||{}).value||'', on=!!($('#s-repon')||{}).checked;
       if(on && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.trim())){ toast('Zadejte platný e-mail'); break; }
       S.settings.rep={on, email:em.trim(), day:+(($('#s-repday')||{}).value||6)}; }
-    save(); toast('Uloženo ✓'); render(); setTimeout(()=>pushReport(false,true),300); break;
-  case 'reptest': pushReport(true).then(j=>toast(j&&j.sent?'Zpráva odeslána ✓ – zkontrolujte e-mail':j&&j.error==='limit'?'Zkušební zprávu lze poslat nejvýš 3× denně':'Odeslání se nepovedlo – zkuste to později')); break;
+    save(); toast('Uloženo ✓'); render(); setTimeout(()=>pushReport(false,true).then(j=>{ if(j && (j.verify||j.error==='busy')) repAnswer(j); }),300); break;
+  case 'reptest': pushReport(true).then(j=>j&&j.verify?repCodeBox():toast(j&&j.sent?'Zpráva odeslána ✓ – zkontrolujte e-mail':j&&j.error==='limit'?'Zkušební zprávu lze poslat nejvýš 3× denně':'Odeslání se nepovedlo – zkuste to později')); break;
   case 'saveprofile': case 'defcats': case 'regen': {
     const h=prof(parentHero);
     h.name=$('#p-name').value.trim()||h.name;

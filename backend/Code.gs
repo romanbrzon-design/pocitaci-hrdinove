@@ -20,7 +20,7 @@ function doGet(e) {
   const fam = fam_(p.f);
   if (!fam) return json_({ error: 'nofamily' });
   const data = loadAll_(fam);
-  if (!data.settings && !Object.keys(data.profiles).length && fam !== legacy_()) return json_({ error: 'unknown' });
+  if (!data.settings && !Object.keys(data.profiles).length && !exists_(fam)) return json_({ error: 'unknown' });
   return json_(data);
 }
 
@@ -30,6 +30,8 @@ function doPost(e) {
   if (body.action === 'create') return json_(create_(fam));
   if (body.action === 'plusStatus') return json_(plusStatus_(fam));
   if (!fam) return json_({ ok: false, error: 'nofamily' }); // v7: bez rodinného kódu se nic neukládá (dřív se to připsalo původní rodině)
+  // v8: ukládat a posílat smí jen rodina, která byla založená ve hře. Smazaná rodina nebo starý kód dostane „unknown“.
+  if (body.action !== 'deleteFamily' && !exists_(fam)) return json_({ ok: false, error: 'unknown' });
   if (body.action === 'save') { const r = saveItems_(fam, body.items || {}); return json_({ ok: true, rejected: r.rejected, failed: r.failed }); }
   else if (body.action === 'log') logResult_(fam, body.result || {});
   else if (body.action === 'backups') return json_({ ok: true, list: backups_(fam, String(body.id || '')) });
@@ -64,6 +66,18 @@ function newCode_() {
   for (let i = 0; i < 6; i++) s += A.charAt(Math.floor(Math.random() * A.length));
   return s;
 }
+// v8: seznam založených rodin (list _rodiny). Starší rodiny se poznají podle svých dat.
+function exists_(fam) {
+  if (!fam) return false;
+  if (fam === legacy_()) return true;
+  const cache = CacheService.getScriptCache();
+  if (cache.get('ex|' + fam)) return true;
+  const ok = keysOf_(sheet_('_rodiny'), 1).indexOf(fam) >= 0 || keysOf_(sheet_('_data'), 1).some(function (k) { return k.indexOf(fam + '|') === 0; });
+  if (ok) cache.put('ex|' + fam, '1', 21600);
+  return ok;
+}
+// text od uživatele do tabulky: začátek =, +, - nebo @ by Tabulky braly jako vzorec
+function txt_(v, n) { const s = String(v === undefined || v === null ? '' : v).slice(0, n || 200); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 // klíč v tabulce: původní rodina bez předpony, ostatní "KÓD|klíč"
 function key_(fam, k) { return fam === legacy_() ? k : fam + '|' + k; }
 function mine_(fam, rowKey) {
@@ -108,9 +122,13 @@ function claim_(id, name) {
 
 function create_(fam) {
   if (!fam || fam.length < 6 || fam === legacy_()) return { ok: false };
-  const keys = keysOf_(sheet_('_data'), 1);
-  if (keys.some(function (k) { return k.indexOf(fam + '|') === 0; })) return { ok: false, exists: true };
-  return { ok: true };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (exists_(fam)) return { ok: false, exists: true };
+    sheet_('_rodiny').appendRow([fam, new Date()]);
+    CacheService.getScriptCache().put('ex|' + fam, '1', 21600);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
 }
 
 // Ukládání s pojistkou (24. 11. 2026): starší kopie hrdiny (méně XP / méně správných odpovědí)
@@ -134,10 +152,12 @@ function saveItems_(fam, items) {
   const rejected = [], failed = [];
   try {
     const sh = sheet_('_data'), keys = keysOf_(sh, 1), cache = CacheService.getScriptCache();
-    Object.keys(items).forEach(function (k) {
-      if (String(k).indexOf('|') >= 0) return;
+    let heroes = keys.filter(function (x) { return mine_(fam, x) !== null; }).length;
+    Object.keys(items).slice(0, 40).forEach(function (k) {
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(k) || String(items[k]).length > 200000) { failed.push(k); return; }
       try {
         const json = String(items[k]), full = key_(fam, k), i = keys.indexOf(full);
+        if (i < 0 && ++heroes > 41) { failed.push(k); return; } // nejvýš 40 hrdinů a nastavení na rodinu
         if (i < 0) { sh.appendRow([full, '', new Date()]); keys.push(full); writeData_(sh, keys.length, json); return; }
         const old = readData_(sh, i + 1);
         if (old === json) return;
@@ -225,6 +245,7 @@ function deleteFamily_(fam) {
       delRows_(sh, del);
     };
     const own = function (k) { return mine_(fam, k) !== null; }, same = function (k) { return k === fam; };
+    wipe('_rodiny', 1, same); CacheService.getScriptCache().put('ex|' + fam, '', 1);
     wipe('_data', 1, own); wipe('_zaloha', 2, own); wipe('Výsledky', 9, same); wipe('_zpravy', 1, same); wipe('Přání', 2, same);
   } finally {
     lock.releaseLock();
@@ -238,18 +259,38 @@ function logResult_(fam, r) {
     sh.setFrozenRows(1);
     sh.getRange('1:1').setFontWeight('bold');
   }
-  sh.appendRow([r.date, new Date(), r.name, r.grade + '. třída', r.c, r.n, r.pts, r.wrong, fam === legacy_() ? '' : fam]);
+  sh.appendRow([txt_(r.date, 10), new Date(), txt_(r.name, 60), (+r.grade || 0) + '. třída', +r.c || 0, +r.n || 0, +r.pts || 0, txt_(r.wrong, 500), fam === legacy_() ? '' : fam]);
 }
 
 /* ---------- týdenní zpráva e-mailem ---------- */
-// řádek na rodinu: Rodina | E-mail | Den (5=pá, 6=so, 7=ne) | Týden | HTML | Aktualizováno | Odesláno | Zkoušky dnes
+// řádek na rodinu: Rodina | E-mail | Den (5=pá, 6=so, 7=ne) | Týden | HTML | Aktualizováno | Odesláno | Zkoušky dnes | Ověření
+// v8 – OVĚŘENÍ ADRESY: na novou adresu jde nejdřív jen kód (pevný text). Zprávy se posílají, až rodič kód zadá ve hře.
+// Sloupec Ověření: "ano", nebo "kód:kdy:pokusy". Prázdné = adresa zadaná před verzí 8, bere se jako ověřená.
+const REZERVA = 30;                       // tolik e-mailů denně zůstává stranou na týdenní zprávy a knihu přání
+const KODU_DENNE = 40;                    // nejvýš tolik ověřovacích kódů denně za všechny rodiny
+function iso_(v) { return v instanceof Date ? Utilities.formatDate(v, 'Europe/Prague', 'yyyy-MM-dd') : String(v || '').slice(0, 10); } // Tabulky umí text 2026-12-24 samy změnit na datum
+function overeno_(v) { v = String(v === undefined || v === null ? '' : v); return v === '' || v === 'ano'; }
+function posliKod_(email, code) {
+  const pr = PropertiesService.getScriptProperties(), today = Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd');
+  const t = String(pr.getProperty('KODY_DNES') || '').split(':'), n = t[0] === today ? (+t[1] || 0) : 0;
+  if (n >= KODU_DENNE || MailApp.getRemainingDailyQuota() <= REZERVA) return false;
+  pr.setProperty('KODY_DNES', today + ':' + (n + 1));
+  const text = 'Dobrý den,\n\nněkdo zadal tuto adresu ve hře Chytrolínci pro zasílání týdenní zprávy o procvičování.\n\nVáš ověřovací kód: ' + code +
+    '\n\nZadejte ho ve hře v sekci Rodič, Nastavení. Pokud jste o zprávy nežádali, e-mail smažte. Bez kódu vám nic dalšího nepřijde.\n\nChytrolínci';
+  let alias = false;
+  try { alias = GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(ODESILATEL) >= 0; } catch (e) {}
+  const opt = { name: 'Chytrolínci', replyTo: ODESILATEL };
+  if (alias) { opt.from = ODESILATEL; GmailApp.sendEmail(email, 'Chytrolínci – ověřovací kód', text, opt); }
+  else { opt.to = email; opt.subject = 'Chytrolínci – ověřovací kód'; opt.body = text; MailApp.sendEmail(opt); }
+  return true;
+}
 function report_(fam, b) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   let row;
   try {
     const sh = sheet_('_zpravy');
-    if (sh.getLastRow() === 0) sh.appendRow(['Rodina', 'E-mail', 'Den', 'Týden', 'HTML', 'Aktualizováno', 'Odesláno', 'Zkoušky']);
+    if (sh.getLastRow() === 0) sh.appendRow(['Rodina', 'E-mail', 'Den', 'Týden', 'HTML', 'Aktualizováno', 'Odesláno', 'Zkoušky', 'Ověření']);
     const vals = sh.getDataRange().getValues();
     let i = -1;
     for (let r = 1; r < vals.length; r++) if (String(vals[r][0]) === fam) { i = r; break; }
@@ -259,14 +300,34 @@ function report_(fam, b) {
     const html = String(b.html || '').slice(0, 45000);
     const day = [5, 6, 7].indexOf(+b.day) >= 0 ? +b.day : 6;
     const old = i > 0 ? vals[i] : null;
-    row = [fam, email, day, String(b.week || ''), html, new Date(), old ? old[6] : '', old ? old[7] : ''];
-    if (i > 0) sh.getRange(i + 1, 1, 1, 8).setValues([row]);
-    else { sh.appendRow(row); i = sh.getLastRow() - 1; }
+    const today = Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd');
+    const same = old && String(old[1]).toLowerCase() === email.toLowerCase();
+    let ver = same ? String(old[8] === undefined || old[8] === null ? '' : old[8]) : 'novy';
+    let out = null;
+    if (!overeno_(ver)) {
+      const q = ver.split(':'), live = q.length === 3 && Date.now() - (+q[1]) < 864e5;
+      if (b.code && live && +q[2] < 5) {
+        if (String(b.code).replace(/\D/g, '') === q[0]) ver = 'ano';
+        else { ver = q[0] + ':' + q[1] + ':' + (+q[2] + 1); out = { ok: false, error: 'code' }; }
+      } else if (live && !b.resend && +q[2] < 5) out = { ok: true, verify: true };
+      else {
+        const c = CacheService.getScriptCache(), k = 'kod|' + fam, m = +(c.get(k) || 0);   // rodina nejvýš 3 kódy za 6 hodin
+        const code = String(100000 + Math.floor(Math.random() * 900000));
+        if (m >= 3 || !posliKod_(email, code)) out = { ok: false, error: 'busy' };
+        else { c.put(k, String(m + 1), 21600); ver = code + ':' + Date.now() + ':0'; out = { ok: true, verify: true, mailed: true }; }
+        if (out.error) ver = same ? ver : 'ceka';
+      }
+    }
+    row = [fam, email, day, txt_(b.week, 10), overeno_(ver) ? html : '', new Date(), same ? iso_(old[6]) : '', same ? old[7] : '', ver];
+    if (i <= 0) { sh.appendRow([fam]); i = sh.getLastRow() - 1; }
+    const rg = sh.getRange(i + 1, 1, 1, 9);
+    rg.setNumberFormats([['@', '@', '0', '@', '@', 'd. M. yyyy H:mm:ss', '@', '@', '@']]);
+    rg.setValues([row]);
+    if (out) return out;
     if (b.now) {
-      const today = Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd');
       const t = String(row[7] || '').split(':');
       const n = t[0] === today ? (+t[1] || 0) : 0;
-      if (n >= 3) return { ok: false, error: 'limit' };
+      if (n >= 3 || MailApp.getRemainingDailyQuota() <= REZERVA) return { ok: false, error: 'limit' };
       sendReport_(email, html, true);
       sh.getRange(i + 1, 8).setValue(today + ':' + (n + 1));
       return { ok: true, sent: true };
@@ -302,7 +363,8 @@ function zkusebniZprava() {
   sendReport_(me, '<div style="font-family:Arial,sans-serif"><h2>🧠 Chytrolínci – zkušební zpráva</h2><p>Když tohle čtete a odesílatel je ' + ODESILATEL + ', je vše nastaveno. 🎉</p></div>', true);
   Logger.log('Odesláno na ' + me); return me;
 }
-// spouští se každou hodinu; v nastavený den od 19:00 pošle každé rodině jednu zprávu
+// spouští se každou hodinu; v nastavený den od 19:00 pošle každé rodině jednu zprávu.
+// Když denní limit e-mailů nestačí, zbylé rodiny ji dostanou další večer téhož týdne.
 function tydenniZpravy() {
   const now = new Date(), tz = 'Europe/Prague';
   const dow = +Utilities.formatDate(now, tz, 'u'), hour = +Utilities.formatDate(now, tz, 'H');
@@ -314,14 +376,14 @@ function tydenniZpravy() {
   const sh = sheet_('_zpravy'), vals = sh.getDataRange().getValues();
   for (let r = 1; r < vals.length; r++) {
     const v = vals[r];
-    if (+v[2] !== dow || !v[1]) continue;
-    if (String(v[6]).slice(0, 10) === today) continue;
+    if (dow < +v[2] || !v[1] || !overeno_(v[8])) continue;
+    if (iso_(v[6]) >= week) continue;                      // tento týden už odešla
     if (MailApp.getRemainingDailyQuota() < 1) return;
     let html = String(v[4] || '');
-    if (String(v[3]) !== week) html = '<div style="font-family:Arial,sans-serif;color:#3b2a14"><h2>🧠 Chytrolínci – týdenní zpráva</h2>' +
+    if (iso_(v[3]) !== week) html = '<div style="font-family:Arial,sans-serif;color:#3b2a14"><h2>🧠 Chytrolínci – týdenní zpráva</h2>' +
       '<p>Tento týden se ve hře nedokončil žádný úkol. Možná je čas na krátké procvičení? 🙂</p>' +
       '<p style="color:#7a6448;font-size:13px">Zprávy vypnete ve hře v Rodičovské sekci → Nastavení.</p></div>';
-    try { sendReport_(String(v[1]), html, false); sh.getRange(r + 1, 7).setValue(today); } catch (e) {}
+    try { sendReport_(String(v[1]), html, false); sh.getRange(r + 1, 7).setNumberFormat('@').setValue(today); } catch (e) {}
   }
 }
 // jednorázové nastavení: spustit ručně z editoru skriptu
@@ -354,7 +416,7 @@ function wish_(fam, b) {
     for (let r = Math.max(1, vals.length - 300); r < vals.length; r++)
       if (String(vals[r][1]) === fam && vals[r][0] instanceof Date && Utilities.formatDate(vals[r][0], 'Europe/Prague', 'yyyy-MM-dd') === today) n++;
     if (n >= 10) return { ok: false, error: 'limit' };
-    sh.appendRow([new Date(), fam, PRANI_DRUHY[kind], text, email, info, '']);
+    sh.appendRow([new Date(), fam, PRANI_DRUHY[kind], txt_(text, 3000), txt_(email), txt_(info, 500), '']);
     row = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -448,7 +510,21 @@ function notifyPlus_(fam, state, order, restore) {
 // ---- spouštějte ručně z editoru (Spustit ▶) ----
 function zapnoutPlus() { PropertiesService.getScriptProperties().setProperty('PLUS_ON', '1'); return 'Plus ZAPNUTO – bez Plus se zamkne čeština, angličtina, přírodověda, úrovně 11+, soupeři 11–15, výbava 6+, minihry.'; }
 function vypnoutPlus() { PropertiesService.getScriptProperties().deleteProperty('PLUS_ON'); return 'Plus vypnuto – všechno je zase zdarma pro všechny.'; }
-function darovatPlusMojiRodine() { plusSheet_().appendRow([new Date(), '44G7FN', 'dárek (vlastní rodina)', '', '', '', 'aktivní']); return 'Rodina 44G7FN má Plus.'; }
+function darovatPlusMojiRodine() { plusSheet_().appendRow([new Date(), legacy_(), 'dárek (vlastní rodina)', '', '', '', 'aktivní']); return 'Původní rodina má Plus.'; }
+// NOVÝ KÓD PŮVODNÍ RODINY (spustit jednou z editoru, když se starý kód dostal ven). Data zůstanou, změní se jen kód.
+// Nový kód je v Protokolu provádění. Na každém zařízení pak: Rodič → Nastavení → Odhlásit toto zařízení a zadat nový kód.
+function zmenitKodPuvodniRodiny() {
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const stary = legacy_(); let novy = newCode_(); while (exists_(novy)) novy = newCode_();
+    [['_zpravy', 1], ['_plus', 2], ['Přání', 2]].forEach(function (x) {
+      const sh = SpreadsheetApp.getActive().getSheetByName(x[0]); if (!sh) return;
+      keysOf_(sh, x[1]).forEach(function (k, i) { if (k === stary) sh.getRange(i + 1, x[1]).setValue(novy); });
+    });
+    PropertiesService.getScriptProperties().setProperty('LEGACY_CODE', novy); LEGACY_ = novy;
+    console.log('Nový rodinný kód: ' + novy); return novy;
+  } finally { lock.releaseLock(); }
+}
 // věrnost: všem rodinám, které hru už používají, dát Plus zdarma (spustit těsně před zapnutím Plus)
 function darovatPlusVsemSoucasnym() {
   const keys = keysOf_(sheet_('_data'), 1);
